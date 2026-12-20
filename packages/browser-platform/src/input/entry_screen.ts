@@ -1,7 +1,8 @@
+import { is_system_priority_frame } from '../composition/alarm_frame';
 import type { ControlScheme, InputEvent, RenderFrame, RenderNode, Result } from '@smoothie-control/contracts';
 import {
  EntryModel, REVEAL_MS, default_entry_config, derive_entry_mode, entry_charset_from,
- type EntryMode, type EntryOp, type EntryView,
+ type EntryBox, type EntryMode, type EntryOp, type EntryView,
 } from './entry_model';
 
 /**
@@ -53,13 +54,14 @@ export class EntryScreenController {
  /** Layout for the current state, or undefined while closed. */
  view(): EntryView | undefined {
   const frame = this.config.frame();
-  if (!this.model || !frame) return undefined;
+  if (!this.model || !frame || is_system_priority_frame(frame)) return undefined;
   const viewport = frame.viewport;
   return this.model.layout(viewport.width, viewport.height, viewport.shape === 'round', this.config.now_ms(), this.preedit);
  }
 
  /** Returns true when the event was consumed (the host must not forward it). */
  intercept(event: InputEvent): boolean {
+  if (is_system_priority_frame(this.config.frame())) return false;
   if (this.model) return this.handle_open(event);
   return this.try_open(event);
  }
@@ -203,9 +205,26 @@ export class EntryScreenController {
  }
 }
 
+/** Compare model rectangles without forcing a browser layout read. */
+function same_box(a: EntryBox, b: EntryBox): boolean {
+ return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+}
+
+/** Reuse the keyboard only if every painted property except draft and counter matches. */
+function same_keyboard(a: EntryView, b: EntryView): boolean {
+ return a.mode === b.mode && a.level === b.level && a.title === b.title && a.hint === b.hint &&
+  Boolean(a.counter) === Boolean(b.counter) && same_box(a.title_box, b.title_box) &&
+  same_box(a.draft_box, b.draft_box) && same_box(a.counter_box, b.counter_box) && same_box(a.hint_box, b.hint_box) &&
+  a.cells.length === b.cells.length && a.cells.every((cell, index) => {
+   const next = b.cells[index]!;
+   return cell.label === next.label && cell.kind === next.kind && cell.selected === next.selected && same_box(cell.box, next.box);
+  });
+}
+
 /** Paints the controller's layout into `host` with absolutely positioned boxes (no CSS flex or grid). */
 export class EntryOverlay {
  private readonly root: HTMLElement;
+ private painted?: { view: EntryView; viewport: string; draft: HTMLElement; counter?: HTMLElement };
  constructor(private readonly host: HTMLElement, private readonly controller: EntryScreenController, private readonly frame: () => RenderFrame | undefined) {
   const document = host.ownerDocument;
   this.root = document.createElement('div');
@@ -217,19 +236,31 @@ export class EntryOverlay {
   host.append(this.root);
  }
 
- dispose(): void { this.root.remove(); }
+ dispose(): void { this.painted = undefined; this.root.remove(); }
 
  render(): void {
   const view = this.controller.view();
   const frame = this.frame();
-  if (!view || !frame) { this.root.hidden = true; this.root.replaceChildren(); return; }
+  if (!view || !frame) { this.painted = undefined; this.root.hidden = true; this.root.replaceChildren(); return; }
   const document = this.host.ownerDocument;
   const { width, height, shape } = frame.viewport;
+  const viewport = `${width}:${height}:${shape}`;
+  const label = this.controller.title || view.title;
+  const description = this.controller.description;
+  if (this.root.getAttribute('aria-label') !== label) this.root.setAttribute('aria-label', label);
+  if (this.root.getAttribute('aria-description') !== (description || null)) {
+   if (description) this.root.setAttribute('aria-description', description);
+   else this.root.removeAttribute('aria-description');
+  }
+  const previous = this.painted;
+  if (previous && previous.viewport === viewport && same_keyboard(previous.view, view)) {
+   if (previous.view.draft !== view.draft) previous.draft.textContent = view.draft;
+   if (previous.counter && previous.view.counter !== view.counter) previous.counter.textContent = view.counter;
+   previous.view = view;
+   return;
+  }
   this.root.hidden = false;
   this.root.dataset.mode = view.mode;
-  this.root.setAttribute('aria-label', this.controller.title || view.title);
-  if (this.controller.description) this.root.setAttribute('aria-description', this.controller.description);
-  else this.root.removeAttribute('aria-description');
   Object.assign(this.root.style, { width: `${width}px`, height: `${height}px`, borderRadius: shape === 'round' ? '50%' : '0' });
   const place = (el: HTMLElement, box: { x: number; y: number; w: number; h: number }): void => {
    Object.assign(el.style, { position: 'absolute', left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`, boxSizing: 'border-box', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', textAlign: 'center', display: 'block' });
@@ -267,5 +298,6 @@ export class EntryOverlay {
    children.push(key);
   });
   this.root.replaceChildren(...children);
+  this.painted = { view, viewport, draft: children[1]!, counter: view.counter ? children[2] : undefined };
  }
 }

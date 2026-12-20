@@ -14,6 +14,8 @@ const legacy_routes = {
  'move-y.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'y',return_path:'history'}},
  'move-z.yaml': {kind:'navigate', target:'demo-move-axis.yaml', arguments:{axis:'z',return_path:'history'}},
  'load.yaml': {kind:'navigate', target:'filament-guide.yaml', arguments:{operation:'load',return_path:'history'}},
+ // The shared settings pages open stop.yaml in every interface.
+ 'stop.yaml': {kind:'navigate', target:'stop-confirm.yaml', arguments:{job_screen:'history'}},
  'unload.yaml': {kind:'navigate', target:'filament-guide.yaml', arguments:{operation:'unload',return_path:'history'}},
 } as const;
 
@@ -23,7 +25,7 @@ it('should validate all printer screens and reachable routes without machine act
  if (!manifest.ok) throw new Error(JSON.stringify(manifest.error));
  const authored_screens=[...files.keys()].filter(path=>path.endsWith('.yaml')&&path!=='interface.yaml'&&path!=='package.yaml'&&!path.startsWith('shared/')).map(path=>({path}));
  expect(authored_screens).toContainEqual({path:"absolute-move.yaml"});
- expect(authored_screens.length).toBe(36);
+ expect(authored_screens.length).toBe(37);
  const graph = new Map<string, string[]>();
  const required = new Set(manifest.value.required_content);
  for (const [path, bytes] of files) {
@@ -88,16 +90,18 @@ it('should define adaptive roots for every demo page and preserve each action in
   if(variants.length>5)expect(variants.some(variant=>variant.min_width===1800)).toBe(true);
   for(const variant of variants){
    const actions:string[]=[];const ids=new Set<string>();const titles:NodeDefinition[]=[];let icons=0;
-   function visit(node:NodeDefinition):void{
+   function visit(node:NodeDefinition,siblings:readonly NodeDefinition[]=[]):void{
     if(node.id==='n2')titles.push(node);
     expect(ids.has(node.id)).toBe(false);ids.add(node.id);if(node.kind==='icon')icons++;if(node.asset)expect(files.some(file=>file.path===node.asset&&file.media_type==='image/png')).toBe(true);if(node.kind==='button'){
-     expect(Boolean(node.asset || node.text)).toBe(true);
+     // Expanded menu links and switches paint the text beside the transparent hit target.
+     const caption=siblings.some(item=>item.kind==='text'&&item.text&&item.text===node.a11y?.label);
+     expect(Boolean(node.asset || node.text || caption), file.path+" "+node.id).toBe(true);
      // A bound button caption supplies the accessible name when the action
      // changes to its confirmation, so the two names stay in sync.
      expect(Boolean(node.a11y?.label || (node.text && node.bindings?.text))).toBe(true);
     }
     for(const list of Object.values(node.events??{}))for(const action of list){expect(['navigate','back','set_state','set_setting']).toContain(action.kind);if(action.kind==='navigate'){expect(['replace','push']).toContain(action.mode);actions.push(action.target);}}
-    for(const child of node.children??[])visit(child);
+    for(const child of node.children??[])visit(child,node.children);
    }
    visit(variant.root);
    // The smallest round variants intentionally use a text heading without icons.

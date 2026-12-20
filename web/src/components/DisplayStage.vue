@@ -4,11 +4,11 @@
   <div class="device-placement" :style="{width:`${display.width*scale}px`,height:`${display.height*scale}px`}">
    <div class="device-frame" :class="{'is-round':display.shape==='round'}" :style="{width:`${display.width}px`,height:`${display.height}px`,transform:`scale(${scale})`}">
     <RuntimeSurface :display="display"/>
-    <div v-if="!shell.snapshot?.selected_interface_id" class="device-empty"><span class="empty-mark">S</span><h2>Your panel, any display.</h2><p>Open the printer demo to explore.</p><button @click="$emit('load-demo')">Open printer demo</button></div>
+    <div v-if="!shell.snapshot?.selected_interface_id" class="device-empty"><p v-if="shell.snapshot?.phase==='importing'" role="status">Loading panel…</p><template v-else><span class="empty-mark">S</span><h2>Your panel, any display.</h2><p>Open the printer demo to explore.</p><button @click="$emit('load-demo')">Open printer demo</button></template></div>
    </div>
     <svg v-if="showFloats && geometry" class="float-overlay" :style="{width:`${display.width*scale}px`,height:`${display.height*scale}px`}" :viewBox="`0 0 ${display.width} ${display.height}`" aria-hidden="true"><circle :cx="geometry.cx" :cy="geometry.cy" :r="geometry.radius"/><rect v-for="(f,index) in geometry.floats" :key="index" :x="f.x" :y="f.y" :width="f.width" :height="f.height"/></svg>
   </div>
-  <div class="stage-footer"><span>{{ shell.snapshot?.selected_interface_id ? 'Interactive preview' : 'No panel loaded' }}</span><span>{{ Math.round(scale*100) }}% <span v-if="fit">fit to workspace</span><span v-else>actual size</span></span></div>
+  <div class="stage-footer"><span>{{ shell.snapshot?.phase==='importing' ? 'Loading panel…' : shell.snapshot?.selected_interface_id ? 'Interactive preview' : 'No panel loaded' }}</span><span>{{ Math.round(scale*100) }}% <span v-if="fit">fit to workspace</span><span v-else>actual size</span></span></div>
  </section>
 </template>
 <script setup lang="ts">

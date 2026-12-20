@@ -52,6 +52,7 @@ const INPUT_RULE: Rule = {kind: 'input_availability', default: 'auto'};
 export const SETTINGS_REGISTRY: Readonly<Record<string, Rule>> = {
  ...Object.fromEntries(INPUT_METHODS.map(method => [`inputs.${method}`, INPUT_RULE])),
  'display.brightness': {kind: 'number', min: 5, max: 100, default: 80},
+ 'display.reduced_motion': {kind: 'boolean', default: false},
  'display.timeout_s': {kind: 'number', min: 0, max: 3600, default: 0},
  'sound.enabled': {kind: 'boolean', default: true},
  'wifi.enabled': {kind: 'boolean', default: true},
@@ -139,17 +140,19 @@ export class HostPreview {
 
  private interface_catalogue:readonly InterfaceMetadata[]|undefined;
  private interface_error = '';
+ private pending_interface = '';
 
  /** Publish the latest selection result with the authoritative catalogue. */
  publish_interface_result(message = ''): void {
   if (this.disposed) return;
+  this.pending_interface = '';
   this.interface_error = message;
   this.ports.emit('settings', this.settings_root());
   this.ports.changed?.();
  }
  /** Read-only catalogue is host-owned and is never persisted as arbitrary settings. */
  set_interface_catalogue(entries:readonly InterfaceMetadata[]):void{this.interface_catalogue=entries;this.ports.emit('settings',this.settings_root());}
- settings_root(): JsonObject {const entries=this.interface_catalogue??this.ports.interface_catalogue??[];const active=this.ports.active_interface?.();return {...nest(this.flat), available: this.storage_available,interfaces:{count:entries.length,...(active && entries.some(entry=>entry.id===active) ? {active} : {}),...(this.interface_error ? {error:this.interface_error} : {}),entries:Object.fromEntries(entries.map((entry,index)=>[String(index),{id:entry.id,title:entry.title,description:entry.description}]))}};}
+ settings_root(): JsonObject {const entries=this.interface_catalogue??this.ports.interface_catalogue??[];const active=this.ports.active_interface?.();return {...nest(this.flat), available: this.storage_available,interfaces:{count:entries.length,...(this.pending_interface ? {loading:this.pending_interface} : {}),...(active && entries.some(entry=>entry.id===active) ? {active} : {}),...(this.interface_error ? {error:this.interface_error} : {}),entries:Object.fromEntries(entries.map((entry,index)=>[String(index),{id:entry.id,title:entry.title,description:entry.description}]))}};}
  state(): HostPreviewState {return {settings: this.settings_root(), network: this.network, live: this.live_root(), network_override: this.override, live_source: this.live_source, storage_available: this.storage_available};}
 
  /** Deliver the three roots; called once when the application is created. */
@@ -164,9 +167,17 @@ export class HostPreview {
  write_setting(key: string, value: JsonValue): void {
   if (this.disposed) return;
   if (key === 'interface.select') {
+   if(this.pending_interface){
+    this.ports.emit('settings',this.settings_root(),[{key,message:'An interface is already loading.'}]);
+    return;
+   }
    this.interface_error = '';
    const result = typeof value === 'string' && value.length > 0 ? this.ports.select_interface?.(value) : undefined;
    const message = result ? result.ok ? undefined : result.error.message : 'Interface selection is unavailable or invalid';
+   if(result?.ok && typeof value==='string'){
+    const entries=this.interface_catalogue??this.ports.interface_catalogue??[];
+    this.pending_interface=entries.find(entry=>entry.id===value)?.title||value;
+   }
    this.interface_error = message ?? '';
    this.ports.emit('settings', this.settings_root(), message ? [{key, message}] : undefined);
    return;
@@ -278,6 +289,11 @@ export class HostPreview {
   if (!enabled) {this.publish_network({state: 'off', internet: 'unknown'});this.refresh_live();return;}
   if (ssid === '') {this.publish_network({state: 'no_credentials', internet: 'unknown'});this.refresh_live();return;}
   if (this.connection_paused) {this.publish_network({state: 'disconnected', ssid, internet: 'unknown'});this.refresh_live();return;}
+  if (!password && this.override !== 'failed' && PREVIEW_NETWORKS.some(item=>item.ssid===ssid && item.secure)) {
+   this.publish_network({state:'no_credentials',ssid,internet:'unknown',error:'Enter the password for this network.'});
+   this.refresh_live();
+   return;
+  }
   this.publish_network({state: 'connecting', ssid, internet: 'unknown'});this.refresh_live();
   this.network_timer = this.ports.set_timeout(() => {
    const known = PREVIEW_NETWORKS.find(item => item.ssid === ssid);

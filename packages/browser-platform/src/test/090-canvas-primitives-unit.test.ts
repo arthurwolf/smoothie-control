@@ -174,7 +174,7 @@ function node(id: string, kind: RenderNode['kind'], extra: Partial<RenderNode> =
 function frame(nodes: readonly RenderNode[], scale: number): RenderFrame {
  return { revision: 1, viewport: { width: 200, height: 100, scale, shape: 'rect', safe_insets: { top: 0, right: 0, bottom: 0, left: 0 }, density: 1, orientation: 'landscape' }, nodes, dirty_regions: [] };
 }
-function renderer_environment(contexts: Map<HTMLCanvasElement, RecordingContext>, zoom = 1) {
+function renderer_environment(contexts: Map<HTMLCanvasElement, RecordingContext>, zoom = 1, assets = {} as AssetCache) {
  const window = new Window({ url: 'https://browser-test.invalid' });
  cleanups.push(async () => { await window.happyDOM.close(); });
  const prototype = window.HTMLCanvasElement.prototype as unknown as { getContext: (this: HTMLCanvasElement) => unknown };
@@ -182,11 +182,52 @@ function renderer_environment(contexts: Map<HTMLCanvasElement, RecordingContext>
  const surface = window.document.createElement('div'); window.document.body.append(surface);
  surface.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, width: 200 * zoom, height: 100 * zoom, right: 200 * zoom, bottom: 100 * zoom, toJSON: () => ({}) }) as never;
  const errors: ScError[] = [];
- const renderer = new SceneRenderer(surface as unknown as HTMLElement, {} as AssetCache, theme, error => errors.push(error));
+ const renderer = new SceneRenderer(surface as unknown as HTMLElement, assets, theme, error => errors.push(error));
  return { window, surface, renderer, errors };
 }
 
 describe('scene renderer surfaces', () => {
+ it('should retain pending images and apply the latest geometry across revisions', async () => {
+  const contexts = new Map<HTMLCanvasElement, RecordingContext>();
+  let complete!: () => void;
+  const gate = new Promise<void>(resolve => { complete = resolve; });
+  let acquisitions = 0, releases = 0;
+  const assets = { acquire: async () => {
+   acquisitions++;
+   await gate;
+   return { ok: true, value: { asset: { image: {}, url: 'blob:fixture' }, release: () => { releases++; } } };
+  }} as unknown as AssetCache;
+  const { surface, renderer, errors } = renderer_environment(contexts, 1, assets);
+  renderer.set_interface_id('fixture');
+  const paint = (x: number) => renderer.render({ ...frame([
+   node('canvas', 'canvas', { draw: [{ kind: 'image', asset: 'test.png', x, y: 1, width: 10, height: 10 }] }),
+   node('button', 'button', { text: 'Open', asset: { interface_id: 'fixture', path: 'test.png' },
+    icon_box: { x, y: 2, width: 10, height: 10 } }),
+  ], 1), revision: x });
+  paint(1); paint(3); paint(9);
+  expect(acquisitions).toBe(2);
+  complete();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const context = [...contexts.values()][0]!;
+  expect(context.last('drawImage').slice(1)).toEqual([9, 1, 10, 10]);
+  const icon = surface.querySelector('.runtime-button-image') as unknown as HTMLElement;
+  expect(icon.style.left).toBe('9px');
+  paint(9);
+  expect(context.count('drawImage')).toBe(1);
+  expect(errors).toEqual([]);
+  renderer.dispose();
+  expect(releases).toBe(2);
+ });
+ it('should retain a rotated caption when only accessibility metadata changes', () => {
+  const { surface, renderer } = renderer_environment(new Map());
+  const paint = (label: string) => renderer.render(frame([node('turn', 'button', { text_rotation: 90, text: 'Turn', a11y: { label } })], 1));
+  paint('Before');
+  const caption = surface.querySelector('.runtime-caption');
+  expect(caption).not.toBeNull();
+  paint('After');
+  expect(surface.querySelector('.runtime-caption')).toBe(caption);
+  expect(surface.querySelector('button')?.getAttribute('aria-label')).toBe('After');
+ });
  it('should draw svg nodes as canvas draw lists without placeholder text', () => {
   const contexts = new Map<HTMLCanvasElement, RecordingContext>();
   const { surface, renderer, errors } = renderer_environment(contexts);

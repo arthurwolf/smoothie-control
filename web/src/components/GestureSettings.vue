@@ -13,8 +13,11 @@
     <summary>{{ button.label }}</summary>
     <div v-for="gesture in gestures" :key="gesture" class="gesture-binding">
      <label class="field">{{ gesture }} press<select :aria-label="`${button.label} ${gesture} press`" :value="binding(button.role,gesture).kind" @change="change_action(button.role,gesture,$event)"><option v-for="action in GESTURE_ACTION_CATALOGUE" :key="action.id" :value="action.id">{{ action.label }}</option></select></label>
-     <label v-if="binding(button.role,gesture).kind==='open_screen' && screens.length" class="field">Screen destination<select :aria-label="`${button.label} ${gesture} press screen destination`" :value="parameter(binding(button.role,gesture))" @change="change_parameter(button.role,gesture,$event)"><option v-if="!screens.some(screen=>screen.path===parameter(binding(button.role,gesture)))" :value="parameter(binding(button.role,gesture))">{{ parameter(binding(button.role,gesture)) }} — saved destination</option><option v-for="screen in screens" :key="screen.path" :value="screen.path">{{ screen.title || screen.path }} — {{ screen.path }}</option></select></label>
-     <label v-else-if="has_parameter(binding(button.role,gesture))" class="field">{{ parameter_label(binding(button.role,gesture)) }}<input :aria-label="binding(button.role,gesture).kind==='open_screen' ? `${button.label} ${gesture} press screen destination` : undefined" :value="parameter(binding(button.role,gesture))" @input="change_parameter(button.role,gesture,$event)"></label>
+     <ScreenDestination v-if="binding(button.role,gesture).kind==='open_screen'"
+      :screens="screens" :path="String(parameter(binding(button.role,gesture)))"
+      :label="`${button.label} ${gesture} press screen destination`"
+      @change="change_parameter(button.role,gesture,$event)" @input="change_parameter(button.role,gesture,$event)"/>
+     <label v-else-if="has_parameter(binding(button.role,gesture))" class="field">{{ parameter_label(binding(button.role,gesture)) }}<input :value="parameter(binding(button.role,gesture))" @input="change_parameter(button.role,gesture,$event)"></label>
     </div>
    </details>
    <button type="button" @click="restore_defaults">Restore scheme defaults</button>
@@ -33,6 +36,7 @@ import {IconHandClick} from '@tabler/icons-vue';
 import type {ControlScheme,GestureAction,GestureConfiguration,PressButton} from '@smoothie-control/contracts';
 import {default_gesture_bindings,effective_gesture_bindings,GESTURE_ACTION_CATALOGUE,GestureTester,validate_gesture_configuration} from '@smoothie-control/core';
 import {use_shell} from '../stores/shell';
+import ScreenDestination from './ScreenDestination.vue';
 import {use_screen_destinations} from '../composables/use_screen_destinations';
 const emit=defineEmits<{opened:[]}>();
 const shell=use_shell();

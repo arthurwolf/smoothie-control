@@ -12,6 +12,7 @@ export interface EmbedConfig {
  readonly generation: 'v1' | 'v2' | 'unknown';
  readonly axes: readonly string[];
  readonly outputs: readonly string[];
+ readonly filament_build?: string;
  readonly allow_control: boolean;
  readonly allow_console: boolean;
  /** The host shows this page on a 3D touch screen and wants bitmaps of it (`control.frame` messages). */
@@ -24,7 +25,9 @@ export function embed_config(href: string = window.location.href): EmbedConfig |
  const ws = params.get('ws');
  const http = params.get('http');
  const generation = params.get('generation');
+ const build = params.get('filament_build')?.trim();
  return {
+  ...(generation === 'v2' && params.get('control') === '1' && build && build.length <= 128 ? { filament_build: build } : {}),
   display: params.get('display'),
   interface_id: params.get('interface'),
   endpoint: ws ?? http,
@@ -52,15 +55,23 @@ function embedded_profile(config: EmbedConfig, transport: TransportConfig): Mach
  for (const letter of config.axes) { axis_map[letter.toLowerCase()] = letter; units[letter.toLowerCase()] = 'XYZ'.includes(letter) ? 'mm' : 'degree'; }
  for (const name of config.outputs) units[OUTPUTS[name]!.id] = OUTPUTS[name]!.unit;
  const capabilities: Record<string, boolean> = { 'protocol.grbl_mode': false, home: true, jog: true, stop: true, console: true, set_output: config.outputs.length > 0, override: true, 'override.feed': true, 'override.speed': true, 'override.flow': true,
-  'job.list': true, 'job.select': true, 'job.start': true, 'job.pause': true, 'job.resume': true, 'job.cancel': true, move_absolute_xy: true, babystep: true, z_offset: true, work_offset: true,
+  'job.list': true, 'job.select': config.allow_control, 'job.start': config.allow_control, 'job.pause': config.allow_control, 'job.resume': config.allow_control, 'job.cancel': config.allow_control, move_absolute_xy: true, babystep: true, z_offset: true, work_offset: true,
   'query.status': true, 'query.position': true, 'query.temperature': true, 'query.modal_state': true, 'query.endstops': true, 'query.homing': true, 'query.firmware_identity': true, 'query.job_progress': true, 'query.job_time': true };
- return { id: 'embedded-board', family: 'smoothieware', firmware_generation: config.generation, transport, capabilities, axis_map, units, output_map: config.outputs.map(name => OUTPUTS[name]!) };
+ const feed = config.allow_control && config.generation === 'v2' && config.outputs.filter(name => name === 'hotend').length === 1 && config.filament_build;
+ if (feed) {
+  capabilities['jog.extruder'] = true;
+  capabilities['query.machine_config'] = true;
+ }
+ const output_map = config.outputs.map(name => feed && name === 'hotend'
+  ? { ...OUTPUTS[name]!, tool: 0, role: 'hotend', readable: true }
+  : OUTPUTS[name]!);
+ return { ...(feed ? { firmware_version: feed } : {}), id: 'embedded-board', family: 'smoothieware', firmware_generation: config.generation, transport, capabilities, axis_map, units, output_map };
 }
 /** The intents a connected panel may use; `control=0` keeps it read-only. */
 function allowed_intents(config: EmbedConfig): MachineIntent['kind'][] {
  const intents: MachineIntent['kind'][] = ['refresh_status', 'query', 'job_list'];
  if (config.allow_control) intents.push('home', 'jog', 'set_output', 'job_select', 'job_start', 'job_pause', 'job_resume', 'job_cancel', 'stop', 'set_override', 'set_babystep', 'set_z_offset', 'set_tool', 'set_work_offset');
- if (config.allow_console) intents.push('console_command');
+ if (config.allow_console) intents.push('console_command','unlock');
  return intents;
 }
 /** Loads the requested interface set, connects to the endpoint and keeps reconnecting until the page closes. Returns the stop function. */

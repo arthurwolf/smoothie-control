@@ -29,7 +29,7 @@ function until(app:BrowserApplication,predicate:(snapshot:HostSnapshot)=>boolean
  return new Promise(resolve=>{let unsubscribe:()=>void=()=>undefined;let matched=false;unsubscribe=app.subscribe(snapshot=>{if(predicate(snapshot)){matched=true;unsubscribe();resolve(snapshot);}});if(matched)unsubscribe();});
 }
 /** Happy DOM owns browser timing; the real runtime, router and package activation remain in use. */
-function application(resolve:NonNullable<BrowserApplicationConfig['interface_source']>,capture_database?:(database:BrowserDatabase)=>void,capture_window?:(window:Window)=>void,now_ms:()=>number=()=>Math.floor(performance.now()),database_name?:string,capture_content_files?:(content_files:ContentFiles)=>void):BrowserApplication{
+function application(resolve:NonNullable<BrowserApplicationConfig['interface_source']>,capture_database?:(database:BrowserDatabase)=>void,capture_window?:(window:Window)=>void,now_ms:()=>number=()=>Math.floor(performance.now()),database_name?:string,capture_content_files?:(content_files:ContentFiles)=>void,decode_image:BrowserApplicationConfig['decode_image']=async()=>{throw new Error('Images unused');}):BrowserApplication{
  Dexie.dependencies.indexedDB=indexedDB;Dexie.dependencies.IDBKeyRange=IDBKeyRange;
  const window=new Window({url:'https://shared-interface-test.invalid'});
  capture_window?.(window);
@@ -42,7 +42,7 @@ function application(resolve:NonNullable<BrowserApplicationConfig['interface_sou
  window.HTMLCanvasElement.prototype.getContext=(()=>canvas_context) as unknown as typeof window.HTMLCanvasElement.prototype.getContext;
  const app=required(create_browser_application({window:window as unknown as BrowserApplicationConfig['window'],document,now_ms,crypto,environment:{fetch,create_websocket:()=>{throw new Error('No network');},origin:'https://shared-interface-test.invalid',secure_context:true},database,content_files,limits:DEFAULT_LIMITS,package_limits:DEFAULT_PACKAGE_LIMITS,
  transport_limits:{max_receive_bytes:65536,max_write_bytes:4096,max_queue_depth:32,connect_timeout_ms:1000,read_timeout_ms:1000,write_timeout_ms:1000,max_receive_work_per_turn:16384},
- plugin_config:{limits:{max_module_bytes:524288,max_memory_pages:32,max_stack_bytes:32768,max_guest_calls:8,max_event_bytes:65536,max_queue_depth:32,max_handles:128,max_asset_bytes:1024,max_scene_nodes:256,execution_timeout_ms:1000},capability_policy:{state:true},engine_options:{allow_untrusted:true,hard_interrupt_available:true}},plugin_worker_url:new URL('https://shared-interface-test.invalid/worker'),initial_theme:theme,viewport:config().viewport,capabilities:{secure_context:true,serial:false,directory_picker:false,indexed_db:true,worker:true,wasm:true,audio:false,gamepad:false,origin:'https://shared-interface-test.invalid'},create_resize_observer:()=>({observe(){},disconnect(){}}),create_audio_context:()=>{throw new Error('Audio forbidden');},decode_image:async()=>{throw new Error('Images unused');},object_urls:URL,interface_source:resolve}));
+ plugin_config:{limits:{max_module_bytes:524288,max_memory_pages:32,max_stack_bytes:32768,max_guest_calls:8,max_event_bytes:65536,max_queue_depth:32,max_handles:128,max_asset_bytes:1024,max_scene_nodes:256,execution_timeout_ms:1000},capability_policy:{state:true},engine_options:{allow_untrusted:true,hard_interrupt_available:true}},plugin_worker_url:new URL('https://shared-interface-test.invalid/worker'),initial_theme:theme,viewport:config().viewport,capabilities:{secure_context:true,serial:false,directory_picker:false,indexed_db:true,worker:true,wasm:true,audio:false,gamepad:false,origin:'https://shared-interface-test.invalid'},create_resize_observer:()=>({observe(){},disconnect(){}}),create_audio_context:()=>{throw new Error('Audio forbidden');},decode_image,object_urls:URL,interface_source:resolve}));
  cleanups.push(async()=>{await app.dispose();await database.delete();await window.happyDOM.close();});
  return app;
 }
@@ -298,6 +298,41 @@ it('should retain the old selection and home when a candidate image cannot decod
  const candidate=required(file_list_source([new File([JSON.stringify(manifest)],'package.yaml'),new File([home],'home.yaml'),new File([image],'candidate.png')],DEFAULT_PACKAGE_LIMITS));
  expect((await app.select_package({kind:'source',source:candidate})).ok).toBe(false);
  expect((await remembered(database))).toBe(revision);expect(app.get_host_snapshot().selected_interface_id).toBe(revision);expect(app.get_host_snapshot().runtime.interface_id).toBe(revision);expect(app.get_host_snapshot().runtime.lifecycle).toBe('visible');
+});
+
+it('should activate preloaded images when selecting another interface',async()=>{
+ let window!:Window;let decodes=0;
+ const app=application(async()=>({ok:true,value:source('unused')}),undefined,value=>{window=value;},undefined,undefined,undefined,
+  async()=>{decodes++;return {width:13,height:7,close(){}} as ImageBitmap;});
+ const surface=window.document.createElement('div');window.document.body.append(surface);required(app.mount(surface as unknown as HTMLElement));
+ required(await app.select_package({kind:'source',source:source('image-old')}));
+ const image=new Uint8Array(24);const view=new DataView(image.buffer);view.setUint32(0,0x89504e47);view.setUint32(16,13);view.setUint32(20,7);
+ const home=new TextEncoder().encode(JSON.stringify(screen('image-home',[{kind:'image',id:'candidate',asset:'candidate.png'}])));
+ const manifest={schema_version:'0.1',package_id:'image-next',package_version:'1',entry_screen:'home.yaml'};
+ const candidate=required(file_list_source([new File([JSON.stringify(manifest)],'package.yaml'),new File([home],'home.yaml'),new File([image],'candidate.png')],DEFAULT_PACKAGE_LIMITS));
+ required(await app.select_package({kind:'source',source:candidate}));await until(app,s=>s.runtime.lifecycle==='visible'&&s.selected_package_id==='image-next');
+ expect(decodes).toBe(1);expect(surface.querySelector('[data-node-id="candidate"]')).not.toBeNull();
+});
+
+it('should update the visible interface when its image finishes during a switch',async()=>{
+ let window!:Window;let files!:ContentFiles;let decodes=0;let release_image!:()=>void;let image_started!:()=>void;
+ const image_wait=new Promise<void>(resolve=>{release_image=resolve;});const image_ready=new Promise<void>(resolve=>{image_started=resolve;});
+ const app=application(async()=>({ok:true,value:source('unused')}),undefined,value=>{window=value;},undefined,undefined,value=>{files=value;},
+  async()=>{decodes++;if(decodes===2){image_started();await image_wait;return {width:23,height:9,close(){}} as ImageBitmap;}return {width:13,height:7,close(){}} as ImageBitmap;});
+ const surface=window.document.createElement('div');window.document.body.append(surface);required(app.mount(surface as unknown as HTMLElement,{width:320,height:240,shape:'rect'}));
+ const image=new Uint8Array(24);const view=new DataView(image.buffer);view.setUint32(0,0x89504e47);view.setUint32(16,13);view.setUint32(20,7);
+ const home=new TextEncoder().encode(JSON.stringify(screen('late-image',[{kind:'image',id:'late',asset:'late.png'}])));
+ const manifest={schema_version:'0.1',package_id:'image-visible',package_version:'1',entry_screen:'home.yaml'};
+ const initial=required(file_list_source([new File([JSON.stringify(manifest)],'package.yaml'),new File([home],'home.yaml'),new File([image],'late.png')],DEFAULT_PACKAGE_LIMITS));
+ required(await app.select_package({kind:'source',source:initial}));const old=app.get_host_snapshot().selected_interface_id!;
+ view.setUint32(16,23);view.setUint32(20,9);required(await files.write(old,'late.png',image));
+ required(await app.update_settings(app.get_host_snapshot().settings,{...theme,colors:{...theme.colors,background:'#123456'}}));await image_ready;
+ let release_home!:()=>void;let home_started!:()=>void;const home_wait=new Promise<void>(resolve=>{release_home=resolve;});const home_ready=new Promise<void>(resolve=>{home_started=resolve;});
+ const read=files.read.bind(files);files.read=async(id,path,max,signal)=>{if(id!==old&&path==='home.yaml'){home_started();await home_wait;}return read(id,path,max,signal);};
+ const switching=app.select_package({kind:'source',source:source('late-next')});await home_ready;
+ const before=app.get_host_snapshot().runtime.revision;const updated=until(app,s=>s.runtime.interface_id===old&&s.runtime.revision>before);
+ release_image();await updated;expect((surface.querySelector('[data-node-id="late"]') as HTMLElement | null)?.style.height).toBe('9px');
+ release_home();required(await switching);expect(app.get_host_snapshot().selected_package_id).toBe('late-next');
 });
 
 it('publishes only persisted gesture preferences to live controls and isolates schemes',async()=>{

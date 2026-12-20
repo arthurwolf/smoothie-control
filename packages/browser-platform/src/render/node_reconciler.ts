@@ -1,6 +1,9 @@
 import type { RenderNode } from '@smoothie-control/contracts';
 export interface NodeResource {
  readonly kind:RenderNode['kind'];readonly element:HTMLElement;
+ current?:RenderNode;
+ signature?:string;
+ hint_url?:string;
  generation:number;draw_generation:number;release_draw_assets:()=>void;
  asset_key?:string;image?:HTMLElement;release_assets:()=>void;
 }
@@ -23,7 +26,11 @@ export class NodeReconciler {
     if(resource){this.nodes.delete(node.id);this.retire(resource);}
     resource=this.create(node);this.nodes.set(node.id,resource);
    }
-   if(node.kind==='text_input')(resource.element as HTMLInputElement).type=node.secret?'password':'text';
+   if(node.kind==='text_input'){
+    const field=resource.element as HTMLInputElement;
+    const type=node.secret?'password':'text';
+    if(field.type!==type)field.type=type;
+   }
    const positioned=surface.children.item(index);
    // Moving an already positioned focused input can blur it in some engines.
    if(positioned!==resource.element)surface.insertBefore(resource.element,positioned);

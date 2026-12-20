@@ -203,6 +203,17 @@ describe('scene renderer text', () => {
   renderer.render(frame([node('a', 'value', { text: '12', text_wrap: 'word', interaction: { enabled: true, focused: false, pressed: false, busy: false, unknown: true } })]));
   expect(element('a').textContent).toBe('Unknown');
  });
+ it('should keep the third filename on its own row even while the list is partially clipped', () => {
+  const { renderer, element } = renderer_environment(false);
+  const list_items = ['gear.gcode','gear-rev2.gcode','cover.gcode'].map(text=>({key:text,text}));
+  renderer.render(frame([node('files','list',{
+   list_items, bounds:{x:0,y:-36,width:160,height:108}, clip:{x:0,y:0,width:160,height:72},
+  })]));
+  const rows=Array.from(element('files').children) as HTMLElement[];
+  expect(rows.map(row=>row.style.lineHeight)).toEqual(['36px','36px','36px']);
+  expect(rows[1]?.style.whiteSpace).toBe('nowrap');
+  expect(rows[2]?.dataset.itemKey).toBe('cover.gcode');
+ });
  it('should keep list options attached through repaints with the same keys', () => {
   const { renderer, element } = renderer_environment(false);
   const first = { key: 'first', text: 'First' };

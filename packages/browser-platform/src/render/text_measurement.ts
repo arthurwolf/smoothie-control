@@ -10,13 +10,15 @@ export const letter_spacing_of=(style:TextFont):string=>`${(style.letter_spacing
 const use_font=(context:CanvasRenderingContext2D,style:TextFont):void=>{context.font=font_of(style);context.letterSpacing=letter_spacing_of(style);};
 /** Measurement never dispatches. Font completion separately schedules a relayout. */
 export class TextMeasurement implements MeasurementPort {
+ private readonly baselines=new Map<string,globalThis.TextMetrics>();
+ get layout_generation():number{return this.generation;}
  private theme_signature:string;private reported_roles=new Set<string>();private scale=1;private locale="und";private font_error:()=>void;private readonly context:CanvasRenderingContext2D|null;private cache=new Map<string,TextMetrics>();private layouts=new Map<string,LaidOutText>();private generation=0;private theme:ThemeTokens;private font_listener:()=>void;private disposed=false;
  constructor(private readonly document:Document,theme:ThemeTokens,private readonly asset_metrics:(reference:AssetReference)=>AssetMetrics|undefined,private readonly changed:(generation:number)=>void,private readonly max_entries=1024,private readonly report:(error:ScError)=>void=()=>undefined){
   this.theme=theme;this.theme_signature=JSON.stringify(theme);this.context=document.createElement('canvas').getContext('2d');this.font_listener=()=>this.invalidate();this.font_error=()=>{this.report({code:'font_fallback',message:'A browser font failed to load; system fonts remain in use.',retryable:true});this.invalidate();};document.fonts?.addEventListener('loadingdone',this.font_listener);document.fonts?.addEventListener('loadingerror',this.font_error);
  }
  set_environment(scale:number,locale:string):void{if(this.scale===scale&&this.locale===locale)return;this.scale=scale;this.locale=locale;this.invalidate();}
  set_theme(theme:ThemeTokens):void{const signature=JSON.stringify(theme);if(this.theme_signature===signature)return;this.theme_signature=signature;this.theme=theme;this.reported_roles.clear();this.invalidate();}
- private invalidate():void{if(this.disposed)return;this.cache.clear();this.layouts.clear();this.generation++;this.changed(this.generation);}
+ private invalidate():void{if(this.disposed)return;this.cache.clear();this.layouts.clear();this.baselines.clear();this.generation++;this.changed(this.generation);}
  measure_text(request:TextMeasureRequest):Result<TextMetrics>{
   if(this.disposed||!this.context)return failure('measurement_unavailable','Canvas text measurement is unavailable.',false);
   if(!Number.isFinite(request.max_width)||request.max_width<0||request.text.length>16384)return failure('measurement_limit','Text measurement exceeded host limits.',false);
@@ -28,7 +30,15 @@ export class TextMeasurement implements MeasurementPort {
   // The renderer re-runs the same layout (`layout`) to paint exactly the lines counted here.
   const laid=this.layout(request.text,style,{max_width:request.max_width,...(request.wrap!==undefined?{wrap:request.wrap}:{}),...(request.max_lines!==undefined?{max_lines:request.max_lines}:{})});
   if(!laid)return failure('measurement_unavailable','Canvas text measurement is unavailable.',false);
-  use_font(context,style);const font_metrics=context.measureText('Mg');const baseline=Number.isFinite(font_metrics.actualBoundingBoxAscent)?font_metrics.actualBoundingBoxAscent:style.size*0.8;
+  const font_key=font_of(style)+' '+letter_spacing_of(style);
+  let font_metrics=this.baselines.get(font_key);
+  if(!font_metrics){
+   use_font(context,style);
+   font_metrics=context.measureText('Mg');
+   if(this.baselines.size>=Math.min(128,this.max_entries))this.baselines.clear();
+   this.baselines.set(font_key,font_metrics);
+  }
+  const baseline=Number.isFinite(font_metrics.actualBoundingBoxAscent)?font_metrics.actualBoundingBoxAscent:style.size*0.8;
   // Fitted controls need room for the whole face, even with tight theme leading.
   const face_height=font_metrics.fontBoundingBoxAscent+font_metrics.fontBoundingBoxDescent;
   const line_height=Math.max(style.size*style.line_height,request.font_size&&Number.isFinite(face_height)?face_height+2:0);
@@ -49,5 +59,5 @@ export class TextMeasurement implements MeasurementPort {
   if(this.layouts.size>=this.max_entries)this.layouts.delete(this.layouts.keys().next().value??'');this.layouts.set(key,laid);return laid;
  }
  measure_asset(reference:AssetReference):Result<AssetMetrics>{if(this.disposed)return failure('disposed','Measurement owner is closed.',false);return success(this.asset_metrics(reference)??{width:32,height:32});}
- dispose():void{this.disposed=true;this.document.fonts?.removeEventListener('loadingdone',this.font_listener);this.document.fonts?.removeEventListener('loadingerror',this.font_error);this.cache.clear();this.layouts.clear();}
+ dispose():void{this.disposed=true;this.document.fonts?.removeEventListener('loadingdone',this.font_listener);this.document.fonts?.removeEventListener('loadingerror',this.font_error);this.cache.clear();this.layouts.clear();this.baselines.clear();}
 }

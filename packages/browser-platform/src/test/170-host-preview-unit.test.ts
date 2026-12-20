@@ -1,5 +1,5 @@
 import { it, expect } from 'bun:test';
-import type { CoreEffect, JsonValue } from '@smoothie-control/contracts';
+import { COMPONENT_REGISTRY, type CoreEffect, type JsonValue } from '@smoothie-control/contracts';
 import { HostPreview, STORAGE_KEY, PREVIEW_NETWORKS, type HostPreviewPorts, type SettingRejection } from '../composition/host_preview';
 import { Driver } from '../../../core/src/test/runtime_helpers';
 
@@ -229,7 +229,7 @@ it('should reset to defaults and remove the stored copy', async () => {
 // The real demo screens, driven through the shared core with this preview as the host.
 const root = new URL('../../../../demos/3d-printer/', import.meta.url);
 async function demo_driver(path: string, h: ReturnType<typeof harness>) {
- const driver = new Driver();
+ const driver = new Driver({registry:COMPONENT_REGISTRY});
  const bytes = new Uint8Array(await Bun.file(new URL(path, root)).arrayBuffer());
  const effects: CoreEffect[] = [...driver.send({kind: 'start', interface_id: 'demo', entry_screen: path})];
  const read = effects.find(effect => effect.kind === 'read_content');
@@ -273,7 +273,7 @@ it('should render the Wi-Fi demo screen from the simulated roots and write wifi.
  const shown = texts(loaded);
  expect(shown['wifi_ssid_text']).toContain('Workshop WiFi');
  expect(JSON.stringify(shown)).toContain('Wi-Fi');
- const effects = activate(driver, 'wifi_enabled');
+ const effects = activate(driver, 'wifi_enabled.hit');
  const write = effects.find(effect => effect.kind === 'setting_write');
  expect(write).toMatchObject({kind: 'setting_write', key: 'wifi.enabled', value: false});
  if (write?.kind === 'setting_write') h.preview.write_setting(write.key, write.value);
@@ -338,4 +338,18 @@ it('should restore authoritative settings for rejected interface commands withou
   expect(h.store.get(STORAGE_KEY)).toBe(stored);
  }
  h.preview.dispose();
+});
+
+it('keeps secure network selection distinct from a failed password attempt', async () => {
+ const h=harness();
+ h.preview.start();
+ h.preview.write_setting('wifi.ssid','Workshop WiFi');
+ await h.advance(805+1505);
+ expect(h.last('network')?.value).toMatchObject({state:'no_credentials',ssid:'Workshop WiFi'});
+});
+it('accepts the same reduced motion preference as the physical panel', () => {
+ const h=harness();
+ h.preview.start();
+ h.preview.write_setting('display.reduced_motion',true);
+ expect(h.last('settings')?.value).toMatchObject({display:{reduced_motion:true}});
 });

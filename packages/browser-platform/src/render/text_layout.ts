@@ -114,5 +114,6 @@ export function lay_out_text(text: string, options: TextLayoutOptions, measure: 
 
 /** What the scene renderer needs from the measurement port; undefined means "no canvas, use CSS wrapping". */
 export interface TextLayoutPort {
+ readonly layout_generation?: number;
  layout(text: string, font: { readonly size: number; readonly weight: number }, options: TextLayoutOptions): LaidOutText | undefined;
 }

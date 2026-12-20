@@ -8,7 +8,12 @@
    <div class="scheme-switch" role="group" aria-label="Control scheme">
     <button v-for="option in SCHEME_OPTIONS" :key="option.id" type="button" :aria-pressed="scheme===option.id" :title="option.detail" @click="select_scheme(option.id)"><component :is="option.icon" :size="16" aria-hidden="true"/>{{ option.label }}</button>
    </div>
-   <p class="controls-note">{{ note }}</p>
+   <p v-if="scheme==='two_button'" class="controls-note control-targets">
+    <span :title="targets?.click">Click · {{ targets?.click || 'Outlined control' }}</span>
+    <span :title="targets?.next">Next · {{ targets?.next || 'Following control' }}</span>
+    <span>{{ note }}</span>
+   </p>
+   <p v-else class="controls-note">{{ note }}</p>
    <div v-if="scheme==='encoder'" class="pad pad-encoder">
     <ControlKey class="slot-ccw" button="ccw" label="Turn left" :shortcut="shortcuts.ccw" :icon="IconRotate2" :lit="lit.has('ccw')" @down="pointer_down('ccw',$event)" @up="pointer_up('ccw',$event)" @tap="tap('ccw')"/>
     <EncoderDial class="slot-dial" :angle="dial_angle" @detent="detent"/>
@@ -27,7 +32,7 @@
    <div v-else-if="scheme==='two_button'" class="pad pad-two">
     <ControlKey class="slot-next" button="next" label="Next" :shortcut="shortcuts.next" :icon="IconPlayerTrackNext" :lit="lit.has('next')" @down="pointer_down('next',$event)" @up="pointer_up('next',$event)" @tap="tap('next')"/>
     <ControlKey class="slot-click" button="click" label="Click" :shortcut="shortcuts.click" :icon="IconClick" :lit="lit.has('click')" @down="pointer_down('click',$event)" @up="pointer_up('click',$event)" @tap="tap('click')"/>
-    <button type="button" class="chord-key" :class="{'is-lit':chord_lit}" tabindex="-1" aria-label="Next and Click together, Back" @pointerdown="chord_down" @pointerup="chord_up" @pointercancel="chord_up" @lostpointercapture="chord_up" @click="on_chord_click" @contextmenu.prevent><IconArrowBackUp :size="18" aria-hidden="true"/><span class="key-label">Next + Click = Back</span><kbd class="key-shortcut">Esc</kbd></button>
+    <button type="button" class="chord-key" :class="{'is-lit':chord_lit}" tabindex="-1" aria-label="Next and Click together, Back" @pointerdown="chord_down" @pointerup="chord_up" @pointercancel="chord_up" @lostpointercapture="chord_up" @click="on_chord_click" @contextmenu.prevent><IconArrowBackUp :size="18" aria-hidden="true"/><span class="key-label">Back</span><kbd class="key-shortcut">Esc</kbd></button>
    </div>
   </div>
  </aside>
@@ -39,6 +44,7 @@ import { IconDeviceGamepad2, IconChevronUp, IconChevronDown, IconCircleOff, Icon
 // Ours
 import { BUTTON_SHORTCUTS, is_active_scheme } from '@smoothie-control/browser-platform';
 import type { ControlScheme } from '@smoothie-control/contracts';
+import { use_shell } from '../stores/shell';
 import { use_controls } from '../composables/use_controls';
 import ControlKey from './ControlKey.vue';
 import EncoderDial from './EncoderDial.vue';
@@ -51,16 +57,18 @@ const SCHEME_OPTIONS: readonly SchemeOption[] = [
  { id: 'none', label: 'Off', detail: 'Touch and pointer only, no key hints', icon: IconCircleOff },
 ];
 const NOTES: Readonly<Record<ControlScheme, string>> = {
- encoder: 'Rotate: drag the dial, scroll over it, or press the arrow keys up and down.',
- cross: 'Arrow keys move focus in that direction.',
- two_button: 'Hold Next and Click together for Back.',
- none: 'Touch and pointer only. Key hints are hidden.',
+ encoder: 'Up and Down follow the control order. Enter selects. Escape goes back. You can also drag or scroll the dial.',
+ cross: 'Use the arrows to navigate. Enter selects. Escape goes back.',
+ two_button: 'Tap Back or hold Next and Click together.',
+ none: 'Focus the panel to use arrows for direction or Tab for sequence. Hardware hints are hidden.',
 };
 
 const props = defineProps<{ windowed?: boolean }>();
 const { scheme, collapsed, lit, chord_lit, dial_angle, select_scheme, toggle_collapsed, pointer_down, pointer_up, chord_down, chord_up, detent, tap, tap_chord } = use_controls();
 const is_collapsed = computed(() => collapsed.value && !props.windowed);
 const shortcuts = computed(() => is_active_scheme(scheme.value) ? BUTTON_SHORTCUTS[scheme.value] : {});
+const shell = use_shell();
+const targets = computed(() => shell.snapshot?.two_button_targets);
 const note = computed(() => NOTES[scheme.value]);
 const current_label = computed(() => SCHEME_OPTIONS.find(option => option.id === scheme.value)?.label ?? '');
 

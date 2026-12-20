@@ -207,12 +207,23 @@ describe('wheel, keyboard and encoder style adjustment', () => {
   key(window, surface, { key: '+' });
   expect(events.map(item => item.event.kind)).toEqual(['key']);
  });
- it('should keep arrow keys as adjust and reach interactive svg surfaces with Tab but skip inert ones', () => {
-  const current = () => frame([node('first', 'button'), node('inert', 'svg'), node('live', 'svg', { interactive: true }), node('last', 'button')], 'first');
+ it('should keep horizontal adjustment when a value control has focus', () => {
+  const current = () => frame([node('value', 'toggle')], 'value');
   const { window, surface, events, emit, now_ms } = environment(current);
   cleanups.push(bind_keyboard({ surface, frame: current, now_ms, emit }));
   key(window, surface, { key: 'ArrowRight' });
   expect(events.at(-1)?.event).toMatchObject({ kind: 'adjust', delta: 1 });
+  key(window, surface, { key: 'ArrowLeft' });
+  expect(events.at(-1)?.event).toMatchObject({ kind: 'adjust', delta: -1 });
+ });
+ it('should send spatial arrows on buttons and reach interactive svg surfaces with Tab but skip inert ones', () => {
+  const current = () => frame([node('first', 'button'), node('inert', 'svg'), node('live', 'svg', { interactive: true }), node('last', 'button')], 'first');
+  const { window, surface, events, emit, now_ms } = environment(current);
+  cleanups.push(bind_keyboard({ surface, frame: current, now_ms, emit }));
+  key(window, surface, { key: 'ArrowRight' });
+  expect(events.at(-1)?.event).toMatchObject({ kind: 'focus_move', direction: 'right' });
+  key(window, surface, { key: 'ArrowDown' });
+  expect(events.at(-1)?.event).toMatchObject({ kind: 'focus_move', direction: 'down' });
   const tab = key(window, surface, { key: 'Tab' });
   expect(tab.defaultPrevented).toBe(true);
   expect(events.at(-1)?.event.kind).toBe('focus_next');

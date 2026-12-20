@@ -27,7 +27,7 @@ export const BUTTON_SHORTCUTS: Readonly<Record<ActiveControlScheme, Readonly<Par
  two_button: { next: '← ↑ → ↓', click: 'Space' },
 };
 
-const ARROW_DIRECTION: Readonly<Record<string, 'up' | 'down' | 'left' | 'right'>> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+export const ARROW_DIRECTION: Readonly<Partial<Record<string, 'up' | 'down' | 'left' | 'right'>>> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
 /** True for the schemes that own the keyboard (everything except `none`). */
 export function is_active_scheme(scheme: ControlScheme): scheme is ActiveControlScheme { return scheme !== 'none'; }

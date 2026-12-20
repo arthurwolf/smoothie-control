@@ -17,6 +17,8 @@ export async function read_interface_graph(content_files:ContentFiles,interface_
  {
   for(const file of listed.value.map(path=>({path}))){
    if(!is_yaml_path(file.path)||file.path===metadata.theme||file.path==='package.yaml'||file.path==='interface.yaml')continue;
+   // Decoding a screen takes 30 to 110 ms and stored files answer at once: let the page draw between two screens.
+   await new Promise(resolve=>setTimeout(resolve,0));
    const bytes=await content_files.read(interface_id,file.path,limits.max_document_bytes);if(!bytes.ok){warnings.push(`${file.path}: ${bytes.error.message}`);continue;}
    const decoded=decode_screen(bytes.value,limits,file.path,{registry});if(!decoded.ok){if(!decode_theme(bytes.value,limits,file.path).ok)warnings.push(`${file.path}: ${decoded.error.message}`);continue;}
    const screen=decoded.value;nodes.push({path:file.path,screen_id:screen.id,title:screen.title??screen.id});

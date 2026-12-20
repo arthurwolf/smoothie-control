@@ -2,9 +2,9 @@
  <section class="tool-panel"><h2><IconAdjustments :size="20" aria-hidden="true"/>Appearance and sound</h2>
   <div class="field"><label for="appearance-theme">Theme</label><select id="appearance-theme" :value="settings.theme" @change="set_theme"><option v-for="theme in THEMES" :key="theme.id" :value="theme.id">{{ theme.label }}</option></select></div>
   <label class="field">Language<select :value="language" @change="set_language"><option v-for="item in LANGUAGES" :key="item.id" :value="item.id">{{ item.label }}</option></select></label>
-  <label class="field">Density<input v-model.number="density" type="number" min="0.5" max="2" step="0.1" @input="schedule_save"></label>
+  <label class="field">Density · 0.5 to 2 ×<input v-model.number="density" type="number" min="0.5" max="2" step="0.1" @input="schedule_save"></label>
   <label class="check-field"><input :checked="settings.sound" type="checkbox" @change="set_sound">Sound</label>
-  <label class="field">Volume<input v-model.number="volume" type="number" min="0" max="1" step="0.05" @input="schedule_save"></label>
+  <label class="field">Volume · {{ Math.round(volume * 100) }}%{{ settings.sound ? '' : ' · Muted' }}<input v-model.number="volume" type="number" min="0" max="1" step="0.05" @input="schedule_save"></label>
   <p role="status">{{ shell.snapshot?.saving ? 'Saving preferences…' : save_error ? 'Preferences not saved: ' + save_error : 'Preferences save automatically' }}</p>
  </section>
 </template>

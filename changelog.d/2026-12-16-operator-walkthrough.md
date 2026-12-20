@@ -1,0 +1,43 @@
+### Fixed
+- Browser feedback no longer moves the panel or hides the footer. Retired completions stay in diagnostics. A file selection blocked by an active job explains why without suggesting cancellation.
+
+### Changed
+- Platform setup opens at the connection form. Transport hints follow the chosen link, and the empty preview shows package loading progress.
+- Manual movement keeps the selected axis when switching to precise entry. Typing a distance replaces the initial zero. Laser focus keeps the active fixture and limits the origin review to Z.
+- Machine file browsing distinguishes selection from readiness and shows read-only restrictions. Job readings use minutes and seconds and scaled data units.
+- Reference actions use the same term as their menu. Display and sound identifies both settings. The compact Tasks shortcut opens a sole detected preparation directly. Input settings show detected controls and explicit Auto, On and Off choices.
+- The printer demonstration retains paused jobs and checked corners during navigation. Its bed diagram identifies front and rear. Accepting the example mesh requires checking all four corners.
+- Phone setup brings the connection form into view. The walkthrough report pairs touch markers with the operator’s intent, the result and proposed remedies.
+- Keyboard focus is clearer in the browser preview. Setup keeps its own key presses and returns focus to the toolbar on close. Favorites and special presses share a screen chooser. The screen graph groups routes between the same two screens and keeps individual actions in the list.
+- Narrow previews group theme and geometry under Customize. Connection setup distinguishes missing profiles from storage failures. Browser buttons show pending activity without shifting the panel.
+- Job dashboards label the reported file separately from playback. Coordinate reviews put the active system before origin choices. Health links directly to Diagnostics, and power readings retain their units when data is missing.
+- File browsing separates typed paths from listed selections and marks the chosen row. Review keeps the captured path in its heading. Dashboards emphasize Job and label estimated time.
+- Switching controller profiles preserves local drafts and clears control and console permissions.
+- Browser arrows move between buttons by direction while editable controls retain horizontal adjustment. Tab skips the duplicate panel stop and can leave an empty panel. Back at the first screen stays in diagnostics without covering controls.
+- Graph search includes incoming action names and the current rendered heading. Longer shortcut lists can be filtered by title or path. The simulated controls reserve space for each pad to keep the panel steady when switching inputs.
+- Recovery names the last attempted transport. Console users can check firmware through Connection and reopen a fresh console after reconnecting. Permission denials identify the operation without including command text.
+- Job workflow offers review and cancellation only in relevant states. A hybrid job review identifies the preparation last viewed on this connection while retaining every applicable checklist.
+- Reference and work-origin screens explain clearance and the effect of zeroing. Home Z offset shows when it takes effect and that it is temporary.
+- Hardware detection lists present equipment first. Interface selection shows the current installation and loading status. Display settings explain timeout values. Wi-Fi distinguishes selected and active networks.
+- X, Y and Z distance editors can start from the chosen step without moving. Fixed jog distances stay explicit. Fine and Coarse identify step sizes consistently, XY map has one name, and Axis readings links to Work coordinates.
+- File selection distinguishes unconfirmed requests and handles a busy controller consistently in the browser and native machine services.
+- Temperature buttons distinguish hotend and bed and show measured and target readings. Numeric output editors identify missing mappings, show retained drafts and preview the requested temperature or fan percentage. Live Z explains unavailable adjustment.
+- Fit scrolls the preview into view. Machine flags separate simulation from connected controller readings. The two-button simulator names the current and next targets when the engine supplies them.
+- Screen graph opens on direct neighbours of the active screen or first match. Show all routes restores the whole package map.
+- Special-press settings link to Input capabilities when editing is unavailable. Favorites and Reduced motion precede the assignment forms. Help identifies the example and shows the configured hold or click interval.
+- Panel firmware waits for a password when the last scan identified a secured network. Linux simulation distinguishes a missing password from a rejected one.
+- Tool detail links share a row and avoid a repeated visit to the picker. Work origin shows the active system’s action before the coordinate choices.
+- Heater readings open presets or the device chooser. Alarm summaries identify unavailable status, and job dashboards group timing readings and identify missing filenames.
+- Browser list rows keep long filenames on one line and retain their full text on hover. Scrolling no longer changes the height calculation for the visible portion of a row.
+- Marlin and Smoothie watch screens put job status, progress and filename before Menu and Tune. Unknown playback highlights Job. Laser focus explains unavailable autofocus before Z movement.
+- Compact file, review and output controls use 26 px below 160 px panel height. File lists use a compact caption and output details distinguish multiple devices.
+- Probe and reference separates inspecting work systems from selecting them. The active fixture opens its details, inactive systems explain missing coordinates, and zero actions share a crosshair.
+- Connection links directly to Alarms. Its review lists configuration, job state and work system. Network diagnostics identify host readings. Heater presets, filament, axis details and host measurements show stale sample ages when available.
+- All tasks identifies the operational menu. File browsing, Job and process monitors have distinct captions and icons. File selection uses a single-line summary and cancellation labels an unconfirmed last choice.
+- Each built-in interface description identifies a task or layout. The jog wheel names the active axis and the printer dashboard distinguishes missing configuration from a machine without heaters.
+- Panel settings mark the change of context and keep Back on the left. Job recovery returns to the existing Job screen. Monitor headings follow reported playback independently of acknowledgements.
+- The printer demo distinguishes returning to the Filament menu from returning through history. Controller filament settings explain manual loading. Plotter preparation distinguishes work coordinates, manual alignment and pen assignments.
+- Status buttons share the Refresh label. Files has a labelled manual path field. The tiny XY map shows missing data reasons and the distance editor keeps the input and action at least as large as its reference shortcut.
+- Work position uses the work-coordinate reading. Home Z offset identifies drafts and Live Z describes support during playback.
+- Input settings reveal the device name along with the focused Auto, On or Off button when both fit.
+- Manual movement uses the space beside the wheel and Z controls for current axis positions and units. Stale and missing readings are labelled separately.

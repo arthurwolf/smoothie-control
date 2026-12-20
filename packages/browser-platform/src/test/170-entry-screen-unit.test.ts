@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'bun:test';
+import { Window } from 'happy-dom';
 import {
  EntryModel, default_entry_config, derive_entry_mode, entry_byte_length, entry_charset_from, entry_scalar_count, erase_last_scalar, valid_entry_text,
  type EntryBox, type EntryCharset, type EntryMode, type EntryOp, type EntryView,
 } from '../input/entry_model';
-import { EntryScreenController } from '../input/entry_screen';
+import { EntryOverlay, EntryScreenController } from '../input/entry_screen';
 import type { ControlScheme, InputEvent, RenderFrame } from '@smoothie-control/contracts';
 
 /** Replays contracts/fixtures/entry-screen-v0.1.jsonl, the same file firmware/tests/host/entry.test.cpp replays. */
@@ -250,6 +251,21 @@ describe('entry screen controller', () => {
   const controller = new EntryScreenController({ now_ms: () => 0, emit: event => { emitted.push(event); return { ok: true, value: undefined }; }, controls: () => scheme, touch_present: false, frame: () => current, set_timeout: () => 1, clear_timeout: () => undefined, on_change: () => undefined });
   return { controller, emitted };
  }
+ it('suspends an entry draft while an alarm takes input priority', () => {
+  let current = frame;
+  const controller = new EntryScreenController({ now_ms: () => 0, emit: () => ({ ok: true, value: undefined }), controls: () => 'cross', touch_present: false, frame: () => current, set_timeout: () => 1, clear_timeout: () => undefined, on_change: () => undefined });
+  controller.intercept({ ...base, kind: 'activate' });
+  controller.intercept({ ...base, kind: 'text', text: 'draft', edit_mode: 'replace' });
+  expect(controller.draft).toBe('draft');
+  current = { ...frame, nodes: ['~alarm.backdrop', '~alarm.panel', '~alarm.title', '~alarm.reason', '~alarm.unlock', '~alarm.home'].map(id => ({ ...field, id } as RenderFrame['nodes'][number])) };
+  expect(controller.view()).toBeUndefined();
+  expect(controller.intercept({ ...base, kind: 'activate' })).toBe(false);
+  expect(controller.draft).toBe('draft');
+  current = frame;
+  expect(controller.view()).toBeDefined();
+  expect(controller.draft).toBe('draft');
+  controller.dispose();
+ });
  it('should leave the native input alone without a control scheme', () => {
   const { controller } = make('none');
   expect(controller.intercept({ ...base, kind: 'activate' })).toBe(false);
@@ -275,6 +291,38 @@ describe('entry screen controller', () => {
   controller.intercept({ ...base, kind: 'activate' });
   expect(controller.title).toBe(label);
   expect(controller.description).toBe(description);
+ });
+ it('should retain keys for draft edits and repaint selection and reopened fields', async () => {
+  const window = new Window();
+  const host = (window.document as unknown as Document).body;
+  const { controller } = make('cross');
+  const overlay = new EntryOverlay(host, controller, () => frame);
+  try {
+   controller.intercept({ ...base, kind: 'activate' });
+   overlay.render();
+   const first = host.querySelector('.entry-key');
+   expect(first).not.toBeNull();
+   controller.intercept({ ...base, kind: 'key', key: 'x', pressed: true, modifiers: [] });
+   overlay.render();
+   expect(host.querySelector('.entry-key')).toBe(first);
+   expect(host.querySelector('.entry-draft')?.textContent).toBe(controller.view()?.draft);
+   expect(host.querySelector('.entry-counter')?.textContent ?? '').toBe(controller.view()?.counter ?? '');
+   controller.intercept({ ...base, kind: 'focus_move', direction: 'right' });
+   overlay.render();
+   expect(host.querySelector('.entry-key[data-selected="true"]')?.textContent)
+    .toBe(controller.view()?.cells.find(cell => cell.selected)?.label);
+   controller.cancel();
+   overlay.render();
+   expect(host.querySelector('.entry-draft')).toBeNull();
+   controller.intercept({ ...base, kind: 'activate' });
+   overlay.render();
+   expect(host.querySelector('.entry-draft')?.textContent).toBe(controller.view()?.draft);
+   expect(host.querySelector('.entry-key')).not.toBe(first);
+  } finally {
+   overlay.dispose();
+   controller.dispose();
+   await window.happyDOM.close();
+  }
  });
  it('should type in grid mode and commit focus, text(replace), activate in order', () => {
   const { controller, emitted } = make('cross');

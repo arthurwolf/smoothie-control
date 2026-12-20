@@ -39,7 +39,7 @@ describe('saving a screen to an SD folder', () => {
         expect(card.log[1]).toBe(`write ${SOURCE}`);
         for (const target of report.written) expect(contains(card.files.get(`data/screens/compiled/${target}/cnc/home.scpk`), 'After edit')).toBe(true);
         expect(card.files.has('data/screens/compiled/rect-800x480/cnc/home.scpk')).toBe(false);
-        expect(new TextDecoder().decode(card.files.get('data/screens/compiled/FORMAT'))).toMatch(/^scpk \d+ abi \d+ registry [0-9a-f]{64}\n$/u);
+        expect(new TextDecoder().decode(card.files.get('data/screens/compiled/FORMAT'))).toMatch(/^scpk 5 abi 5 registry [0-9a-f]{64}\n$/u);
     });
     it('compiles for the previewed board when the card has no target folder', async () => {
         const card = staged_card();

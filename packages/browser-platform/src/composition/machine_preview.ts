@@ -7,7 +7,7 @@ export interface MachinePreview {readonly enabled:boolean;readonly flags:Machine
 export const EMPTY_PREVIEW_FLAGS:MachinePreviewFlags={printer:false,cnc:false,laser:false,plotter:false,lathe:false,extruder:false,heated_bed:false,spindle:false,probe:false,fan:false};
 /** Simulated configuration changes only advisory presentation hints, never live capabilities or observations. */
 export function preview_profile(flags:MachinePreviewFlags,detected?:MachineInterfaceProfile):MachineInterfaceProfile {
- return {...(detected??{hotend_output:'',bed_output:'',fan_output:'',spindle_output:'',hotend_unit:'',bed_unit:'',fan_unit:'',spindle_unit:''}),...flags,status:'ready',source:'Browser preview (simulated)'};
+ return {...(detected??{tool_count:0,unmapped_count:0,hotend_output:'',bed_output:'',fan_output:'',spindle_output:'',hotend_unit:'',bed_unit:'',fan_unit:'',spindle_unit:''}),...flags,status:'ready',source:'Browser preview (simulated)'};
 }
 /** A disconnected empty baseline permits browsing before a physical controller is connected. */
 export function preview_snapshot(machine:MachineSnapshot|undefined,flags:MachinePreviewFlags,now_ms:number):MachineSnapshot {

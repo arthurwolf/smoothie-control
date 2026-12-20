@@ -34,6 +34,7 @@ function page_rules(): string {
 }
 
 /** The page as a bitmap, `OUT_WIDTH` pixels wide, or null when the browser cannot draw it. */
+let last_bytes = 0;
 async function capture(): Promise<ImageBitmap | null> {
  const width = window.innerWidth;
  const height = window.innerHeight;
@@ -45,6 +46,7 @@ async function capture(): Promise<ImageBitmap | null> {
  style.textContent = page_rules();
  if (head) head.replaceChildren(style); else copy.prepend(style);
  const xml = new XMLSerializer().serializeToString(copy);
+ last_bytes = xml.length;
  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
  const image = new Image();
  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -62,8 +64,8 @@ export function start_snapshots(): void {
  let is_dirty = true;
  let is_active = true;
  let last_at = 0;
- const debug = window as unknown as { __snapshot?: { ticks: number; sent: number; skipped: number; error: string } };
- debug.__snapshot ??= { ticks: 0, sent: 0, skipped: 0, error: '' };
+ const debug = window as unknown as { __snapshot?: { ticks: number; sent: number; skipped: number; error: string; last_ms: number; total_ms: number; last_bytes: number } };
+ debug.__snapshot ??= { ticks: 0, sent: 0, skipped: 0, error: '', last_ms: 0, total_ms: 0, last_bytes: 0 };
  new MutationObserver(() => { is_dirty = true; }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
  window.addEventListener('message', event => {
   if (event.source !== window.parent) return;
@@ -81,7 +83,11 @@ export function start_snapshots(): void {
   last_at = now;
   debug.__snapshot!.ticks += 1;
   try {
+   const began = performance.now();
    const bitmap = await capture();
+   debug.__snapshot!.last_ms = Math.round(performance.now() - began);
+   debug.__snapshot!.total_ms += debug.__snapshot!.last_ms;
+   debug.__snapshot!.last_bytes = last_bytes;
    if (bitmap !== null) { window.parent.postMessage({ type: 'control.frame', bitmap, width: bitmap.width, height: bitmap.height }, window.location.origin, [bitmap]); debug.__snapshot!.sent += 1; }
   } catch (error) {
    debug.__snapshot!.error = String(error);

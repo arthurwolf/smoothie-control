@@ -7,6 +7,9 @@ export function bind_pointer(input:{surface:HTMLElement;frame:()=>RenderFrame|un
  const identity=():string=>{const frame=input.frame();return `${frame?.screen_instance_id??0}:${frame?.plugin_session_id??0}`;};
  const coordinates=(event:PointerEvent):{x:number;y:number}=>{const bounds=surface.getBoundingClientRect();const frame=input.frame();return {x:(event.clientX-bounds.left)*(frame?.viewport.width??bounds.width)/Math.max(1,bounds.width),y:(event.clientY-bounds.top)*(frame?.viewport.height??bounds.height)/Math.max(1,bounds.height)};};
  const list_item=(target:Element|null):{node_id:string;item_key:string}|undefined=>{const option=target?.closest<HTMLElement>('[data-item-key]');const node=option?.closest<HTMLElement>('[data-node-id]');return option&&node&&surface.contains(node)&&option.dataset.itemKey!==undefined&&node.dataset.nodeId?{node_id:node.dataset.nodeId,item_key:option.dataset.itemKey}:undefined;};
+ // File columns dispatch on stable-key selection. A subsequent Activate could
+ // otherwise reach the newly revealed confirmation or a previous row.
+ const file_column=(id:string):boolean=>id==='file_play'||id==='file_more'||id==='file_size'||id==='file_select'||id==='controller_files';
  // Canvas and interactive svg surfaces own touch drags (press/drag/release events), so those never become list scrolling.
  const owns_drag=(node_id:string):boolean=>{const node=input.frame()?.nodes.find(candidate=>candidate.id===node_id);return node!==undefined&&(node.kind==='canvas'||node.kind==='svg')&&is_interactive(node);};
  const cancel=(id:number,state:PointerState):void=>{input.emit({kind:'pointer_cancel',id,x:state.x,y:state.y,source:state.source,timestamp:input.now_ms(),repeat:false});active.delete(id);try{if(surface.hasPointerCapture(id))surface.releasePointerCapture(id);}catch{}};
@@ -42,7 +45,19 @@ export function bind_pointer(input:{surface:HTMLElement;frame:()=>RenderFrame|un
    }
   }
   if(state.scrolling&&event.type==='pointerup'){cancel(event.pointerId,state);event.preventDefault();return;}
-  if(event.type==='pointerup'&&state.list_item){const item=list_item(surface.ownerDocument.elementFromPoint(event.clientX,event.clientY));if(item?.node_id===state.list_item.node_id&&item.item_key===state.list_item.item_key){const selected=input.emit({kind:'select_item',...item,source:state.source,timestamp:input.now_ms(),repeat:false});if(!selected.ok){cancel(event.pointerId,state);return;}}}
+  if(event.type==='pointerup'&&state.list_item){
+   const item=list_item(surface.ownerDocument.elementFromPoint(event.clientX,event.clientY));
+   const matches=item?.node_id===state.list_item.node_id&&item.item_key===state.list_item.item_key;
+   if(file_column(state.list_item.node_id)){
+    cancel(event.pointerId,state);
+    if(matches)input.emit({kind:'select_item',...state.list_item,source:state.source,timestamp:input.now_ms(),repeat:false});
+    return;
+   }
+   if(matches){
+    const selected=input.emit({kind:'select_item',...state.list_item,source:state.source,timestamp:input.now_ms(),repeat:false});
+    if(!selected.ok){cancel(event.pointerId,state);return;}
+   }
+  }
   // Focus may scroll a button between down and up. Preserve the press-relative point only for an unmoved tap; drags and releases outside the original button still cancel normally.
   const origin=state.button_bounds;const current=origin&&state.node_id?input.frame()?.nodes.find(node=>node.id===state.node_id):undefined;
   if(event.type==='pointerup'&&origin&&current&&Math.hypot(point.x-state.down_x,point.y-state.down_y)<=8&&point.x>=origin.x&&point.x<origin.x+origin.width&&point.y>=origin.y&&point.y<origin.y+origin.height){point.x+=current.bounds.x-origin.x;point.y+=current.bounds.y-origin.y;}
@@ -51,7 +66,7 @@ export function bind_pointer(input:{surface:HTMLElement;frame:()=>RenderFrame|un
  };
  for(const name of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']){const listener=(event:Event):void=>handle(event as PointerEvent);surface.addEventListener(name,listener);removers.push(()=>surface.removeEventListener(name,listener));}
  // Native clicks duplicate pointer-up activation. Keyboard is normalized separately.
- const click=(event:MouseEvent):void=>{if(event.detail===0){const target=event.target instanceof Element?event.target.closest<HTMLElement>('[data-node-id]'):null;if(target&&surface.contains(target)&&target.dataset.nodeId){const focused=input.emit({kind:'focus',node_id:target.dataset.nodeId,source:'platform',timestamp:input.now_ms(),repeat:false});if(!focused.ok)return;}const item=list_item(event.target instanceof Element?event.target:null);if(item)input.emit({kind:'select_item',...item,source:'keyboard',timestamp:input.now_ms(),repeat:false});input.emit({kind:'activate',source:'keyboard',timestamp:input.now_ms(),repeat:false});}event.preventDefault();event.stopPropagation();};surface.addEventListener('click',click);
+ const click=(event:MouseEvent):void=>{if(event.detail===0){const target=event.target instanceof Element?event.target.closest<HTMLElement>('[data-node-id]'):null;if(target&&surface.contains(target)&&target.dataset.nodeId){const focused=input.emit({kind:'focus',node_id:target.dataset.nodeId,source:'platform',timestamp:input.now_ms(),repeat:false});if(!focused.ok)return;}const item=list_item(event.target instanceof Element?event.target:null);if(item)input.emit({kind:'select_item',...item,source:'keyboard',timestamp:input.now_ms(),repeat:false});if(!item||!file_column(item.node_id))input.emit({kind:'activate',source:'keyboard',timestamp:input.now_ms(),repeat:false});}event.preventDefault();event.stopPropagation();};surface.addEventListener('click',click);
  const blur=():void=>{for(const [id,state]of active)cancel(id,state);};surface.ownerDocument.defaultView?.addEventListener('blur',blur);const hidden=():void=>{if(surface.ownerDocument.hidden)blur();};surface.ownerDocument.addEventListener('visibilitychange',hidden);
  return ()=>{blur();for(const remove of removers)remove();surface.removeEventListener('click',click);surface.ownerDocument.defaultView?.removeEventListener('blur',blur);surface.ownerDocument.removeEventListener('visibilitychange',hidden);};
 }

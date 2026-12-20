@@ -14,6 +14,12 @@ if (authored.exitCode !== 0) throw new Error(new TextDecoder().decode(authored.s
 const output = JSON.parse(new TextDecoder().decode(authored.stdout)) as {screen:ScreenDefinition;yaml:string};
 const definition = output.screen;
 
+// Connect, Disconnect and Forget are available only with a saved, connected network; focus passes over them otherwise.
+function with_saved_network(driver: Driver): ReturnType<typeof frame> {
+ driver.send({kind:'host_root_changed',root:'settings',value:{wifi:{enabled:true,ssid:'Workshop'}}});
+ return frame(driver.send({kind:'host_root_changed',root:'network',value:{state:'connected',ssid:'Workshop'}}));
+}
+
 it('fits the demo Wi-Fi screen reached from printer settings on the long-bar panel', async () => {
  const yaml = await Bun.file('demos/3d-printer/wifi.yaml').text();
  const decoded = decode_screen(new TextEncoder().encode(yaml), DEFAULT_LIMITS, 'wifi.yaml', {registry:COMPONENT_REGISTRY});
@@ -23,7 +29,8 @@ it('fits the demo Wi-Fi screen reached from printer settings on the long-bar pan
  if (parsed.exitCode !== 0) throw new Error(new TextDecoder().decode(parsed.stderr));
  const demo = JSON.parse(new TextDecoder().decode(parsed.stdout)) as ScreenDefinition;
  const driver = new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:172,height:640,orientation:'portrait'}});
- let rendered = frame(driver.load(demo));
+ driver.load(demo);
+ let rendered = with_saved_network(driver);
  const ids = ['wifi_enabled','wifi_scan','wifi_ssid','wifi_password','wifi_connect','wifi_disconnect','wifi_test','wifi_forget'];
  let bottom = 0;
  for (const id of ids) {
@@ -68,7 +75,7 @@ it('fits the demo Wi-Fi screen reached from printer settings on the long-bar pan
 
 it('ships the authored Wi-Fi screen and decodes it within production limits', async () => {
  const saved = await Bun.file('examples/shared-screens/device-v1/responsive/wifi.yaml').text();
- expect(saved).toBe(output.yaml);
+ expect(saved.replace(/^# --- screen notes ---\n(?:# .*\n)*?# --- end screen notes ---\n/u,'')).toBe(output.yaml);
  expect(decode_screen(new TextEncoder().encode(saved), DEFAULT_LIMITS, 'shared/device-v1/responsive/wifi.yaml', {registry:COMPONENT_REGISTRY}).ok).toBe(true);
 });
 
@@ -192,7 +199,8 @@ it('keeps paired Wi-Fi controls side by side when there is sufficient width', ()
 
 it('reveals each Wi-Fi control and Back when focus moves through the narrow screen', () => {
  const driver = new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:172,height:640,orientation:'portrait'}});
- let rendered = frame(driver.load(definition));
+ driver.load(definition);
+ let rendered = with_saved_network(driver);
  const remaining = new Set(['wifi_ssid','wifi_password','wifi_enabled','wifi_scan','wifi_connect','wifi_disconnect','wifi_test','wifi_forget','shared_back']);
  for (let step = 0; step < 40 && remaining.size; step++) {
   const hit = rendered.nodes.find(node => node.interaction.focused);
@@ -213,11 +221,15 @@ it('reveals each Wi-Fi control and Back when focus moves through the narrow scre
 it('distinguishes radio telemetry from the requested Wi-Fi action', async () => {
  for (const path of ['demos/3d-printer/wifi.yaml', 'examples/shared-screens/device-v1/responsive/wifi.yaml']) {
   const yaml = await Bun.file(path).bytes();
-  const driver = new Driver();
+  const driver = new Driver({registry:COMPONENT_REGISTRY});
   const caption = (effects: ReturnType<Driver['send']>, id: string) =>
    frame(effects).nodes.find(node => node.id === id)?.text;
-  const switched = (effects: ReturnType<Driver['send']>) =>
-   (frame(effects).nodes.find(node => node.id === 'wifi_enabled') as {value?: unknown} | undefined)?.value;
+  const switched = (effects: ReturnType<Driver['send']>) => {
+   const nodes = frame(effects).nodes;
+   const on = nodes.some(node => node.id === 'wifi_enabled.thumb_on');
+   expect(nodes.some(node => node.id === 'wifi_enabled.thumb')).toBe(!on);
+   return on;
+  };
   try {
    const start = driver.send({kind:'start',entry_screen:'wifi.yaml',interface_id:'wifi-test'});
    const read = start.find(effect => effect.kind === 'read_content');

@@ -1,19 +1,17 @@
 <template>
- <section class="tool-panel"><h2><IconPlugConnected :size="20" aria-hidden="true"/>Connection</h2>
-  <label class="field">Saved profile<select v-model="selected_profile" :disabled="connecting" @change="select_profile"><option value="">Choose explicitly</option><option v-for="profile in profiles" :key="profile.id" :value="profile.id">{{ profile.id }}</option></select></label>
-  <details><summary>Documented machine profile</summary><p>Paste a profile supplied for your controller. Capabilities, axis mappings and units come from that profile; the host does not guess them. Saved profiles never retain a device handle or permission.</p><label class="field">Profile JSON<textarea v-model="profile_text" :disabled="connecting" rows="8" spellcheck="false" autocomplete="off"></textarea></label><Button :disabled="connecting" @click="save_profile">Save named profile</Button></details>
+ <section class="tool-panel"><h2 v-if="!recovery"><IconPlugConnected :size="20" aria-hidden="true"/>Connection</h2>
+  <label class="field">Saved profile<select v-model="selected_profile" :disabled="connecting || !profiles.length" @change="select_profile"><option value="">{{ profile_prompt }}</option><option v-for="profile in profiles" :key="profile.id" :value="profile.id">{{ profile.id }}</option></select></label>
   <label class="field">Transport<select v-model="transport_kind" :disabled="connecting" @change="serial_feedback = ''"><option value="serial">Web Serial</option><option value="http">HTTP</option><option value="websocket">WebSocket</option></select></label>
-  <p v-if="serial_unavailable">Web Serial is unavailable. Use a supported browser in a secure context.</p>
-  <label class="field">Firmware generation<select v-model="generation" :disabled="connecting"><option value="unknown">Unknown</option><option value="v1">Smoothieware V1</option><option value="v2">Smoothieware V2</option></select></label>
-  <label v-if="transport_kind === 'serial'" class="field">Profile baud rate<input v-model.number="baud_rate" :disabled="connecting" type="number" min="1" max="4000000" placeholder="Required by your board profile"></label>
-  <label v-else class="field">Documented controller URL<input v-model="endpoint" :disabled="connecting" type="url" autocomplete="off" :placeholder="transport_kind === 'http' ? 'http://controller/' : 'Documented ws:// or wss:// endpoint'"></label>
-  <label class="check-field"><input v-model="allow_control" :disabled="connecting" type="checkbox">Allow selected content to request machine changes for this connection</label>
-  <label class="check-field"><input v-model="allow_console" :disabled="connecting" type="checkbox">Allow manually entered console commands for this connection</label>
-  <p>Requests still pass through machine policy. No saved connection is opened automatically. Without a documented capability profile, unsupported operations stay unavailable.</p>
-  <div class="actions"><Button :disabled="connecting || connected || serial_unavailable" @click="connect">{{ transport_kind === 'serial' ? 'Choose port and connect' : 'Connect' }}</Button><Button :disabled="!connected" @click="disconnect">Disconnect</Button></div>
-  <p v-if="connecting" role="status">{{ choosing_serial_port ? 'Choose a serial device to continue.' : 'Connecting…' }}</p>
-  <p v-else-if="transport_kind === 'serial' && serial_feedback" role="status">{{ serial_feedback }}</p>
-  <p>HTTP requires server CORS and browser local-network permission. WebSocket requires the controller to accept this page’s Origin. Unsupported endpoints remain unavailable.</p>
+  <p v-if="serial_unavailable">Web Serial is unavailable in this browser.</p>
+  <label v-if="transport_kind === 'serial'" class="field">Profile baud rate<input v-model.number="baud_rate" :disabled="connecting" type="number" min="1" max="4000000" placeholder="For example 115200"></label>
+  <label v-else class="field">Controller address<input v-model="endpoint" :disabled="connecting" type="url" autocomplete="off" :placeholder="transport_kind === 'http' ? 'http://controller/' : 'ws:// or wss://'"></label>
+  <label class="check-field"><input v-model="allow_control" :disabled="connecting" type="checkbox">Allow machine control</label>
+  <label class="check-field"><input v-model="allow_console" :disabled="connecting" type="checkbox">Allow console commands</label>
+  <div class="actions connection-actions"><Button :disabled="connecting || connected || serial_unavailable" @click="connect">{{ connecting ? (choosing_serial_port ? 'Choose a serial device…' : 'Connecting…') : transport_kind === 'serial' ? 'Choose port and connect' : 'Connect' }}</Button><Button v-if="!recovery || connected" :disabled="!connected" @click="disconnect">Disconnect</Button></div>
+  <p v-if="transport_kind === 'serial' && serial_feedback" role="status">{{ serial_feedback }}</p>
+  <details><summary>Documented machine profile</summary>
+   <label class="field">Firmware generation<select v-model="generation" :disabled="connecting"><option value="unknown">Unknown</option><option value="v1">Smoothieware V1</option><option value="v2">Smoothieware V2</option></select></label>
+   <label class="field">Profile JSON<textarea v-model="profile_text" :disabled="connecting" rows="8" spellcheck="false" autocomplete="off"></textarea></label><Button :disabled="connecting" @click="save_profile">Save named profile</Button></details>
  </section>
 </template>
 <script setup lang="ts">
@@ -23,12 +21,73 @@ import { IconPlugConnected } from '@tabler/icons-vue';
 import { parse_connection_profile } from '@smoothie-control/browser-platform';
 import type { MachineIntent, MachineProfile, TransportConfig } from '@smoothie-control/contracts';
 import { use_shell } from '../stores/shell';
+/** In recovery the dialog already carries the title and the only useful action is to connect. */
+const {recovery=false}=defineProps<{recovery?:boolean}>();
 const shell=use_shell();const profiles=ref<readonly MachineProfile[]>([]);const selected_profile=ref('');const profile_text=ref('');
-onMounted(()=>{void load_profiles().catch(()=>{shell.error='Saved profiles could not be read.';});});
-async function load_profiles():Promise<void>{const result=await shell.application?.list_connection_profiles();if(result?.ok)profiles.value=result.value;else if(result)shell.error=result.error.message;}
-function select_profile():void{const profile=profiles.value.find(value=>value.id===selected_profile.value);if(!profile)return;profile_text.value=JSON.stringify(profile,null,2);generation.value=profile.firmware_generation;transport_kind.value=profile.transport.kind;if(profile.transport.kind==='serial')baud_rate.value=profile.transport.baud_rate;else endpoint.value=profile.transport.kind==='http'?profile.transport.base_url:profile.transport.url;}
+const profile_state=ref<'loading'|'ready'|'failed'>('loading');
+const profile_prompt=computed(()=>{
+ if(profile_state.value==='loading')return 'Reading saved profiles…';
+ if(profile_state.value==='failed')return 'Saved profiles unavailable';
+ return profiles.value.length?'New controller':'No saved profiles';
+});
+onMounted(()=>{void load_profiles();});
+/** Keep an empty profile list distinct from a failed storage read. */
+async function load_profiles():Promise<void>{
+ profile_state.value='loading';
+ try{
+  const result=await shell.application?.list_connection_profiles();
+  if(result?.ok){
+   profiles.value=result.value;
+   profile_state.value='ready';
+   return;
+  }
+  profile_state.value='failed';
+  if(result)shell.error=result.error.message;
+ }catch{
+  profile_state.value='failed';
+  shell.error='Saved profiles could not be read.';
+ }
+}
+interface ProfileDraft {
+ text:string;
+ generation:MachineProfile['firmware_generation'];
+ transport:TransportConfig['kind'];
+ baud:number|undefined;
+ endpoint:string;
+}
+const drafts=new Map<string,ProfileDraft>();
+let previous_profile='';
+/** Switching controllers preserves local edits without carrying permissions across. */
+function select_profile():void{
+ drafts.set(previous_profile,{
+  text:profile_text.value,generation:generation.value,transport:transport_kind.value,
+  baud:baud_rate.value,endpoint:endpoint.value,
+ });
+ previous_profile=selected_profile.value;
+ allow_control.value=false;
+ allow_console.value=false;
+ serial_feedback.value='';
+ const draft=drafts.get(previous_profile);
+ if(draft){
+  profile_text.value=draft.text;
+  generation.value=draft.generation;
+  transport_kind.value=draft.transport;
+  baud_rate.value=draft.baud;
+  endpoint.value=draft.endpoint;
+  return;
+ }
+ const profile=profiles.value.find(value=>value.id===previous_profile);
+ if(!profile)return;
+ profile_text.value=JSON.stringify(profile,null,2);
+ generation.value=profile.firmware_generation;
+ const transport=profile.transport;
+ transport_kind.value=transport.kind;
+ baud_rate.value=transport.kind==='serial'?transport.baud_rate:undefined;
+ endpoint.value=transport.kind==='serial'?'':transport.kind==='http'?transport.base_url:transport.url;
+}
 async function save_profile():Promise<void>{const profile=parse_connection_profile(profile_text.value);if(!profile.ok){shell.error=profile.error.message;return;}if(!shell.application)return;await shell.perform(()=>shell.application!.save_connection_profile(profile.value),'Profile saved; it remains disconnected.');await load_profiles();}
-const transport_kind=ref<'serial'|'http'|'websocket'>('serial');const generation=ref<'v1'|'v2'|'unknown'>('unknown');const baud_rate=ref<number>();const endpoint=ref('');const allow_control=ref(false);const allow_console=ref(false);const connecting=ref(false);const connected=computed(()=>['connected','connecting','closing'].includes(shell.snapshot?.machine?.connection_state??''));
+/** The form opens on the transport that was tried last, so its state and its fields describe one attempt. */
+const transport_kind=ref<'serial'|'http'|'websocket'>(shell.snapshot?.connection_transport??'serial');const generation=ref<'v1'|'v2'|'unknown'>('unknown');const baud_rate=ref<number>();const endpoint=ref('');const allow_control=ref(false);const allow_console=ref(false);const connecting=ref(false);const connected=computed(()=>['connected','connecting','closing'].includes(shell.snapshot?.machine?.connection_state??''));
 const choosing_serial_port=ref(false);
 const serial_feedback=ref('');
 const serial_unavailable=computed(()=>transport_kind.value==='serial'&&!shell.snapshot?.capabilities.serial);
@@ -45,7 +104,7 @@ async function connect():Promise<void>{
   const firmware_generation=generation.value;
   const allowed_intents:MachineIntent['kind'][]=['refresh_status','query','job_list'];
   if(allow_control.value)allowed_intents.push('home','jog','set_output','job_select','job_start','job_pause','job_resume','job_cancel','stop','set_override','set_babystep','set_z_offset','set_tool','set_work_offset');
-  if(allow_console.value)allowed_intents.push('console_command');
+  if(allow_console.value)allowed_intents.push('console_command','unlock');
   let transport:TransportConfig;
   if(kind==='serial'){
    const baud=baud_rate.value;

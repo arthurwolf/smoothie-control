@@ -1,3 +1,4 @@
+import { is_ownerless_system_request } from './system_machine_request';
 import type { CoreEffect, CoreEvent, MachineEffect, MachineEvent, PluginEffect, PluginEvent, Result, JsonValue, Origin, MachineIntent, RequestKey, RuntimeSnapshot, PackageMetadata, PluginRequest, ScError, DeliveryState } from '@smoothie-control/contracts';
 import { ReadGate } from '../content/read_gate';
 import { decode_package_metadata, normalize_content_path } from '@smoothie-control/core';
@@ -113,7 +114,8 @@ export class EffectRouter {
       return;
      }
     }
-    this.machine_request('core',effect.key,effect.intent);return;
+    const ownerless=is_ownerless_system_request(effect,p.snapshot().session_id);
+    this.machine_request('core',effect.key,effect.intent,undefined,ownerless ? effect.origin : undefined);return;
    }
    case 'plugin_request':{
     const request=effect.request;
@@ -188,9 +190,9 @@ export class EffectRouter {
   if(event.kind==='plugin_action'&&event.action.kind==='show_dialog'){this.plugin_dialogs.set(event.action.dialog.id,{key,session_id,action_key:routed.value});this.deferred_dialog_actions.add(key_id(routed.value));}
   if('key'in event)this.enqueue({service:'core',event:{...event,key:routed.value}});
  }
- machine_request(service:'core'|'plugin'|'platform',key:RequestKey,intent:MachineIntent,plugin_session_id?:number):void{
+ machine_request(service:'core'|'plugin'|'platform',key:RequestKey,intent:MachineIntent,plugin_session_id?:number,system_origin?:Origin):void{
   const p=this.ports;const snapshot=p.snapshot();let origin:Origin;
-  if(service==='core'){if(snapshot.shutdown||!snapshot.screen_instance_id||key.session_id!==snapshot.session_id){this.enqueue({service:'core',event:{kind:'machine_completed',key,result:failure('retired_session','Screen owner retired.',false),delivery_state:'not_sent',now_ms:this.now()}});return;}origin={service:'core',session_id:snapshot.session_id,screen_instance_id:snapshot.screen_instance_id};}
+  if(service==='core'){if(snapshot.shutdown||(!snapshot.screen_instance_id&&!system_origin)||key.session_id!==snapshot.session_id){this.enqueue({service:'core',event:{kind:'machine_completed',key,result:failure('retired_session','Screen owner retired.',false),delivery_state:'not_sent',now_ms:this.now()}});return;}origin=system_origin??{service:'core',session_id:snapshot.session_id,screen_instance_id:snapshot.screen_instance_id};}
   else if(service==='plugin'&&intent.kind==='move_absolute_xy'){
    this.plugin_response(key,failure('permission_denied','Absolute move requires an active operator control.',false),'not_sent');
    return;

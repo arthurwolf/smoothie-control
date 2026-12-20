@@ -68,8 +68,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { IconX } from '@tabler/icons-vue';
+import { use_shell } from '../stores/shell';
 import type { RenderFrame } from '@smoothie-control/contracts';
 import type { ScreenAiEditScope } from '@smoothie-control/core';
 import type { WebScreenAiSession } from '../screen_ai_editor';
@@ -119,7 +120,12 @@ watch([surface, shown], ([element, frame], _previous, cleanup) => {
  if (result.ok) cleanup(result.value);
  else error.value = result.error.message;
 }, {flush: 'post'});
-onMounted(() => dialog.value?.showModal());
+const shell = use_shell();
+watch([dialog, () => shell.snapshot?.alarm_active], ([element, alarm]) => {
+ if (!element) return;
+ if (alarm) { if (element.open) element.close(); }
+ else if (!element.open) element.showModal();
+}, { immediate: true, flush: 'post' });
 onBeforeUnmount(() => { sequence++; props.session.controller.close(); dialog.value?.close(); });
 
 /** Select the baseline before generation begins. */

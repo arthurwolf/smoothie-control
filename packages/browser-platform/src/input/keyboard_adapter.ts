@@ -1,4 +1,5 @@
 import type { InputEvent, Result, RenderFrame } from '@smoothie-control/contracts';
+import { ARROW_DIRECTION } from './control_scheme';
 import { is_interactive } from '@smoothie-control/core';
 /** Shell keys stay native. Runtime editing/IME owns text keys without machine activation. */
 export function bind_keyboard(input:{surface:HTMLElement;frame:()=>RenderFrame|undefined;now_ms:()=>number;emit:(event:InputEvent)=>Result<void>}):()=>void{
@@ -9,15 +10,22 @@ export function bind_keyboard(input:{surface:HTMLElement;frame:()=>RenderFrame|u
   const base={source:'keyboard' as const,timestamp:input.now_ms(),repeat:event.repeat};
   if(event.type==='keyup'){pressed.delete(event.key);input.emit({...base,kind:'key',key:event.key,pressed:false,modifiers:modifiers(event)});return;}
   pressed.add(event.key);
-  if(event.key==='Tab'){const frame=input.frame();const nodes=frame?.nodes.filter(node=>node.interaction.enabled&&node.clip.width>0&&node.clip.height>0&&is_interactive(node))??[];const at=nodes.findIndex(node=>node.id===frame?.focus_id);if((event.shiftKey&&at===0)||(!event.shiftKey&&at===nodes.length-1&&at>=0))return;event.preventDefault();input.emit({...base,kind:event.shiftKey?'focus_previous':'focus_next'});return;}
+  if(event.key==='Tab'){const frame=input.frame();const nodes=frame?.nodes.filter(node=>node.interaction.enabled&&node.clip.width>0&&node.clip.height>0&&is_interactive(node))??[];const at=nodes.findIndex(node=>node.id===frame?.focus_id);if(!nodes.length||(event.shiftKey&&at===0)||(!event.shiftKey&&at===nodes.length-1&&at>=0))return;event.preventDefault();input.emit({...base,kind:event.shiftKey?'focus_previous':'focus_next'});return;}
   if(editing){if(event.key==='Enter'&&event.target instanceof HTMLInputElement){event.preventDefault();input.emit({...base,kind:'activate'});return;}if(event.key==='Escape'){event.preventDefault();input.emit({...base,kind:'back'});}return;}
   if(event.ctrlKey||event.metaKey||event.altKey)return;
+  const direction=ARROW_DIRECTION[event.key];
   let normalized:InputEvent|undefined;
   if(event.key==='Enter'||event.key===' ')normalized={...base,kind:'activate'};
   else if(event.key==='Escape'||event.key==='Backspace')normalized={...base,kind:'back'};
-  else if(event.key==='ArrowDown')normalized={...base,kind:'focus_next'};
-  else if(event.key==='ArrowUp')normalized={...base,kind:'focus_previous'};
-  else if(event.key==='ArrowLeft'||event.key==='ArrowRight')normalized={...base,kind:'adjust',delta:event.key==='ArrowLeft'?-1:1};
+  else if(direction){
+   // The engine owns spatial navigation. Keep horizontal edits on adjustable controls.
+   const frame=input.frame();
+   const kind=frame?.nodes.find(node=>node.id===frame.focus_id)?.kind;
+   const adjustable=kind==='number_input'||kind==='toggle'||kind==='list'||focused_surface(frame);
+   normalized=adjustable&&(direction==='left'||direction==='right')
+    ? {...base,kind:'adjust',delta:direction==='left'?-1:1}
+    : {...base,kind:'focus_move',direction};
+  }
   else if(surface_step(event.key)!==0&&focused_surface(input.frame()))normalized={...base,kind:'adjust',delta:surface_step(event.key)*(event.shiftKey?10:1)};
   if(normalized){event.preventDefault();input.emit(normalized);}else input.emit({...base,kind:'key',key:event.key,pressed:true,modifiers:modifiers(event)});
  };

@@ -4,7 +4,7 @@ import { key_id } from '../composition/session_registry';
 interface ActiveDialog {readonly key:RequestKey;readonly dialog:DialogDefinition;readonly resolve:(result:Result<JsonValue>)=>void;readonly element:HTMLDialogElement;readonly cleanup:()=>void;}
 /** Accessible host modal. Choices retain origin keys and cannot grant machine authority. */
 export class DialogService {
- private active=new Map<string,ActiveDialog>();private disposed=false;
+ private active=new Map<string,ActiveDialog>();private disposed=false;private suspended=false;
  constructor(private readonly document:Document,private readonly max_dialogs=8){}
  show(key:RequestKey,definition:DialogDefinition):Promise<Result<JsonValue>>{
   if(this.disposed)return Promise.resolve(failure('disposed','Dialogs are closed.',false));
@@ -21,7 +21,8 @@ export class DialogService {
    for(const choice of definition.choices){const button=this.document.createElement('button');button.type='button';button.textContent=choice.label;button.addEventListener('click',()=>{if(input&&!input.reportValidity())return;const value:JsonValue=definition.input?.kind==='number'?Number(input?.value):input?.value??null;if(typeof value==='number'&&!Number.isFinite(value))return;finish(success({choice:choice.id,value}));});element.append(button);}
    this.active.set(key_id(key),{key,dialog:definition,resolve:finish,element,cleanup:()=>finish(failure('cancelled','Dialog owner retired.'))});element.addEventListener('cancel',cancel);element.addEventListener('keydown',trap);this.document.body.append(element);
    try{
-    element.showModal();
+    if(!this.suspended)element.showModal();
+    if(this.suspended) return;
     if(reading_dialog&&text.scrollHeight>text.clientHeight){
      text.tabIndex=0;
      text.focus({preventScroll:true});
@@ -29,6 +30,13 @@ export class DialogService {
     }else (input??element.querySelector('button'))?.focus();
    }catch{finish(failure('dialog_unavailable','This browser cannot open a modal dialog.'));}
   });
+ }
+ set_suspended(suspended:boolean):void{
+  if(this.suspended===suspended)return;this.suspended=suspended;
+  for(const active of this.active.values()){
+   if(suspended){if(active.element.open)active.element.close();}
+   else if(!active.element.open){try{active.element.showModal();}catch{active.cleanup();}}
+  }
  }
  cancel(key:RequestKey):void{this.active.get(key_id(key))?.cleanup();}
  cancel_ids(ids:readonly string[]):void{for(const active of [...this.active.values()])if(ids.includes(active.dialog.id))active.cleanup();}

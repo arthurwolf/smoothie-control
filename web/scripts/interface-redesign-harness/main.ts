@@ -23,6 +23,7 @@ const bridge={
  focus:(node_id:string)=>application()?.dispatch_input({kind:'focus',node_id,source:'keyboard',timestamp:Math.max(0,Math.floor(performance.now())),repeat:false}),
  snapshot:()=>application()?.get_host_snapshot(),
  connect:(profile:MachineProfile)=>application()?.request_connection({profile,allowed_intents:['home']}),
+ alarm_connect:(profile:MachineProfile)=>application()?.request_connection({profile,allowed_intents:['home','unlock','refresh_status','query']}),
  disconnect:()=>application()?.disconnect(),
  async denial_fixture(){
   const screen='schema_version: "0.1"\nid: synthetic-preview-denial\nroot:\n  id: root\n  kind: container\n  layout: {direction: column, width: {percent: 100}, height: {percent: 100}}\n  children:\n    - id: synthetic-home\n      kind: button\n      text: Synthetic home request\n      layout: {height: 60}\n      events:\n        activate:\n          - kind: machine_request\n            intent: {kind: home, axes: [x]}\n';

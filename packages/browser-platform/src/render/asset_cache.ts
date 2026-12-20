@@ -10,9 +10,10 @@ interface Entry {refs:number;last:number;promise:Promise<Result<DecodedAsset>>;d
 export class AssetCache {
  private decoding=0;private waiters:{signal:AbortSignal;resolve:(result:Result<()=>void>)=>void;abort:()=>void}[]=[];
  private entries=new Map<string,Entry>();private metrics=new Map<string,AssetMetrics>();private pixels=0;private pending_pixels=0;private pending_bytes=0;private compressed_bytes=0;private disposed=false;private order=0;
- constructor(private readonly content_files:Pick<ContentFiles,'read'|'generation'>,private readonly decode:(blob:Blob)=>Promise<ImageBitmap>,private readonly urls:Pick<typeof URL,'createObjectURL'|'revokeObjectURL'>,private readonly max_pixels:number,private readonly changed:()=>void,private readonly report:(error:ScError)=>void=()=>undefined){}
+ constructor(private readonly content_files:Pick<ContentFiles,'read'|'generation'>,private readonly decode:(blob:Blob)=>Promise<ImageBitmap>,private readonly urls:Pick<typeof URL,'createObjectURL'|'revokeObjectURL'>,private readonly max_pixels:number,private readonly changed:(reference:AssetReference)=>void,private readonly report:(error:ScError)=>void=()=>undefined){}
  private reference_key(reference:AssetReference):string{return reference.interface_id+'\0'+reference.path;}
- metrics_for(reference:AssetReference):AssetMetrics|undefined{return this.metrics.get(this.reference_key(reference));}
+ generation(interface_id:string):number{return this.content_files.generation(interface_id);}
+ metrics_for(reference:AssetReference):AssetMetrics|undefined{return this.metrics.get(this.reference_key(reference)+'\0'+this.content_files.generation(reference.interface_id));}
  async acquire(reference:AssetReference):Promise<Result<{asset:DecodedAsset;release:()=>void}>>{
   if(this.disposed)return failure('disposed','Asset cache is closed.',false);
   const media_type=media_type_for(reference.path);
@@ -32,7 +33,7 @@ export class AssetCache {
      if(image.width*image.height>this.max_pixels){image.close();return failure('pixel_limit','Decoded image exceeds host pixel limit.',false);}
      this.evict(this.pending_pixels+image.width*image.height,this.pending_bytes+byte_length);if(this.pixels+this.pending_pixels+image.width*image.height>this.max_pixels||this.compressed_bytes+this.pending_bytes+byte_length>64*1024*1024){image.close();return failure('pixel_limit','Live images exceed host pixel memory limit.',false);}
      let url:string;try{url=this.urls.createObjectURL(blob);}catch(error){image.close();throw error;}const decoded={image,url,width:image.width,height:image.height};owned.decoded=decoded;owned.byte_length=byte_length;this.compressed_bytes+=byte_length;this.pixels+=image.width*image.height;
-     this.metrics.set(this.reference_key(reference),{width:image.width,height:image.height});this.changed();return success(decoded);
+     this.metrics.set(key,{width:image.width,height:image.height});this.changed(reference);return success(decoded);
     }catch(error){return {ok:false,error:boundary_error(error,'Decode package image')};}
     }finally{this.pending_pixels-=reserved_pixels;this.pending_bytes-=reserved_bytes;slot.value();}
    })().catch(error=>({ok:false as const,error:boundary_error(error,'Acquire decoded asset')}));this.entries.set(key,owned);
@@ -50,8 +51,10 @@ export class AssetCache {
   if(this.waiters.length>=1024)return Promise.resolve(failure('asset_queue_limit','Image decode queue exceeded its bound.'));
   return new Promise(resolve=>{const abort=():void=>{const index=this.waiters.findIndex(waiter=>waiter.resolve===resolve);if(index>=0)this.waiters.splice(index,1);resolve(failure('cancelled','Queued image decode retired.'));};this.waiters.push({signal,resolve,abort});signal.addEventListener('abort',abort,{once:true});});
  }
- private evict(incoming:number,incoming_bytes=0):void{for(const [key,entry]of [...this.entries].sort((a,b)=>a[1].last-b[1].last)){if(this.pixels+incoming<=this.max_pixels&&this.compressed_bytes+incoming_bytes<=64*1024*1024&&this.entries.size<1024)break;if(entry.refs===0)this.remove(key,entry);}}
- private remove(key:string,entry:Entry):void{if(this.entries.get(key)!==entry)return;entry.controller.abort();this.entries.delete(key);this.metrics.delete(key.split('\0').slice(0,2).join('\0'));if(entry.decoded){this.pixels-=entry.decoded.width*entry.decoded.height;this.compressed_bytes-=entry.byte_length??0;try{entry.decoded.image.close();}finally{this.urls.revokeObjectURL(entry.decoded.url);}}}
+ private evict(incoming:number,incoming_bytes=0):void{
+  if(this.pixels+incoming<=this.max_pixels&&this.compressed_bytes+incoming_bytes<=64*1024*1024&&this.entries.size<1024)return;
+  for(const [key,entry]of [...this.entries].sort((a,b)=>a[1].last-b[1].last)){if(this.pixels+incoming<=this.max_pixels&&this.compressed_bytes+incoming_bytes<=64*1024*1024&&this.entries.size<1024)break;if(entry.refs===0)this.remove(key,entry);}}
+ private remove(key:string,entry:Entry):void{if(this.entries.get(key)!==entry)return;entry.controller.abort();this.entries.delete(key);this.metrics.delete(key);if(entry.decoded){this.pixels-=entry.decoded.width*entry.decoded.height;this.compressed_bytes-=entry.byte_length??0;try{entry.decoded.image.close();}finally{this.urls.revokeObjectURL(entry.decoded.url);}}}
  dispose():void{this.disposed=true;for(const [key,entry]of this.entries){try{this.remove(key,entry);}catch(error){this.report(boundary_error(error,'Release decoded image'));}}this.metrics.clear();}
 }
 /** Only PNG/JPEG/GIF dimensions are admitted until other headers are bounded too. */

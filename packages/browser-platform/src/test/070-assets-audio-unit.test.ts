@@ -20,13 +20,30 @@ describe('image and audio resource budgets', () => {
   expect(acquired.ok).toBe(false); expect(decodes).toBe(0); cache.dispose(); repository.dispose();
  });
  it('should share decodes and release bitmap and URL exactly once', async () => {
-  const repository = await image_repository(2, 2); let decodes = 0; let closed = 0; const revoked: string[] = [];
+  const repository = await image_repository(2, 2); let decodes = 0; let closed = 0; const revoked: string[] = []; const changed: {interface_id:string;path:string}[] = [];
   const bitmap = { width: 2, height: 2, close() { closed++; } } as ImageBitmap;
-  const cache = new AssetCache(repository, async () => { decodes++; return bitmap; }, { createObjectURL: () => 'blob:test', revokeObjectURL: url => { revoked.push(url); } }, 1024, () => undefined);
+  const cache = new AssetCache(repository, async () => { decodes++; return bitmap; }, { createObjectURL: () => 'blob:test', revokeObjectURL: url => { revoked.push(url); } }, 1024, reference => { changed.push(reference); });
   const reference = { interface_id: 'browser:test-image', path: 'test.png' }; const [first, second] = await Promise.all([cache.acquire(reference), cache.acquire(reference)]);
-  expect(first.ok && second.ok).toBe(true); expect(decodes).toBe(1);
+  expect(first.ok && second.ok).toBe(true); expect(decodes).toBe(1); expect(changed).toEqual([reference]);
   if (first.ok) { first.value.release(); first.value.release(); } if (second.ok) second.value.release();
   cache.dispose(); cache.dispose(); expect(closed).toBe(1); expect(revoked).toEqual(['blob:test']); repository.dispose();
+ });
+ it('should retain current image dimensions when an older content generation is evicted', async () => {
+  const repository = await image_repository(2, 2);
+  const image = new Uint8Array(24); const view = new DataView(image.buffer);
+  view.setUint32(0, 0x89504e47); view.setUint32(16, 2); view.setUint32(20, 2);
+  const other = await repository.write('browser:test-image', 'other.png', image); expect(other.ok).toBe(true);
+  const cache = new AssetCache(repository, async () => ({ width: 2, height: 2, close() {} }) as ImageBitmap,
+   { createObjectURL: () => 'blob:test', revokeObjectURL() {} }, 8, () => undefined);
+  const reference = { interface_id: 'browser:test-image', path: 'test.png' };
+  const old = await cache.acquire(reference); expect(old.ok).toBe(true);
+  const changed = await repository.write(reference.interface_id, reference.path, image); expect(changed.ok).toBe(true);
+  expect(cache.metrics_for(reference)).toBeUndefined();
+  const current = await cache.acquire(reference); expect(current.ok).toBe(true);
+  if (old.ok) old.value.release();
+  const third = await cache.acquire({ interface_id: reference.interface_id, path: 'other.png' }); expect(third.ok).toBe(true);
+  expect(cache.metrics_for(reference)).toEqual({ width: 2, height: 2 });
+  if (current.ok) current.value.release(); if (third.ok) third.value.release(); cache.dispose(); repository.dispose();
  });
  it('should close a late decoded bitmap without creating a URL after disposal', async () => {
   const repository = await image_repository(2, 2); let finish: ((bitmap: ImageBitmap) => void) | undefined; let started: (() => void) | undefined;
