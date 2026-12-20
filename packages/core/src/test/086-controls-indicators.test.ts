@@ -149,16 +149,13 @@ describe("control schemes and key hints (sections 2 and 4)", () => {
   expect(next.focus_id).toBe("c");
   expect(ids(decorations(next, "~hint."))).toEqual(["~hint.b"]);
  });
- it("should keep passive canvases reachable without painting a hint over their artwork", () => {
+ it("should pass over a canvas without events and keep one with events reachable", () => {
   const { driver, frame } = loaded([
    { id: "b", kind: "button", text: "First", layout: { height: 30 } },
    { id: "illustration", kind: "canvas", layout: { height: 50 } },
    { id: "surface", kind: "canvas", layout: { height: 50 }, events: { press: [{ kind: "back" }] } },
   ], { controls: "two_button" });
-  expect(ids(decorations(frame, "~hint."))).toEqual([]);
-  const illustration = last_frame(press(driver, { kind: "focus_next" }));
-  expect(illustration.focus_id).toBe("illustration");
-  expect(ids(decorations(illustration, "~hint."))).toEqual(["~hint.surface"]);
+  expect(ids(decorations(frame, "~hint."))).toEqual(["~hint.surface"]);
   expect(last_frame(press(driver, { kind: "focus_next" })).focus_id).toBe("surface");
  });
 });

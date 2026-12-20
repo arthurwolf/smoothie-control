@@ -69,3 +69,18 @@ describe("binary component registry", () => {
   expect(decode_binary_registry(new Uint8Array()).ok).toBe(false);
  });
 });
+
+test("archived definitions never enter the active registry, schema or runtime binary", async () => {
+ const archived = new Bun.Glob("archive/**/*.yaml").scanSync({cwd: import.meta.dir + "/.."});
+ const active = new Set(seed_entries().map(item => item.entry.kind));
+ const decoded = decode_binary_registry(BYTES);
+ if (!decoded.ok) throw new Error("Cannot decode active registry");
+ const schema = JSON.parse(await Bun.file(import.meta.dir + "/../../schema/screen.schema.json").text());
+ const names = [...archived].map(path => path.split("/").pop()!.slice(0, -5));
+ expect(names).toContain("step_selector");
+ for (const name of names) {
+  expect(active.has(name)).toBe(false);
+  expect(Object.hasOwn(schema.$defs.components.properties, name)).toBe(false);
+  expect(Object.hasOwn(decoded.components, name)).toBe(false);
+ }
+});

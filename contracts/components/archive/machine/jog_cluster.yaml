@@ -1,0 +1,457 @@
+kind: jog_cluster
+title: Jog cluster
+category: machine
+summary: >-
+  A compact cross of plain jog buttons for X and Y, a Z pair and a Home hub, all
+  following one shared step selector.
+description: >-
+  A jog cluster is the button version of a jog panel for panels without pointer precision or with only a five-way
+  keypad or an encoder: every direction is an ordinary button, so the focus can walk from one to the next, and all of
+  them use one step that a step selector at the top chooses. The layout is a cross with Y plus on top, X minus, the Home
+  hub and X plus in the middle row and Y minus at the bottom, with a column of Z plus and Z minus on the right. A press
+  sends one jog request of exactly the current step at the configured feed rate. A step larger than confirm_above needs
+  the same button pressed twice (the button then reads Sure?), changing the step disarms it, and Z minus is refused when the
+  move would end below min_z or while the height is unknown. The hub homes X and Y after a second press. The buttons are
+  active only while the machine is connected and Idle. The step is a number stored under step_key, so other jog widgets
+  can share it. Use axis_pad for the ring pad that shows several steps at once.
+keywords: [jog cluster, jog buttons, d-pad, directional buttons, cross, keypad jog, encoder jog, manual move, button pad]
+actuates: true
+safety: >-
+  Each press moves the machine by exactly the current step at feed_rate (X and Y) or z_feed_rate (Z). Steps above
+  max_step are never sent, steps above confirm_above need a second press of the same button, the first only arms it, and
+  changing the step or pressing another button disarms it. Z minus is refused below min_z and while the height is
+  unknown. The hub homes X and Y only after Home and Sure. Nothing is sent unless the machine is connected and Idle and
+  the cluster is not disabled. The machine service applies its own limits and may refuse a request; the cluster never
+  assumes the move happened. Keep both feed rates conservative.
+props:
+  axis_x:
+    type: string
+    default: x
+    max_length: 8
+    doc: >-
+      Identifier of the axis moved by the left and right buttons, as named in
+      the machine profile. The default Smoothieware profile uses x.
+  axis_y:
+    type: string
+    default: y
+    max_length: 8
+    doc: >-
+      Identifier of the axis moved by the up and down buttons. The default
+      Smoothieware profile uses y.
+  axis_z:
+    type: string
+    default: z
+    max_length: 8
+    doc: >-
+      Identifier of the axis moved by the Z pair. The default Smoothieware
+      profile uses z.
+  value:
+    type: number
+    bindable: true
+    doc: >-
+      Height of the Z axis, used to refuse Z minus below min_z. Leave it out to
+      read machine.axes.z.value.
+  step_key:
+    type: state_key
+    doc: >-
+      State key that holds the current step as a number. Give the same key to
+      other jog widgets so they follow one step; the default key is generated
+      from the id.
+  initial_step:
+    type: number
+    default: 1
+    min: 0.001
+    doc: >-
+      Step used before the operator picks one, in the unit of the machine. Keep
+      it conservative.
+  steps:
+    type: list<number>
+    default: [0.1, 1, 10]
+    max_items: 5
+    doc: Steps offered by the step selector at the top.
+  confirm_above:
+    type: number
+    default: 10
+    min: 0
+    doc: >-
+      Steps larger than this need the same button pressed twice. Set it to the
+      largest step that is safe to run unconfirmed.
+  max_step:
+    type: number
+    default: 100
+    min: 0.001
+    doc: >-
+      Largest step the buttons accept. When the current step is larger every jog
+      button is inactive.
+  min_z:
+    type: number
+    default: -1000
+    doc: >-
+      Lowest height Z minus may reach. A move that would end below it, and every
+      Z minus while the height is unknown, is refused. The default means no
+      limit, so set it for your machine.
+  feed_rate:
+    type: number
+    default: 1000
+    min: 1
+    max: 100000
+    doc: >-
+      Feed rate of the X and Y jogs in millimetres per minute. The machine
+      service also enforces its maximum feed rate.
+  z_feed_rate:
+    type: number
+    default: 300
+    min: 1
+    max: 100000
+    doc: >-
+      Feed rate of the Z jogs in millimetres per minute. Slower than XY because
+      Z moves into material.
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether every button is inactive, for example while a job runs.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the Sure look of the Home hub.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid surface card.
+    tonal:
+      doc: Raised card that stands out from a plain surface. The default.
+    outlined:
+      doc: Transparent card with a thin border.
+    text:
+      doc: No card; the buttons sit directly on the page.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 36 px buttons for dense panels.
+      px: 36
+      role: tiny_button
+    medium:
+      doc: 44 px buttons; the default.
+      px: 44
+      role: button
+events:
+  press:
+    doc: >-
+      Raised on every press of a jog button, also on a press that only arms a
+      large step. Attach your own actions, for example a click sound. It does
+      not mean the machine moved.
+  home:
+    doc: >-
+      Raised after the Sure press of the Home hub, once the home request for the
+      two axes was sent.
+state:
+  step:
+    scope: screen
+    default: "{{initial_step}}"
+    key: "{{step_key|auto}}"
+    doc: The current step as a number. A step_selector with the same key writes it.
+  armed:
+    scope: screen
+    default: ""
+    doc: >-
+      The button that the next press confirms, one of x+, x-, y+, y-, z+ or z-,
+      or empty when nothing is armed.
+  home_armed:
+    scope: screen
+    default: false
+    doc: True after the Home hub was pressed once, until Sure or another press.
+parts:
+  root:
+    doc: The card that holds the step selector and the buttons.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  steps:
+    doc: The step selector at the top.
+  body:
+    doc: The row that holds the XY cross and the Z column.
+  cross:
+    doc: The column of the three XY rows.
+  top_row:
+    doc: The row with the Y plus button.
+  mid_row:
+    doc: The row with X minus, the Home hub and X plus.
+  bottom_row:
+    doc: The row with the Y minus button.
+  zcol:
+    doc: The column with the Z plus and Z minus buttons.
+  y_plus:
+    doc: The button that moves the second axis up by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  y_minus:
+    doc: The button that moves the second axis down by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  x_minus:
+    doc: The button that moves the first axis left by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  x_plus:
+    doc: The button that moves the first axis right by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  z_plus:
+    doc: The button that raises the third axis by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  z_minus:
+    doc: The button that lowers the third axis by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  hub:
+    doc: The Home hub in the middle of the cross; the first press arms homing of X and Y.
+    defaults: {background: raised, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  hub_confirm:
+    doc: >-
+      The Sure hub that replaces the Home hub after the first press; it sends
+      the home request.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_required: true
+  keyboard: >-
+    Tab or the encoder moves between the buttons, the arrow keys follow the
+    cross; Enter or Select presses the focused button.
+panels:
+  round: >-
+    Use size small or medium in the safe square; the cross is about 190 px wide
+    plus the Z column, so keep the Z column off a 466 px round panel's corners.
+  small: >-
+    Use size small with a step list of three; the whole cluster is about 190 px
+    high and fits beside a readout on a 320x240 panel.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: medium, align: stretch, shrink: 0}
+  a11y: {role: group}
+  children:
+    - kind: step_selector
+      part: steps
+      steps: "{{steps}}"
+      initial: "{{initial_step}}"
+      step_key: "{{state.step.key}}"
+      size: small
+      a11y: {label: Jog step}
+      events:
+        change:
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+    - kind: container
+      part: body
+      layout: {direction: row, gap: 6, align: stretch}
+      children:
+        - kind: container
+          part: cross
+          layout: {direction: column, gap: 4, grow: 1, basis: 0, align: stretch}
+          children:
+            - kind: container
+              part: top_row
+              layout: {direction: row, justify: center}
+              children:
+                - kind: button
+                  part: y_plus
+                  text: "Y+"
+                  a11y: {label: "Move the second axis up by one step"}
+                  layout: {width: {percent: 34}, height: "{{size_px}}"}
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') &&
+                    {{state.step}} <= {{max_step}}
+                  bindings:
+                    text: "{{state.armed}} == 'y+' ? 'Sure?' : 'Y+'"
+                  events:
+                    activate:
+                      - kind: machine_request
+                        if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == 'y+'"
+                        intent:
+                          kind: jog
+                          axis: "{{axis_y}}"
+                          delta: {expr: "{{state.step}}"}
+                          feed_rate: {expr: "{{feed_rate}}"}
+                      - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != 'y+') ? 'y+' : ''"}}
+                      - {emit: press}
+            - kind: container
+              part: mid_row
+              layout: {direction: row, gap: 4}
+              children:
+                - kind: button
+                  part: x_minus
+                  text: "X-"
+                  a11y: {label: "Move the first axis left by one step"}
+                  layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') &&
+                    {{state.step}} <= {{max_step}}
+                  bindings:
+                    text: "{{state.armed}} == 'x-' ? 'Sure?' : 'X-'"
+                  events:
+                    activate:
+                      - kind: machine_request
+                        if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == 'x-'"
+                        intent:
+                          kind: jog
+                          axis: "{{axis_x}}"
+                          delta: {expr: "-{{state.step}}"}
+                          feed_rate: {expr: "{{feed_rate}}"}
+                      - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != 'x-') ? 'x-' : ''"}}
+                      - {emit: press}
+                - kind: button
+                  part: hub
+                  text: Home
+                  a11y: {label: Home X and Y}
+                  layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
+                  bindings:
+                    visible: "{{state.home_armed}} == false"
+                  events:
+                    activate:
+                      - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: true}
+                - kind: button
+                  part: hub_confirm
+                  text: Sure?
+                  a11y: {label: Confirm homing X and Y}
+                  layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
+                  bindings:
+                    visible: "{{state.home_armed}} == true"
+                  events:
+                    activate:
+                      - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: false}
+                      - {kind: machine_request, intent: {kind: home, axes: ["{{axis_x}}", "{{axis_y}}"]}}
+                      - {emit: home}
+                - kind: button
+                  part: x_plus
+                  text: "X+"
+                  a11y: {label: "Move the first axis right by one step"}
+                  layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') &&
+                    {{state.step}} <= {{max_step}}
+                  bindings:
+                    text: "{{state.armed}} == 'x+' ? 'Sure?' : 'X+'"
+                  events:
+                    activate:
+                      - kind: machine_request
+                        if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == 'x+'"
+                        intent:
+                          kind: jog
+                          axis: "{{axis_x}}"
+                          delta: {expr: "{{state.step}}"}
+                          feed_rate: {expr: "{{feed_rate}}"}
+                      - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != 'x+') ? 'x+' : ''"}}
+                      - {emit: press}
+            - kind: container
+              part: bottom_row
+              layout: {direction: row, justify: center}
+              children:
+                - kind: button
+                  part: y_minus
+                  text: "Y-"
+                  a11y: {label: "Move the second axis down by one step"}
+                  layout: {width: {percent: 34}, height: "{{size_px}}"}
+                  enabled_when: >-
+                    {{disabled}} == false && machine.connection_state ==
+                    'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') &&
+                    {{state.step}} <= {{max_step}}
+                  bindings:
+                    text: "{{state.armed}} == 'y-' ? 'Sure?' : 'Y-'"
+                  events:
+                    activate:
+                      - kind: machine_request
+                        if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == 'y-'"
+                        intent:
+                          kind: jog
+                          axis: "{{axis_y}}"
+                          delta: {expr: "-{{state.step}}"}
+                          feed_rate: {expr: "{{feed_rate}}"}
+                      - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != 'y-') ? 'y-' : ''"}}
+                      - {emit: press}
+        - kind: container
+          part: zcol
+          layout: {direction: column, gap: 4, width: 56, justify: space_between}
+          children:
+            - kind: button
+              part: z_plus
+              text: "Z+"
+              a11y: {label: "Raise the third axis by one step"}
+              layout: {height: "{{size_px}}"}
+              enabled_when: >-
+                {{disabled}} == false && machine.connection_state == 'connected'
+                && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && {{state.step}} <=
+                {{max_step}}
+              bindings:
+                text: "{{state.armed}} == 'z+' ? 'Sure?' : 'Z+'"
+              events:
+                activate:
+                  - kind: machine_request
+                    if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == 'z+'"
+                    intent:
+                      kind: jog
+                      axis: "{{axis_z}}"
+                      delta: {expr: "{{state.step}}"}
+                      feed_rate: {expr: "{{z_feed_rate}}"}
+                  - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != 'z+') ? 'z+' : ''"}}
+                  - {emit: press}
+            - kind: button
+              part: z_minus
+              text: "Z-"
+              a11y: {label: "Lower the third axis by one step"}
+              layout: {height: "{{size_px}}"}
+              enabled_when: >-
+                {{disabled}} == false && machine.connection_state == 'connected'
+                && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && {{state.step}} <=
+                {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999)
+                - {{state.step}} >= {{min_z}}
+              bindings:
+                text: "{{state.armed}} == 'z-' ? 'Sure?' : 'Z-'"
+              events:
+                activate:
+                  - kind: machine_request
+                    if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == 'z-'"
+                    intent:
+                      kind: jog
+                      axis: "{{axis_z}}"
+                      delta: {expr: "-{{state.step}}"}
+                      feed_rate: {expr: "{{z_feed_rate}}"}
+                  - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != 'z-') ? 'z-' : ''"}}
+                  - {emit: press}
+example:
+  caption: >-
+    The default jog cluster, and a cluster with named axes, a short step list, a
+    2 mm confirmation limit, a floor under zero and a slow feed.
+  minimal:
+    id: cluster
+    kind: jog_cluster
+    a11y: {label: Jog cluster}
+  complete:
+    id: cluster_slow
+    kind: jog_cluster
+    axis_x: a
+    axis_y: b
+    axis_z: c
+    step_key: cluster_step
+    initial_step: 0.1
+    steps: [0.1, 0.5, 2, 5]
+    confirm_above: 2
+    max_step: 20
+    min_z: -2
+    feed_rate: 500
+    z_feed_rate: 120
+    variant: outlined
+    size: small
+    tone: warning
+    a11y: {label: Slow jog cluster}
+    events:
+      press:
+        - {kind: set_state, scope: session, key: cluster_pressed, value: true}

@@ -9,8 +9,8 @@ import {parse_yaml} from "./yaml_io.ts";
 import {CATEGORIES, type Issue, type JsonValue, type RegistryEntry, type SourcedEntry} from "./types.ts";
 
 const is_object = (value: JsonValue | undefined): value is {readonly [key: string]: JsonValue} => typeof value === "object" && value !== null && !Array.isArray(value);
-/** Directories under contracts/components that never hold registry files. */
-const SKIPPED_PREFIXES = ["tests/", "lib/", "node_modules/"];
+/** Directories under contracts/components excluded from the active registry. */
+const SKIPPED_PREFIXES = ["archive/", "tests/", "lib/", "node_modules/"];
 
 /** Result of loading: parsed (unvalidated) entries and problems found while reading. */
 export interface LoadResult {readonly entries: readonly SourcedEntry[]; readonly issues: readonly Issue[]; readonly files: readonly string[]}

@@ -141,7 +141,7 @@ struct ScreenCustomizationResult {Bytes bytes;bool changed=false;std::string tar
 /** XY work target in millimetres and the controller context in which it was selected. */
 struct AbsoluteMoveTarget {double x=0;double y=0;double origin_x=0;double origin_y=0;U32 session_id=0;U32 work_offset=0;};
 struct MachineIntent {
- enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset,move_absolute_xy};
+ enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset,move_absolute_xy,unlock};
  Kind kind=Kind::refresh_status;std::string query_kind,axis,output_id,unit,path,text;std::vector<std::string> axes,zero_axes;double delta=0,feed_rate=0,value=0,percent=0,tool=0,index=1;std::string target;bool zero_axes_present=false;std::optional<AbsoluteMoveTarget> absolute_target;
 };
 struct Action {
@@ -194,10 +194,10 @@ struct MachineLaser {std::optional<Measurement> power;};
 struct MachinePower {std::string state="unknown";std::optional<Measurement> voltage,current;};
 struct MachineNetwork {std::optional<bool> connected;std::optional<std::string> ssid,ip;std::optional<Measurement> rssi;};
 struct MachineFan {std::string id;Measurement percent;std::optional<Measurement> rpm;};
-struct MachineJobFile {std::string path,kind="unknown";bool selectable=false;};
-/** Bounded root SD listing; false completeness means entries may be omitted. */
+struct MachineJobFile {std::string path,kind="unknown";bool selectable=false;std::string bytes;};
+/** Bounded SD listing; false completeness means entries may be omitted. */
 struct MachineJobListing {std::vector<MachineJobFile> entries;bool complete=false;};
-inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable}});return JsonValue::Object{{"entries",std::move(entries)},{"complete",listing.complete}};}
+inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable},{"bytes",entry.bytes}});return JsonValue::Object{{"entries",std::move(entries)},{"complete",listing.complete}};}
 struct MachineSnapshot {U32 session_id=0;enum class ConnectionState{disconnected,connecting,connected,closing,error};ConnectionState connection_state=ConnectionState::disconnected;std::string machine_state="unknown";std::uint64_t timestamp=0;std::map<std::string,bool> capabilities;std::map<std::string,Measurement> axes;std::map<std::string,Measurement> outputs;std::map<std::string,Measurement> temperatures;std::map<std::string,Measurement> machine_axes;std::map<std::string,Measurement> work_axes;std::map<std::string,Measurement> status_work_axes;std::map<std::string,Measurement> status_machine_axes;std::map<std::string,AxisLimits> configured_axis_limits;/** Controller wire letters mapped to stable profile axis identifiers. */std::optional<std::map<std::string,std::string>> configured_axes;std::map<std::string,std::string> homed;std::map<std::string,std::string> endstops;MachineJob job;std::vector<MachineAlarm> alarms;MachineInterfaceProfile interface_profile;std::optional<MachineJobListing> job_listing=MachineJobListing{};std::map<std::string,Measurement> targets;std::optional<MachineOverrides> overrides;std::optional<MachineSpindle> spindle;std::optional<MachineLaser> laser;std::optional<Measurement> tool;std::optional<Measurement> work_offset;std::optional<std::string> probe;std::optional<std::string> door;std::optional<std::string> coolant;std::optional<std::string> light;std::optional<std::optional<bool>> sd_present;std::optional<MachinePower> power;std::optional<MachineNetwork> network;std::optional<std::vector<MachineFan>> fans;};
 /** Host-side facts that no evidenced Smoothie wire reply carries (ESP32 wifi, SD slot, door switch, power rail). Each key is optional; present keys replace the previous observation, stamped with the event time. */
 struct HostObservation {JsonValue observation;};
@@ -321,7 +321,7 @@ struct ScreenEditCommit {std::string interface_id;ContentPath path;Bytes bytes;b
 struct CoreScreenEditCompleted {RequestKey key;Result<ScreenEditCommit> result;};
 struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,CoreReloadEditedScreen,CoreReloadScreen,ContentLoaded,ContentFailed,ScreenReady,ThemeReady,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,CoreScreenEditCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
 struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string interface_id;std::optional<std::map<std::string,std::string>> screen_arguments=std::nullopt;std::optional<std::string> cached_screen_source_sha256=std::nullopt;/** The read is a theme document (a screen theme or a theme parent), not a screen. */bool theme=false;};
-struct Render {RenderFrame frame;};
+struct Render {std::shared_ptr<const RenderFrame> shared; explicit Render(std::shared_ptr<const RenderFrame> f):shared(std::move(f)){} explicit Render(RenderFrame f={}):shared(std::make_shared<const RenderFrame>(std::move(f))){} const RenderFrame& frame()const{return *shared;}};
 struct CorePluginRequest {RequestKey key;PluginRequest request;};
 struct SoundRequest {RequestKey key;std::optional<ContentPath> asset;std::optional<Tone> tone;std::string interface_id;};
 struct PlatformDialog {RequestKey key;DialogDefinition dialog;};

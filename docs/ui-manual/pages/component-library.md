@@ -83,7 +83,7 @@ A registry entry describes one kind. The terms below are used on every generated
 | **Events** | Names the component raises (`close`, `change`, `commit`). The template emits them; the actions you attached under `events.<name>` run in place. Primitive events such as `activate` stay primitive. |
 | **Actuates and safety** | A component that can move or energise a machine says so (`actuates: true`) and carries a safety paragraph that is printed on its page. See [Machine components](../machine-components/). |
 
-Because states have generated keys, two copies of a `slider` on one screen do not share a value unless you give both the same `state_key`. State shared by key is also how a component talks to another: a `step_selector` that writes `screen.step` and an `axis_control` that reads it.
+Because states have generated keys, two copies of a `slider` on one screen do not share a value unless you give both the same `state_key`. State shared by key is also how a component talks to another: a `z_control` with `step_key: step` can share its selection with a value readout bound to `screen.step`.
 
 ## How components get their look
 

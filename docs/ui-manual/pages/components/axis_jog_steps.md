@@ -99,9 +99,17 @@ children:
   - kind: container
     part: pair
     for: {each: steps, as: distance}
-    layout: {direction: row, gap: 6, shrink: 0}
+    layout:
+      direction: row
+      align: stretch
+      gap: 6
+      basis: 28
+      min_height: 28
+      max_height: 72
+      grow: 1
+      shrink: 0
     enabled_when: |-
-      machine.connection_state == 'connected' && machine.machine_state == 'Idle' && (machine.timestamp ?? 0) > 0 && machine.capabilities.jog == true && !contains(split('running starting pause_requested resume_requested cancelling suspended paused', ' '), machine.job.state ?? '') && ({{unit}} == 'mm'
+      machine.connection_state == 'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (machine.timestamp ?? 0) > 0 && machine.capabilities.jog == true && !contains(split('running starting pause_requested resume_requested cancelling suspended paused', ' '), machine.job.state ?? '') && ({{unit}} == 'mm'
           ? at(at(machine.axes, {{axis}}), 'unit') == 'mm'
             && at(at(machine.axes, {{axis}}), 'validity') == 'known'
           : at(machine.capabilities, 'jog.rotary') == true
@@ -125,7 +133,7 @@ children:
              (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' &&
               at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min'))) :
             at(at(machine.status_machine_axes, {{axis}}), 'value') - max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min')
-        layout: {height: 28, grow: 1, basis: 0, shrink: 0}
+        layout: {min_height: 28, grow: 1, basis: 0, shrink: 0}
         events:
           activate:
             - kind: machine_request
@@ -150,7 +158,7 @@ children:
              (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' &&
               at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max'))) :
             at(at(machine.status_machine_axes, {{axis}}), 'value') + max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max')
-        layout: {height: 28, grow: 1, basis: 0, shrink: 0}
+        layout: {min_height: 28, grow: 1, basis: 0, shrink: 0}
         events:
           activate:
             - kind: machine_request

@@ -7,10 +7,10 @@ summary: >-
 description: >-
   A Z control is the vertical column that printer and CNC panels give the Z axis: a large Up button on top, the live
   height in the middle, a large Down button underneath, a row of step buttons and a Home button. Z is the axis where
-  a wrong move does the most damage, a nozzle or a tool driven into the bed or the work, so the control is more careful
-  than a plain axis_control: Down is refused when the move would end below min_z (and while the height is unknown), steps
+  a wrong move does the most damage, a nozzle or a tool driven into the bed or the work, so the control
+  refuses Down when the move would end below min_z (and while the height is unknown), steps
   larger than confirm_above need the same button pressed twice, and the default feed rate is slow. The step is a number
-  stored under step_key, so a step_selector elsewhere can share it; the step row can be
+  stored under step_key, so another control can share it; the step row can be
   turned on with show_steps. Home is two presses (Home, then Confirm home). The height uses the configured axis unless you bind
   value, and every request names the axis in the axis prop. The buttons are offered only while the machine is connected
   and Idle.
@@ -44,7 +44,7 @@ props:
     type: state_key
     doc: >-
       State key that holds the current step as a number. Give the same key to a
-      step_selector and to other jog widgets so they follow one step; the
+      step control and to other jog widgets so they follow one step; the
       default key is generated from the id.
   initial_step:
     type: number
@@ -63,7 +63,7 @@ props:
     default: false
     doc: >-
       Whether the step row is shown in the column. Leave it off when a
-      step_selector elsewhere shares the step_key, which saves 48 px of height
+      control elsewhere shares the step_key, which saves 48 px of height
       on a 240 px panel.
   direct_steps:
     type: boolean
@@ -166,7 +166,7 @@ state:
     scope: screen
     default: "{{initial_step}}"
     key: "{{step_key|auto}}"
-    doc: The current step as a number. A step_selector with the same key writes it.
+    doc: The current step as a number. A step control with the same key writes it.
   armed:
     scope: screen
     default: 0
@@ -214,7 +214,10 @@ parts:
     doc: A direct Lower button for one configured step.
     defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
   steps:
-    doc: The embedded step selector.
+    doc: Optional step row.
+  step_choice:
+    doc: Selects a step and marks the current value.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
   home_row:
     doc: The row with the Home buttons.
   home:
@@ -238,7 +241,7 @@ panels:
     keep it between 140 and 200 px wide on a 466 px round panel.
   small: >-
     Use size small, or size medium with show_steps off and a shared
-    step_selector beside it, so the column and an axis_pad fit one 320x240
+    step control beside it, so the column and an axis_pad fit one 320x240
     panel; with the step row on, use size small.
 expand:
   kind: container
@@ -254,7 +257,7 @@ expand:
       layout: {height: "{{size_px}}"}
       enabled_when: >-
         {{disabled}} == false && machine.connection_state == 'connected' &&
-        machine.machine_state == 'Idle' && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{state.step}} <= {{max_step}} &&
+        (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{state.step}} <= {{max_step}} &&
         ((at(at(machine.configured_axis_limits, {{axis}}), 'max') ?? 1000000001) == 1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{state.step}}, floor({{state.step}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max')))
       bindings:
         text: >-
@@ -284,7 +287,7 @@ expand:
           layout: {height: "{{size_px}}", grow: 1, basis: 0}
           enabled_when: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle' && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <= {{max_step}} &&
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <= {{max_step}} &&
             ((at(at(machine.configured_axis_limits, {{axis}}), 'max') ?? 1000000001) == 1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{amount}}, floor({{amount}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max')))
           bindings:
             text: "{{state.armed}} == {{amount}} ? 'Confirm' : '+{{amount}}'"
@@ -319,7 +322,7 @@ expand:
       layout: {height: "{{size_px}}"}
       enabled_when: >-
         {{disabled}} == false && machine.connection_state == 'connected' &&
-        machine.machine_state == 'Idle' && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{state.step}} <= {{max_step}} &&
+        (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{state.step}} <= {{max_step}} &&
         (({{value}} ?? at(at(machine.axes, {{axis}}), 'value')) ?? -99999) - {{state.step}} >=
         {{min_z}} &&
         ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ?? -1000000001) == -1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{state.step}}, floor({{state.step}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min')))
@@ -351,7 +354,7 @@ expand:
           layout: {height: "{{size_px}}", grow: 1, basis: 0}
           enabled_when: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle' && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <= {{max_step}} &&
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <= {{max_step}} &&
             (({{value}} ?? at(at(machine.axes, {{axis}}), 'value')) ?? -99999) - {{amount}} >= {{min_z}} &&
             ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ?? -1000000001) == -1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{amount}}, floor({{amount}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min')))
           bindings:
@@ -363,14 +366,21 @@ expand:
                 intent: {kind: jog, axis: {expr: "{{axis}}"}, delta: {expr: "-{{amount}}"}, feed_rate: {expr: "min({{feed_rate}}, floor((at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)"}}
               - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{amount}} > {{confirm_above}} && {{state.armed}} != -{{amount}}) ? -{{amount}} : 0"}}
               - {emit: press}
-    - kind: step_selector
+    - kind: container
       part: steps
       if: "{{show_steps}} == true && {{direct_steps}} == false"
-      steps: "{{steps}}"
-      initial: "{{initial_step}}"
-      step_key: "{{state.step.key}}"
-      size: "{{size}}"
-      a11y: {label: Jog step}
+      layout: {direction: row, gap: 6, height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: button
+          part: step_choice
+          for: {each: steps, as: amount}
+          layout: {grow: 1, basis: 0}
+          bindings:
+            text: "{{state.step}} == {{amount}} ? '[{{amount}}]' : '{{amount}}'"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.step.scope}}", key: "{{state.step.key}}", value: "{{amount}}"}
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: 0}
     - kind: container
       part: home_row
       if: "{{show_home}} == true"
@@ -383,7 +393,7 @@ expand:
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
           enabled_when: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle'
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
           bindings:
             visible: "{{state.home_armed}} == false"
           events:
@@ -396,7 +406,7 @@ expand:
           layout: {grow: 1, basis: 0, height: "{{size_px}}"}
           enabled_when: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle'
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
           bindings:
             visible: "{{state.home_armed}} == true"
           events:

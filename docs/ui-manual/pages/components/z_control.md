@@ -14,7 +14,7 @@ Category: Machine. Kind: `z_control`. Source: `contracts/components/machine/z_co
 
 ## Purpose
 
-A Z control is the vertical column that printer and CNC panels give the Z axis: a large Up button on top, the live height in the middle, a large Down button underneath, a row of step buttons and a Home button. Z is the axis where a wrong move does the most damage, a nozzle or a tool driven into the bed or the work, so the control is more careful than a plain axis_control: Down is refused when the move would end below min_z (and while the height is unknown), steps larger than confirm_above need the same button pressed twice, and the default feed rate is slow. The step is a number stored under step_key, so a step_selector elsewhere can share it; the step row can be turned on with show_steps. Home is two presses (Home, then Confirm home). The height uses the configured axis unless you bind value, and every request names the axis in the axis prop. The buttons are offered only while the machine is connected and Idle.
+A Z control is the vertical column that printer and CNC panels give the Z axis: a large Up button on top, the live height in the middle, a large Down button underneath, a row of step buttons and a Home button. Z is the axis where a wrong move does the most damage, a nozzle or a tool driven into the bed or the work, so the control refuses Down when the move would end below min_z (and while the height is unknown), steps larger than confirm_above need the same button pressed twice, and the default feed rate is slow. The step is a number stored under step_key, so another control can share it; the step row can be turned on with show_steps. Home is two presses (Home, then Confirm home). The height uses the configured axis unless you bind value, and every request names the axis in the axis prop. The buttons are offered only while the machine is connected and Idle.
 
 ## Minimal example
 
@@ -26,155 +26,16 @@ a11y: {label: Z axis control}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
-## Screenshots
-
-8 pictures of the real web renderer, each with the YAML it was made from. They show the `z_control` component with different settings, themes, panel shapes and neighbours.
-
-{% endraw %}
-<div class="shot-list">
-<section class="shot" id="shot-default_light">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/default_light.png' | relative_url }}" alt="Default Z column at 12.5 mm: Up and Down sit above and below the live height, and Home sits at the bottom. Down stays active because the height is known and the default floor is open." loading="lazy" width="328" height="408"><figcaption>light theme, 240 x 320 panel</figcaption></figure>
-<div class="shot-code"><h3>Default Z column at 12.5 mm</h3><p>Up and Down sit above and below the live height, and Home sits at the bottom. Down stays active because the height is known and the default floor is open.</p><pre><code class="language-yaml">content:
-  - id: z_default
-    kind: z_control
-    value: 12.5
-    a11y: {label: Z axis control}</code></pre></div>
-</section>
-<section class="shot" id="shot-steps_cyberpunk_floor">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/steps_cyberpunk_floor.png' | relative_url }}" alt="Step row with a floor and a confirmation limit: The step row lists the four steps. Steps above 0.5 mm need two presses, and Down is refused below the minus 2 mm floor." loading="lazy" width="308" height="488"><figcaption>cyberpunk-dark theme, 220 x 400 panel</figcaption></figure>
-<div class="shot-code"><h3>Step row with a floor and a confirmation limit</h3><p>The step row lists the four steps. Steps above 0.5 mm need two presses, and Down is refused below the minus 2 mm floor.</p><pre><code class="language-yaml">content:
-  - id: z_floor
-    kind: z_control
-    axis: z
-    value: -1.2
-    show_steps: true
-    steps: [0.05, 0.1, 0.5, 1]
-    initial_step: 0.1
-    max_step: 10
-    confirm_above: 0.5
-    min_z: -2
-    feed_rate: 120
-    decimals: 3
-    variant: outlined
-    size: small
-    tone: warning
-    a11y: {label: Z axis control with a floor}</code></pre></div>
-</section>
-<section class="shot" id="shot-round_small_material">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/round_small_material.png' | relative_url }}" alt="Compact column on a round display: Without the Home row, the small Z column fits inside a round display and keeps the height readable at its center." loading="lazy" width="428" height="428"><figcaption>material-dark theme, 340 x 340 round panel</figcaption></figure>
-<div class="shot-code"><h3>Compact column on a round display</h3><p>Without the Home row, the small Z column fits inside a round display and keeps the height readable at its center.</p><pre><code class="language-yaml">content:
-  - id: z_round
-    kind: z_control
-    value: 5
-    show_home: false
-    size: small
-    variant: text
-    a11y: {label: Z axis on round panel}</code></pre></div>
-</section>
-<section class="shot" id="shot-panel_context_blueprint">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/panel_context_blueprint.png' | relative_url }}" alt="Beside a step selector and the XY map: In a panel, the Z column shares its step key with a step selector and sits next to the XY map. Its unit line shows the height in millimetres." loading="lazy" width="508" height="648"><figcaption>blueprint-dark theme, 420 x 560 panel</figcaption></figure>
-<div class="shot-code"><h3>Beside a step selector and the XY map</h3><p>In a panel, the Z column shares its step key with a step selector and sits next to the XY map. Its unit line shows the height in millimetres.</p><pre><code class="language-yaml">content:
-  - id: motion_panel
-    kind: panel
-    children:
-      - {id: motion_heading, kind: heading, text: Motion}
-      - id: motion_row
-        kind: container
-        layout: {direction: row, gap: 12}
-        children:
-          - id: motion_z
-            kind: z_control
-            value: 0.75
-            step_key: motion_step
-            initial_step: 0.1
-            steps: [0.1, 1, 10]
-            show_steps: false
-            confirm_above: 5
-            min_z: -1
-            size: medium
-            variant: tonal
-            a11y: {label: Z axis in motion panel}
-          - id: motion_xy
-            kind: xy_pad
-            size: small
-            head_x: 60
-            head_y: 40
-            a11y: {label: Move head in motion panel}
-      - id: motion_step_pick
-        kind: step_selector
-        step_key: motion_step
-        a11y: {label: Jog step}
-      - id: motion_status
-        kind: label
-        text: Z is 0.75 mm above the bed
-        role: caption
-        tone: muted</code></pre></div>
-</section>
-<section class="shot" id="shot-disabled_during_job">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/disabled_during_job.png' | relative_url }}" alt="Disabled while a job runs: With disabled on, Up, Down and Home are all inactive, and the filled card keeps the height readable while the job runs." loading="lazy" width="448" height="328"><figcaption>light theme, 360 x 240 panel</figcaption></figure>
-<div class="shot-code"><h3>Disabled while a job runs</h3><p>With disabled on, Up, Down and Home are all inactive, and the filled card keeps the height readable while the job runs.</p><pre><code class="language-yaml">content:
-  - id: z_disabled
-    kind: z_control
-    value: 1.25
-    disabled: true
-    variant: filled
-    decimals: 3
-    a11y: {label: Z axis control while job runs}</code></pre></div>
-</section>
-<section class="shot" id="shot-unknown_height_small">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/unknown_height_small.png' | relative_url }}" alt="Unknown height on a small panel: Before the machine reports a height the readout shows two dashes, and Down is refused, so the small text column never shows a made-up value." loading="lazy" width="248" height="388"><figcaption>material-dark theme, 160 x 300 panel</figcaption></figure>
-<div class="shot-code"><h3>Unknown height on a small panel</h3><p>Before the machine reports a height the readout shows two dashes, and Down is refused, so the small text column never shows a made-up value.</p><pre><code class="language-yaml">content:
-  - id: z_unknown
-    kind: z_control
-    size: small
-    variant: text
-    unit: none
-    a11y: {label: Z axis control with unknown height}</code></pre></div>
-</section>
-<section class="shot" id="shot-large_step_confirm_outlined">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/large_step_confirm_outlined.png' | relative_url }}" alt="Large step needs a second press: The step is 10, above the confirm limit of 5, so Up reads Z+10 and its first press only arms it; the step row shows the shared step." loading="lazy" width="288" height="448"><figcaption>cyberpunk-dark theme, 200 x 360 panel</figcaption></figure>
-<div class="shot-code"><h3>Large step needs a second press</h3><p>The step is 10, above the confirm limit of 5, so Up reads Z+10 and its first press only arms it; the step row shows the shared step.</p><pre><code class="language-yaml">state_defaults: {z_big_step: 10}
-content:
-  - id: z_big
-    kind: z_control
-    value: 30
-    step_key: z_big_step
-    steps: [1, 10, 20]
-    show_steps: true
-    confirm_above: 5
-    max_step: 50
-    variant: outlined
-    size: medium
-    tone: error
-    a11y: {label: Z axis control with large step}</code></pre></div>
-</section>
-<section class="shot" id="shot-inch_unit_success">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/inch_unit_success.png' | relative_url }}" alt="Imperial machine in inches: The same column on an imperial machine prints the height in inches, with a success-toned Home confirm and a 1 inch step." loading="lazy" width="328" height="408"><figcaption>blueprint-dark theme, 240 x 320 panel</figcaption></figure>
-<div class="shot-code"><h3>Imperial machine in inches</h3><p>The same column on an imperial machine prints the height in inches, with a success-toned Home confirm and a 1 inch step.</p><pre><code class="language-yaml">content:
-  - id: z_inch
-    kind: z_control
-    value: 0.5
-    unit: inch
-    initial_step: 0.1
-    steps: [0.1, 0.5, 1]
-    step_key: inch_step
-    tone: success
-    decimals: 2
-    a11y: {label: Z axis control in inches}</code></pre></div>
-</section>
-</div>
-{% raw %}
-
 ## Props
 
 | Prop | Type | Default | Bindable | Description |
 | --- | --- | --- | --- | --- |
 | `axis` | `string` (max 64 chars) | `"z"` | yes | Identifier of the vertical axis in the machine profile; every jog and home request names it. The default Smoothieware profile uses z, but a profile may name its axes differently, so check the axis map. |
 | `value` | `number` | unset | yes | Height of the axis in the unit of the machine. Leave it out to read the configured axis position. |
-| `step_key` | `state_key` | unset | no | State key that holds the current step as a number. Give the same key to a step_selector and to other jog widgets so they follow one step; the default key is generated from the id. |
+| `step_key` | `state_key` | unset | no | State key that holds the current step as a number. Give the same key to a step control and to other jog widgets so they follow one step; the default key is generated from the id. |
 | `initial_step` | `number` (0.001 to ...) | `1` | no | Step used before the operator picks one, in the unit of the machine. Keep it conservative. |
 | `steps` | `list<number>` (max 5) | `[0.1,1,10]` | no | Steps offered by the step row when show_steps is on. |
-| `show_steps` | `boolean` | `false` | no | Whether the step row is shown in the column. Leave it off when a step_selector elsewhere shares the step_key, which saves 48 px of height on a 240 px panel. |
+| `show_steps` | `boolean` | `false` | no | Whether the step row is shown in the column. Leave it off when a control elsewhere shares the step_key, which saves 48 px of height on a 240 px panel. |
 | `direct_steps` | `boolean` | `false` | no | Show a Raise and Lower button for each configured step around the live height. |
 | `max_step` | `number` (0.001 to ...) | `50` | no | Largest step the buttons accept. When the current step is larger the Up and Down buttons are inactive. |
 | `confirm_above` | `number` (0 to ...) | `5` | no | Steps larger than this need the same button pressed twice. Set it to the largest step that is safe to run unconfirmed. |
@@ -235,7 +96,8 @@ Each part is a theme slot: a theme restyles it under `components.z_control.<part
 | `down` | The large button that lowers Z by the current step. | `background: surface, foreground: foreground, radius: control, text_role: {{size_role}}` |  |
 | `down_steps` | The row of direct Lower steps. |  |  |
 | `lower_step` | A direct Lower button for one configured step. | `background: surface, foreground: foreground, radius: control, text_role: {{size_role}}` |  |
-| `steps` | The embedded step selector. |  |  |
+| `steps` | Optional step row. |  |  |
+| `step_choice` | Selects a step and marks the current value. | `background: surface, foreground: foreground, radius: control, text_role: {{size_role}}` |  |
 | `home_row` | The row with the Home buttons. |  |  |
 | `home` | The Home button; the first press arms homing. | `background: surface, foreground: foreground, radius: control, text_role: {{size_role}}` |  |
 | `home_confirm` | The Confirm home button, shown after Home was pressed; it sends the home request. | `background: {{tone}}, foreground: on_accent, radius: control, text_role: {{size_role}}` |  |
@@ -254,7 +116,7 @@ Attach action lists under `events.<name>`. Each action list is the usual list of
 
 | Name | Scope | Key | Default | Description |
 | --- | --- | --- | --- | --- |
-| `step` | screen | `{{step_key|auto}}` | `"{{initial_step}}"` | The current step as a number. A step_selector with the same key writes it. |
+| `step` | screen | `{{step_key|auto}}` | `"{{initial_step}}"` | The current step as a number. A step control with the same key writes it. |
 | `armed` | screen | generated from the node id | `0` | The signed step that the next press of Down (negative) or Up (positive) will confirm, or 0 when nothing is armed. |
 | `home_armed` | screen | generated from the node id | `false` | True after Home was pressed once, until Confirm home or Cancel. |
 
@@ -266,7 +128,7 @@ Role: `group`. An accessible label is required: set `a11y.label`. Keyboard and c
 
 Round panels: Use size medium in the safe square; the column is as wide as its area, so keep it between 140 and 200 px wide on a 466 px round panel.
 
-Small panels: Use size small, or size medium with show_steps off and a shared step_selector beside it, so the column and an axis_pad fit one 320x240 panel; with the step row on, use size small.
+Small panels: Use size small, or size medium with show_steps off and a shared step control beside it, so the column and an axis_pad fit one 320x240 panel; with the step row on, use size small.
 
 ## Machine safety
 
@@ -304,7 +166,7 @@ events:
 
 ## How it expands
 
-The registry stores one template that the decoder expands into ordinary primitives before the screen is used. The template is worst-case 42 nodes per use (limit 512 for a whole screen), with library nesting depth 2.
+The registry stores one template that the decoder expands into ordinary primitives before the screen is used. The template is worst-case 29 nodes per use (limit 512 for a whole screen), with library nesting depth 1.
 
 ```yaml
 kind: container
@@ -325,13 +187,13 @@ children:
     layout: {height: "{{size_px}}"}
     enabled_when: >-
       {{disabled}} == false && machine.connection_state == 'connected' &&
-      machine.machine_state == 'Idle' && (at(at(machine.configured_axis_limits,
-      {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 &&
-      {{state.step}} <= {{max_step}} && ((at(at(machine.configured_axis_limits,
-      {{axis}}), 'max') ?? 1000000001) == 1000000001 || (at((({{axis}} ==
-      (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
-      (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
-      (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+      (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') &&
+      (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ??
+      {{feed_rate}}) >= 0.000001 && {{state.step}} <= {{max_step}} &&
+      ((at(at(machine.configured_axis_limits, {{axis}}), 'max') ?? 1000000001)
+      == 1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ??
+      'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}}
+      == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
       {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' &&
       at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
       (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
@@ -381,7 +243,7 @@ children:
         layout: {height: "{{size_px}}", grow: 1, basis: 0}
         enabled_when: >-
           {{disabled}} == false && machine.connection_state == 'connected' &&
-          machine.machine_state == 'Idle' &&
+          (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') &&
           (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ??
           {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <=
           {{max_step}} && ((at(at(machine.configured_axis_limits, {{axis}}),
@@ -445,14 +307,15 @@ children:
     layout: {height: "{{size_px}}"}
     enabled_when: >-
       {{disabled}} == false && machine.connection_state == 'connected' &&
-      machine.machine_state == 'Idle' && (at(at(machine.configured_axis_limits,
-      {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 &&
-      {{state.step}} <= {{max_step}} && (({{value}} ?? at(at(machine.axes,
-      {{axis}}), 'value')) ?? -99999) - {{state.step}} >= {{min_z}} &&
-      ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ?? -1000000001)
-      == -1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ??
-      'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}}
-      == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
+      (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') &&
+      (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ??
+      {{feed_rate}}) >= 0.000001 && {{state.step}} <= {{max_step}} &&
+      (({{value}} ?? at(at(machine.axes, {{axis}}), 'value')) ?? -99999) -
+      {{state.step}} >= {{min_z}} && ((at(at(machine.configured_axis_limits,
+      {{axis}}), 'min') ?? -1000000001) == -1000000001 || (at((({{axis}} ==
+      (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
+      (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
+      (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes,
       {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' &&
       at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} ==
       (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} ==
@@ -502,7 +365,7 @@ children:
         layout: {height: "{{size_px}}", grow: 1, basis: 0}
         enabled_when: >-
           {{disabled}} == false && machine.connection_state == 'connected' &&
-          machine.machine_state == 'Idle' &&
+          (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') &&
           (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ??
           {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <=
           {{max_step}} && (({{value}} ?? at(at(machine.axes, {{axis}}),
@@ -546,14 +409,27 @@ children:
                   ({{amount}} > {{confirm_above}} && {{state.armed}} !=
                   -{{amount}}) ? -{{amount}} : 0
             - {emit: press}
-  - kind: step_selector
+  - kind: container
     part: steps
     if: "{{show_steps}} == true && {{direct_steps}} == false"
-    steps: "{{steps}}"
-    initial: "{{initial_step}}"
-    step_key: "{{state.step.key}}"
-    size: "{{size}}"
-    a11y: {label: Jog step}
+    layout: {direction: row, gap: 6, height: "{{size_px}}", shrink: 0}
+    children:
+      - kind: button
+        part: step_choice
+        for: {each: steps, as: amount}
+        layout: {grow: 1, basis: 0}
+        bindings:
+          text: "{{state.step}} == {{amount}} ? '[{{amount}}]' : '{{amount}}'"
+        events:
+          activate:
+            - kind: set_state
+              scope: "{{state.step.scope}}"
+              key: "{{state.step.key}}"
+              value: "{{amount}}"
+            - kind: set_state
+              scope: "{{state.armed.scope}}"
+              key: "{{state.armed.key}}"
+              value: 0
   - kind: container
     part: home_row
     if: "{{show_home}} == true"
@@ -566,7 +442,7 @@ children:
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
         enabled_when: >-
           {{disabled}} == false && machine.connection_state == 'connected' &&
-          machine.machine_state == 'Idle'
+          (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
         bindings: {visible: "{{state.home_armed}} == false"}
         events:
           activate:
@@ -581,7 +457,7 @@ children:
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
         enabled_when: >-
           {{disabled}} == false && machine.connection_state == 'connected' &&
-          machine.machine_state == 'Idle'
+          (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
         bindings: {visible: "{{state.home_armed}} == true"}
         events:
           activate:

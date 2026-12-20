@@ -1170,25 +1170,6 @@ a11y: {label: Machine states over the last minute}
 
 ## Machine
 
-### [Alarm banner](../components/alarm_banner/)
-
-A prominent banner that appears while the machine is in alarm, with severity, code, message, a confirmed Clear and a Details panel.
-
-```yaml
-id: alarm
-kind: alarm_banner
-```
-
-### [Axis control](../components/axis_control/)
-
-Controls for one axis with its live position, minus and plus jog buttons using the current step, and a confirmed home button.
-
-```yaml
-id: x_axis
-kind: axis_control
-a11y: {label: X axis control}
-```
-
 ### [Axis jog steps](../components/axis_jog_steps/)
 
 Signed step buttons for one linear or rotary axis on a compact panel.
@@ -1209,36 +1190,6 @@ kind: axis_pad
 a11y: {label: XY jog pad}
 ```
 
-### [Axis position](../components/axis_position/)
-
-A digital readout of the machine axes with their live positions, units and a marker for homed axes.
-
-```yaml
-id: dro
-kind: axis_position
-a11y: {label: Axis positions}
-```
-
-### [Babystep control](../components/babystep_control/)
-
-Four buttons that nudge the first layer height by tiny steps while a print runs, with the running total and a reset.
-
-```yaml
-id: babystep
-kind: babystep_control
-a11y: {label: Babystep}
-```
-
-### [Bed view](../components/bed_view/)
-
-A plan view of the machine bed with the live head position, the work area, an optional probed mesh and an optional target mark.
-
-```yaml
-id: bed
-kind: bed_view
-a11y: {label: Bed with head position}
-```
-
 ### [Clock](../components/clock/)
 
 A large time of day with an optional date line, for idle screens and job panels.
@@ -1257,158 +1208,6 @@ id: console
 kind: console_log
 ```
 
-### [Coolant control](../components/coolant_control/)
-
-Flood and mist coolant switches with an All off button and the real coolant state shown when the machine reports it.
-
-```yaml
-id: coolant
-kind: coolant_control
-```
-
-### [Door status](../components/door_status/)
-
-A lamp and word that show whether the enclosure door or lid is closed, open or locked.
-
-```yaml
-id: door
-kind: door_status
-```
-
-### [Emergency stop](../components/emergency_stop/)
-
-A large red latching stop button that sends the stop request at the first touch and stays latched until it is reset.
-
-```yaml
-id: estop
-kind: emergency_stop
-a11y: {label: Emergency stop}
-```
-
-### [Endstop status](../components/endstop_status/)
-
-A compact grid of lamps that show which X, Y and Z limit switches are triggered, open or unknown.
-
-```yaml
-id: endstops
-kind: endstop_status
-```
-
-### [Extruder control](../components/extruder_control/)
-
-Extrude and retract buttons with a distance choice, locked until the hotend is hot enough.
-
-```yaml
-id: extruder
-kind: extruder_control
-```
-
-### [Fan control](../components/fan_control/)
-
-A fan speed slider with a live percentage, optional preset buttons and an optional readback of the measured speed.
-
-```yaml
-id: fan
-kind: fan_control
-```
-
-### [Feed override](../components/feed_override/)
-
-A percentage slider with minus, plus and reset buttons that sets the feed rate override of a running job.
-
-```yaml
-id: feed_ovr
-kind: feed_override
-a11y: {label: Feed override}
-```
-
-### [Filament control](../components/filament_control/)
-
-Load, unload and purge buttons that run your own G-code after a confirming second tap, with a filament sensor and material readout.
-
-```yaml
-id: filament
-kind: filament_control
-```
-
-### [Flow override](../components/flow_override/)
-
-A percentage slider with minus, plus and reset buttons that sets the extrusion flow override of a print.
-
-```yaml
-id: flow_ovr
-kind: flow_override
-a11y: {label: Flow override}
-```
-
-### [G-code preview](../components/gcode_preview/)
-
-A top view of a G-code path on the bed, with the current layer highlighted, the tool position, and zoom and pan.
-
-```yaml
-id: preview
-kind: gcode_preview
-```
-
-### [Heater card](../components/heater_card/)
-
-A tappable status card for one heater with its name, live reading, target, a progress bar toward the target and a plain-word status.
-
-```yaml
-id: hotend_card
-kind: heater_card
-label: Hotend
-a11y: {label: Hotend heater}
-```
-
-### [Home buttons](../components/home_buttons/)
-
-A row of Home All, Home X, Home Y and Home Z buttons with a confirmation step and a dot showing which axes are homed.
-
-```yaml
-id: homing
-kind: home_buttons
-a11y: {label: Homing}
-```
-
-### [I/O status](../components/io_status/)
-
-A grid of up to eight named lamps that show whether inputs and outputs of the machine are on, off or unknown.
-
-```yaml
-id: io
-kind: io_status
-```
-
-### [Job progress](../components/job_progress/)
-
-A progress bar with the percentage, the job state and the file name of the running job.
-
-```yaml
-id: job
-kind: job_progress
-```
-
-### [Jog cluster](../components/jog_cluster/)
-
-A compact cross of plain jog buttons for X and Y, a Z pair and a Home hub, all following one shared step selector.
-
-```yaml
-id: cluster
-kind: jog_cluster
-a11y: {label: Jog cluster}
-```
-
-### [Jog pad](../components/jog_pad/)
-
-A three-axis jog control with the XY ring pad and its Home hub next to a Z column of large and small up and down buttons.
-
-```yaml
-id: jog
-kind: jog_pad
-a11y: {label: Jog pad}
-```
-
 ### [Joystick](../components/joystick/)
 
 An analog stick that is dragged from the centre and, on release, sends one bounded jog move whose distance follows the deflection.
@@ -1419,33 +1218,6 @@ kind: joystick
 a11y: {label: Joystick}
 ```
 
-### [Laser control](../components/laser_control/)
-
-A laser panel with a power setpoint, constant or dynamic mode, frame and air assist controls, an interlock indicator and an optional guarded test fire.
-
-```yaml
-id: laser
-kind: laser_control
-```
-
-### [Laser test fire](../components/laser_test_fire/)
-
-A hold-to-fire pad for a low-power laser test pulse that needs arming, a closed interlock and a finger held down.
-
-```yaml
-id: test_fire
-kind: laser_test_fire
-```
-
-### [Layer progress](../components/layer_progress/)
-
-The current layer of a 3D print against the total, with a thin bar and the height of the nozzle.
-
-```yaml
-id: layer
-kind: layer_progress
-```
-
 ### [Leveling heatmap](../components/leveling_heatmap/)
 
 A grid of the probed bed heights colored from low to high, with a legend, a tap-to-select point and the value of the selected point.
@@ -1454,36 +1226,6 @@ A grid of the probed bed heights colored from low to high, with a legend, a tap-
 id: mesh
 kind: leveling_heatmap
 a11y: {label: Bed leveling mesh}
-```
-
-### [Light control](../components/light_control/)
-
-An on and off switch with a brightness slider for a work light, chamber light or status lamp.
-
-```yaml
-id: work_light
-kind: light_control
-```
-
-### [Machine state badge](../components/machine_state_badge/)
-
-A colored pill with the machine state word, such as Idle, Run, Hold or Alarm.
-
-```yaml
-id: state
-kind: machine_state_badge
-```
-
-### [Macro grid](../components/macro_grid/)
-
-A paged grid of user macro buttons; a tap sends the macro's G-code line or starts its plugin, and a macro marked confirm needs a second tap.
-
-```yaml
-id: macros
-kind: macro_grid
-items:
-  - {key: home, text: Home, value: G28}
-  - {key: probe, text: Probe, value: G30}
 ```
 
 ### [Network status](../components/network_status/)
@@ -1504,24 +1246,6 @@ id: power
 kind: power_status
 ```
 
-### [Print status](../components/print_status/)
-
-A summary card of the running job with state, file, progress bar, layer and time left.
-
-```yaml
-id: print
-kind: print_status
-```
-
-### [Probe status](../components/probe_status/)
-
-A lamp that shows whether the touch probe is in contact, with the last probing result.
-
-```yaml
-id: probe
-kind: probe_status
-```
-
 ### [SD card status](../components/sd_status/)
 
 A lamp, word and usage line that show whether the SD card is ready, busy, missing or failed.
@@ -1529,55 +1253,6 @@ A lamp, word and usage line that show whether the SD card is ready, busy, missin
 ```yaml
 id: card
 kind: sd_status
-```
-
-### [Speed override](../components/speed_override/)
-
-A percentage slider with minus, plus and reset buttons that sets the spindle speed or laser power override.
-
-```yaml
-id: speed_ovr
-kind: speed_override
-a11y: {label: Speed override}
-```
-
-### [Spindle control](../components/spindle_control/)
-
-A spindle panel with an RPM setpoint stepper, a two-step Start, an always-ready Stop and an optional reverse direction.
-
-```yaml
-id: spindle
-kind: spindle_control
-```
-
-### [Spindle gauge](../components/spindle_gauge/)
-
-A round dial that shows the spindle speed against its maximum, with an optional load arc and the rotation direction.
-
-```yaml
-id: tach
-kind: spindle_gauge
-```
-
-### [Step selector](../components/step_selector/)
-
-A row of step-size buttons that stores the jog distance or increment the operator picked.
-
-```yaml
-id: jog_step
-kind: step_selector
-a11y: {label: Jog step}
-```
-
-### [Temperature control](../components/temperature_control/)
-
-A heater panel with the live reading, a target you adjust with minus and plus, optional presets, and Off and Set buttons.
-
-```yaml
-id: hotend_ctl
-kind: temperature_control
-label: Hotend
-a11y: {label: Hotend temperature control}
 ```
 
 ### [Temperature graph](../components/temperature_graph/)
@@ -1610,27 +1285,6 @@ id: remaining
 kind: time_remaining
 ```
 
-### [Tool selector](../components/tool_selector/)
-
-A row of tool buttons that asks for confirmation before sending the tool change command of the chosen tool.
-
-```yaml
-id: tools
-kind: tool_selector
-items:
-  - {key: t0, text: T0, value: T0}
-  - {key: t1, text: T1, value: T1}
-```
-
-### [Toolpath view](../components/toolpath_view/)
-
-Top, front and side views of a toolpath inside the machine's working volume, with the tool position marked.
-
-```yaml
-id: toolpath
-kind: toolpath_view
-```
-
 ### [Wi-Fi status](../components/wifi_status/)
 
 Four signal bars with the network name and the signal strength of a wireless link.
@@ -1638,25 +1292,6 @@ Four signal bars with the network name and the signal strength of a wireless lin
 ```yaml
 id: wifi
 kind: wifi_status
-```
-
-### [Work offset selector](../components/work_offset_selector/)
-
-A row of buttons for the work coordinate systems G54 to G59 that sends the chosen one to the machine.
-
-```yaml
-id: offsets
-kind: work_offset_selector
-```
-
-### [XY pad](../components/xy_pad/)
-
-A plan view of the table where a tap chooses a target point and a Go button moves the head there.
-
-```yaml
-id: goto
-kind: xy_pad
-a11y: {label: Move head to a point}
 ```
 
 ### [Z control](../components/z_control/)
@@ -1667,15 +1302,5 @@ A vertical Z jog column with large Up and Down buttons around the live height, a
 id: z_col
 kind: z_control
 a11y: {label: Z axis control}
-```
-
-### [Z offset control](../components/z_offset_control/)
-
-An editor for the saved Z offset of the probe or nozzle with coarse and fine buttons, an unsaved marker, Revert and Save.
-
-```yaml
-id: zoff
-kind: z_offset_control
-a11y: {label: Z offset}
 ```
 {% endraw %}

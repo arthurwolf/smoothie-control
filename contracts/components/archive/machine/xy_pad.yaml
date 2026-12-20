@@ -1,0 +1,319 @@
+kind: xy_pad
+title: XY pad
+category: machine
+summary: >-
+  A plan view of the table where a tap chooses a target point and a Go button
+  moves the head there.
+description: >-
+  An XY pad is a map of the machine table for moving the head to a place instead of by steps. A tap or a drag on the map
+  chooses a target, which is marked with a cross and a line from the current head position; nothing moves yet. The
+  readout under the map prints the target coordinates and the distance to travel, and only the Go button sends the move,
+  as one relative jog on each axis (target minus current position, so it works in work or machine coordinates alike),
+  at feed_rate. The head position is read from machine.axes.x.value and machine.axes.y.value unless you bind head_x and
+  head_y. The map covers x_min to x_max and y_min to y_max in the unit of the machine, with the first axis to the right
+  and the second upward. Moves longer than max_move are refused so a mis-tap cannot cross the whole table. Go and the
+  map are active only while the machine is connected and Idle. Use axis_pad or jog_pad for stepwise jogging and bed_view
+  for a display without targets.
+keywords: [xy pad, move to, goto, position pad, table map, click to move, target, touch move, jog to position]
+actuates: true
+safety: >-
+  A tap only chooses a target, nothing moves until Go is pressed. Go sends one jog request per axis for the difference
+  between the target and the current head position, at feed_rate, and only when the distance is at most max_move.
+  Nothing is sent unless the machine is connected and Idle, the head position is known and the pad is not disabled.
+  The map does not know about clamps, parts or tools on the table: the operator is responsible for a free path. The
+  machine service applies its own limits (axis limits, maximum feed rate, state checks) and may refuse a request; the
+  head marker shows the real position reported by the machine, never an assumption. Keep feed_rate conservative.
+props:
+  axis_x:
+    type: string
+    default: x
+    max_length: 8
+    doc: >-
+      Identifier of the axis along the horizontal direction of the map, as named
+      in the machine profile. The default Smoothieware profile uses x.
+  axis_y:
+    type: string
+    default: y
+    max_length: 8
+    doc: >-
+      Identifier of the axis along the vertical direction of the map, as named
+      in the machine profile. The default Smoothieware profile uses y.
+  x_min:
+    type: number
+    default: 0
+    doc: >-
+      Position along the first axis at the left edge of the map, in the unit of
+      the machine.
+  x_max:
+    type: number
+    default: 200
+    doc: >-
+      Position along the first axis at the right edge of the map. It must be
+      larger than x_min.
+  y_min:
+    type: number
+    default: 0
+    doc: Position along the second axis at the bottom edge of the map.
+  y_max:
+    type: number
+    default: 200
+    doc: >-
+      Position along the second axis at the top edge of the map. It must be
+      larger than y_min.
+  head_x:
+    type: number
+    bindable: true
+    doc: >-
+      Position of the head along the first axis. Leave it out to read
+      machine.axes.x.value; bind it for a machine with differently named axes.
+  head_y:
+    type: number
+    bindable: true
+    doc: >-
+      Position of the head along the second axis. Leave it out to read
+      machine.axes.y.value.
+  feed_rate:
+    type: number
+    default: 1000
+    min: 1
+    max: 100000
+    doc: >-
+      Feed rate of the move in millimetres per minute. The machine service also
+      enforces its maximum feed rate.
+  max_move:
+    type: number
+    default: 150
+    min: 0.1
+    doc: >-
+      Longest straight move Go accepts, in the unit of the machine. A longer
+      distance leaves Go inactive.
+  decimals:
+    type: integer
+    default: 1
+    min: 0
+    max: 3
+    doc: Digits printed after the decimal point in the readout.
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether the map and the buttons ignore every input, for example while a job runs.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the head marker, the target cross and the Go button.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Map on a solid surface card.
+    tonal:
+      doc: Map on a raised card that stands out from a plain surface. The default.
+    outlined:
+      doc: Map inside a thin border on a transparent background.
+    text:
+      doc: Map with no card behind it.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 100 px square map and 36 px buttons for dense panels.
+      px: 100
+      button: 36
+      role: tiny_button
+    medium:
+      doc: 132 px square map and 40 px buttons; the default.
+      px: 132
+      button: 40
+      role: button
+    large:
+      doc: 200 px square map and 48 px buttons, for round panels and dedicated pages.
+      px: 200
+      button: 48
+      role: button
+events:
+  target:
+    doc: >-
+      Raised when a tap or drag chose a new target. The target is already stored
+      in state, so an action can read it, for example to preview the move.
+  go:
+    doc: >-
+      Raised after Go, once the jog requests were sent. The target is cleared
+      right after.
+state:
+  tx:
+    scope: screen
+    default: 0
+    doc: The chosen target along the first axis, in the unit of the machine.
+  ty:
+    scope: screen
+    default: 0
+    doc: The chosen target along the second axis.
+  has:
+    scope: screen
+    default: false
+    doc: True while a target is chosen and not yet sent or cleared.
+parts:
+  root:
+    doc: The card that holds the map, the readout and the buttons.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  map:
+    doc: The canvas that draws the table, the head and the target and receives touches.
+  table:
+    doc: The table outline and fill.
+    defaults: {foreground: border}
+  grid_line:
+    doc: The light grid lines.
+    defaults: {foreground: border}
+  head:
+    doc: The crosshair at the current head position.
+    defaults: {foreground: "{{tone}}"}
+  target:
+    doc: The cross at the chosen target and the line from the head to it.
+    defaults: {foreground: warning}
+  focus:
+    doc: The frame around the map while it has keyboard or encoder focus.
+    defaults: {foreground: focus}
+  readout:
+    doc: The line under the map with the target and the distance.
+    defaults: {foreground: foreground, text_role: caption}
+  button_row:
+    doc: The row with the Go and Clear buttons.
+  go:
+    doc: The button that moves the head to the target.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
+  clear:
+    doc: The button that forgets the chosen target.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_required: true
+  keyboard: >-
+    Tab or the encoder focuses the map, turning the encoder nudges the target
+    along the first axis; Go and Clear are separate focus stops.
+panels:
+  round: >-
+    Use size small or medium; the map is square, so its corners come close to
+    the rim, and the buttons sit under it.
+  small: Use size medium alone, or size small beside a temperature readout.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: medium, align: center, shrink: 0}
+  a11y: {role: group}
+  children:
+    - kind: canvas
+      part: map
+      view_box: [0, 0, 100, 100]
+      fit: meet
+      a11y: {label: "Table map, choose a target"}
+      layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      events:
+        press:
+          - {kind: set_state, scope: "{{state.tx.scope}}", key: "{{state.tx.key}}", value: {expr: "{{disabled}} == true ? {{state.tx}} : round(({{x_min}} + clamp((pointer.u * 100 - 4) / 92, 0, 1) * ({{x_max}} - {{x_min}})) * 10) / 10"}}
+          - {kind: set_state, scope: "{{state.ty.scope}}", key: "{{state.ty.key}}", value: {expr: "{{disabled}} == true ? {{state.ty}} : round(({{y_min}} + clamp((96 - pointer.v * 100) / 92, 0, 1) * ({{y_max}} - {{y_min}})) * 10) / 10"}}
+          - {kind: set_state, scope: "{{state.has.scope}}", key: "{{state.has.key}}", value: {expr: "{{disabled}} == true ? ({{state.has}} == true) : true"}}
+          - {emit: target}
+        drag:
+          - {kind: set_state, scope: "{{state.tx.scope}}", key: "{{state.tx.key}}", value: {expr: "{{disabled}} == true ? {{state.tx}} : round(({{x_min}} + clamp((pointer.u * 100 - 4) / 92, 0, 1) * ({{x_max}} - {{x_min}})) * 10) / 10"}}
+          - {kind: set_state, scope: "{{state.ty.scope}}", key: "{{state.ty.key}}", value: {expr: "{{disabled}} == true ? {{state.ty}} : round(({{y_min}} + clamp((96 - pointer.v * 100) / 92, 0, 1) * ({{y_max}} - {{y_min}})) * 10) / 10"}}
+          - {kind: set_state, scope: "{{state.has.scope}}", key: "{{state.has.key}}", value: {expr: "{{disabled}} == true ? ({{state.has}} == true) : true"}}
+          - {emit: target}
+        adjust:
+          - {kind: set_state, scope: "{{state.tx.scope}}", key: "{{state.tx.key}}", value: {expr: "{{disabled}} == true ? {{state.tx}} : clamp({{state.tx}} + clamp(delta, -5, 5), {{x_min}}, {{x_max}})"}}
+          - {kind: set_state, scope: "{{state.has.scope}}", key: "{{state.has.key}}", value: {expr: "{{disabled}} == true ? ({{state.has}} == true) : true"}}
+          - {emit: target}
+      draw:
+        - {kind: rounded_rect, x: 4, y: 4, width: 92, height: 92, radius: 2, color: "part:table", opacity: 0.25}
+        - kind: repeat
+          count: 3
+          var: i
+          items:
+            - {kind: line, points: [{x: "=4 + 23 * (i + 1)", y: 4}, {x: "=4 + 23 * (i + 1)", y: 96}], width: 0.4, color: "part:grid_line", opacity: 0.6}
+            - {kind: line, points: [{x: 4, y: "=4 + 23 * (i + 1)"}, {x: 96, y: "=4 + 23 * (i + 1)"}], width: 0.4, color: "part:grid_line", opacity: 0.6}
+        - {kind: line, if: "={{state.has}} == true && (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999", points: [{x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))", y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"}, {x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))", y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"}], width: 0.8, color: "part:target", opacity: 0.7}
+        - {kind: line, if: "={{state.has}} == true", points: [{x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) - 4", y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"}, {x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) + 4", y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"}], width: 1.4, color: "part:target"}
+        - {kind: line, if: "={{state.has}} == true", points: [{x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))", y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) - 4"}, {x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))", y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) + 4"}], width: 1.4, color: "part:target"}
+        - {kind: line, if: "=(({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999", points: [{x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) - 6", y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"}, {x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) + 6", y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"}], width: 1, color: "part:head"}
+        - {kind: line, if: "=(({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999", points: [{x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))", y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) - 6"}, {x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))", y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) + 6"}], width: 1, color: "part:head"}
+        - {kind: circle, if: "=(({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999", x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))", y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))", radius: 2.5, color: "part:head"}
+        - {kind: line, if: "=component.focused", points: [{x: 2, y: 2}, {x: 98, y: 2}, {x: 98, y: 98}, {x: 2, y: 98}, {x: 2, y: 2}], width: 1.2, color: "part:focus"}
+    - kind: text
+      part: readout
+      text: Tap the map to choose a target
+      bindings:
+        text: "{{state.has}} == true ? concat('X ', fmt({{state.tx}}, {{decimals}}), '  Y ', fmt({{state.ty}}, {{decimals}}), '  move ', fmt(sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) + pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) ?? 0, {{decimals}})) : 'Tap the map to choose a target'"
+    - kind: container
+      part: button_row
+      layout: {direction: row, gap: 6, align: stretch, width: {percent: 100}}
+      children:
+        - kind: button
+          part: go
+          text: Go
+          a11y: {label: Move the head to the target}
+          layout: {grow: 1, basis: 0, height: "{{size_button}}"}
+          enabled_when: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && {{state.has}} == true &&
+            (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 &&
+            (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999 &&
+            sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) +
+            pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) <=
+            {{max_move}}
+          events:
+            activate:
+              - kind: machine_request
+                intent:
+                  kind: jog
+                  axis: "{{axis_x}}"
+                  delta: {expr: "({{disabled}} == false && machine.connection_state == 'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && {{state.has}} == true && (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999 && sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) + pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) <= {{max_move}}) && abs(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value))) > 0.0005 ? ({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)) : sqrt(-1)"}
+                  feed_rate: {expr: "{{feed_rate}}"}
+              - kind: machine_request
+                intent:
+                  kind: jog
+                  axis: "{{axis_y}}"
+                  delta: {expr: "({{disabled}} == false && machine.connection_state == 'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && {{state.has}} == true && (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999 && sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) + pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) <= {{max_move}}) && abs(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value))) > 0.0005 ? ({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)) : sqrt(-1)"}
+                  feed_rate: {expr: "{{feed_rate}}"}
+              - {kind: set_state, scope: "{{state.has.scope}}", key: "{{state.has.key}}", value: false}
+              - {emit: go}
+        - kind: button
+          part: clear
+          text: Clear
+          a11y: {label: Forget the target}
+          layout: {grow: 1, basis: 0, height: "{{size_button}}"}
+          enabled_when: "{{disabled}} == false && {{state.has}} == true"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.has.scope}}", key: "{{state.has.key}}", value: false}
+example:
+  caption: >-
+    The default 200 mm square map, and a wide table of 300 by 250 mm starting at
+    10 mm with a short 100 mm move limit and a slow feed.
+  minimal:
+    id: goto
+    kind: xy_pad
+    a11y: {label: Move head to a point}
+  complete:
+    id: goto_wide
+    kind: xy_pad
+    axis_x: x
+    axis_y: y
+    x_min: 10
+    x_max: 310
+    y_min: 10
+    y_max: 260
+    feed_rate: 600
+    max_move: 100
+    decimals: 1
+    variant: outlined
+    size: medium
+    tone: accent
+    a11y: {label: Move head to a point of the wide table}
+    events:
+      go:
+        - {kind: set_state, scope: session, key: pad_go_sent, value: true}

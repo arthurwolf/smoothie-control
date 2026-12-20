@@ -1,7 +1,7 @@
 ---
 title: "Component catalogue"
 section: "Components"
-description: "Twelve built-in primitives plus 153 library components cover structure, display, interaction and drawing."
+description: "Twelve built-in primitives plus 114 library components cover structure, display, interaction and drawing."
 permalink: /pages/components/
 ---
 
@@ -156,59 +156,20 @@ permalink: /pages/components/
 
 | Kind | Purpose |
 | --- | --- |
-| [`alarm_banner`](alarm_banner/) | A prominent banner that appears while the machine is in alarm, with severity, code, message, a confirmed Clear and a Details panel. |
-| [`axis_control`](axis_control/) | Controls for one axis with its live position, minus and plus jog buttons using the current step, and a confirmed home button. |
 | [`axis_jog_steps`](axis_jog_steps/) | Signed step buttons for one linear or rotary axis on a compact panel. |
 | [`axis_pad`](axis_pad/) | A circular XY jog pad of concentric step rings in four directions with a Home hub in the middle, like the pad of Pronterface. |
-| [`axis_position`](axis_position/) | A digital readout of the machine axes with their live positions, units and a marker for homed axes. |
-| [`babystep_control`](babystep_control/) | Four buttons that nudge the first layer height by tiny steps while a print runs, with the running total and a reset. |
-| [`bed_view`](bed_view/) | A plan view of the machine bed with the live head position, the work area, an optional probed mesh and an optional target mark. |
 | [`clock`](clock/) | A large time of day with an optional date line, for idle screens and job panels. |
 | [`console_log`](console_log/) | A scrolling monospace log of the machine's replies, with quick buttons that send read-only commands. |
-| [`coolant_control`](coolant_control/) | Flood and mist coolant switches with an All off button and the real coolant state shown when the machine reports it. |
-| [`door_status`](door_status/) | A lamp and word that show whether the enclosure door or lid is closed, open or locked. |
-| [`emergency_stop`](emergency_stop/) | A large red latching stop button that sends the stop request at the first touch and stays latched until it is reset. |
-| [`endstop_status`](endstop_status/) | A compact grid of lamps that show which X, Y and Z limit switches are triggered, open or unknown. |
-| [`extruder_control`](extruder_control/) | Extrude and retract buttons with a distance choice, locked until the hotend is hot enough. |
-| [`fan_control`](fan_control/) | A fan speed slider with a live percentage, optional preset buttons and an optional readback of the measured speed. |
-| [`feed_override`](feed_override/) | A percentage slider with minus, plus and reset buttons that sets the feed rate override of a running job. |
-| [`filament_control`](filament_control/) | Load, unload and purge buttons that run your own G-code after a confirming second tap, with a filament sensor and material readout. |
-| [`flow_override`](flow_override/) | A percentage slider with minus, plus and reset buttons that sets the extrusion flow override of a print. |
-| [`gcode_preview`](gcode_preview/) | A top view of a G-code path on the bed, with the current layer highlighted, the tool position, and zoom and pan. |
-| [`heater_card`](heater_card/) | A tappable status card for one heater with its name, live reading, target, a progress bar toward the target and a plain-word status. |
-| [`home_buttons`](home_buttons/) | A row of Home All, Home X, Home Y and Home Z buttons with a confirmation step and a dot showing which axes are homed. |
-| [`io_status`](io_status/) | A grid of up to eight named lamps that show whether inputs and outputs of the machine are on, off or unknown. |
-| [`job_progress`](job_progress/) | A progress bar with the percentage, the job state and the file name of the running job. |
-| [`jog_cluster`](jog_cluster/) | A compact cross of plain jog buttons for X and Y, a Z pair and a Home hub, all following one shared step selector. |
-| [`jog_pad`](jog_pad/) | A three-axis jog control with the XY ring pad and its Home hub next to a Z column of large and small up and down buttons. |
 | [`joystick`](joystick/) | An analog stick that is dragged from the centre and, on release, sends one bounded jog move whose distance follows the deflection. |
-| [`laser_control`](laser_control/) | A laser panel with a power setpoint, constant or dynamic mode, frame and air assist controls, an interlock indicator and an optional guarded test fire. |
-| [`laser_test_fire`](laser_test_fire/) | A hold-to-fire pad for a low-power laser test pulse that needs arming, a closed interlock and a finger held down. |
-| [`layer_progress`](layer_progress/) | The current layer of a 3D print against the total, with a thin bar and the height of the nozzle. |
 | [`leveling_heatmap`](leveling_heatmap/) | A grid of the probed bed heights colored from low to high, with a legend, a tap-to-select point and the value of the selected point. |
-| [`light_control`](light_control/) | An on and off switch with a brightness slider for a work light, chamber light or status lamp. |
-| [`machine_state_badge`](machine_state_badge/) | A colored pill with the machine state word, such as Idle, Run, Hold or Alarm. |
-| [`macro_grid`](macro_grid/) | A paged grid of user macro buttons; a tap sends the macro's G-code line or starts its plugin, and a macro marked confirm needs a second tap. |
 | [`network_status`](network_status/) | A lamp, word and address that show the state of the link to the machine. |
 | [`power_status`](power_status/) | A lamp, voltage and current readout of the machine supply with low-voltage warnings. |
-| [`print_status`](print_status/) | A summary card of the running job with state, file, progress bar, layer and time left. |
-| [`probe_status`](probe_status/) | A lamp that shows whether the touch probe is in contact, with the last probing result. |
 | [`sd_status`](sd_status/) | A lamp, word and usage line that show whether the SD card is ready, busy, missing or failed. |
-| [`speed_override`](speed_override/) | A percentage slider with minus, plus and reset buttons that sets the spindle speed or laser power override. |
-| [`spindle_control`](spindle_control/) | A spindle panel with an RPM setpoint stepper, a two-step Start, an always-ready Stop and an optional reverse direction. |
-| [`spindle_gauge`](spindle_gauge/) | A round dial that shows the spindle speed against its maximum, with an optional load arc and the rotation direction. |
-| [`step_selector`](step_selector/) | A row of step-size buttons that stores the jog distance or increment the operator picked. |
-| [`temperature_control`](temperature_control/) | A heater panel with the live reading, a target you adjust with minus and plus, optional presets, and Off and Set buttons. |
 | [`temperature_graph`](temperature_graph/) | A line chart of the recent temperature history, with an optional target line, a limit line, a grid and the latest reading. |
 | [`temperature_view`](temperature_view/) | A read-only temperature readout with a name, the live value, its unit and an optional target. |
 | [`time_remaining`](time_remaining/) | A countdown of the time left in a job, written as hours, minutes and seconds or as short words. |
-| [`tool_selector`](tool_selector/) | A row of tool buttons that asks for confirmation before sending the tool change command of the chosen tool. |
-| [`toolpath_view`](toolpath_view/) | Top, front and side views of a toolpath inside the machine's working volume, with the tool position marked. |
 | [`wifi_status`](wifi_status/) | Four signal bars with the network name and the signal strength of a wireless link. |
-| [`work_offset_selector`](work_offset_selector/) | A row of buttons for the work coordinate systems G54 to G59 that sends the chosen one to the machine. |
-| [`xy_pad`](xy_pad/) | A plan view of the table where a tap chooses a target point and a Go button moves the head there. |
 | [`z_control`](z_control/) | A vertical Z jog column with large Up and Down buttons around the live height, a step selector, a lowest allowed height and a confirmed Home. |
-| [`z_offset_control`](z_offset_control/) | An editor for the saved Z offset of the probe or nozzle with coarse and fine buttons, an unsaved marker, Revert and Save. |
 
 ## A component is a node
 

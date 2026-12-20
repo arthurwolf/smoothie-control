@@ -14,7 +14,7 @@ Category: Machine. Kind: `axis_pad`. Source: `contracts/components/machine/axis_
 
 ## Purpose
 
-An axis pad is the classic XY jog control of 3D printer hosts: a circle cut into four directions (right and left are plus and minus on the first axis, up and down are plus and minus on the second) and into concentric rings, one ring per step size. Touching a segment sends one jog request of that ring's step in that direction: the innermost ring is the smallest step, the outer rings are larger. The centre is a Home hub that homes both axes after a confirmation press. A step above confirm_above is a large motion, so the first touch of its segment only arms it (the segment lights up) and a second touch of the same segment moves. Corner buttons choose which axis a rotary encoder jogs: turning the encoder (or the keyboard step input) while the pad is focused jogs the selected axis by encoder_step per detent, up to five detents per input. The buttons and the segments are inactive unless the machine is connected and Idle. The pad checks configured travel bounds against the relevant live axis position and marks unavailable segments with ×; show the positions with axis_position beside it. Use jog_pad for three axes and joystick for an analog drag.
+An axis pad is the classic XY jog control of 3D printer hosts: a circle cut into four directions (right and left are plus and minus on the first axis, up and down are plus and minus on the second) and into concentric rings, one ring per step size. Touching a segment sends one jog request of that ring's step in that direction: the innermost ring is the smallest step, the outer rings are larger. The centre is a Home hub that homes both axes after a confirmation press. A step above confirm_above is a large motion, so the first touch of its segment only arms it (the segment lights up) and a second touch of the same segment moves. Corner buttons choose which axis a rotary encoder jogs: turning the encoder (or the keyboard step input) while the pad is focused jogs the selected axis by encoder_step per detent, up to five detents per input. The buttons and the segments are inactive unless the machine is connected and Idle. The pad checks configured travel bounds against the relevant live axis position and marks unavailable segments with ×; show the positions with live value readouts beside it. Use joystick for an analog drag.
 
 ## Minimal example
 
@@ -25,118 +25,6 @@ a11y: {label: XY jog pad}
 ```
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
-
-## Screenshots
-
-8 pictures of the real web renderer, each with the YAML it was made from. They show the `axis_pad` component with different settings, themes, panel shapes and neighbours.
-
-{% endraw %}
-<div class="shot-list">
-<section class="shot" id="shot-medium_tonal">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/medium_tonal.png' | relative_url }}" alt="The default pad: Four directions in three rings of 0.1, 1 and 10 millimetres; each touch of a segment moves by that ring's step." loading="lazy" width="388" height="348"><figcaption>light theme, 300 x 260 panel</figcaption></figure>
-<div class="shot-code"><h3>The default pad</h3><p>Four directions in three rings of 0.1, 1 and 10 millimetres; each touch of a segment moves by that ring's step.</p><pre><code class="language-yaml">content:
-  - id: xy_default
-    kind: axis_pad
-    axis_x: x
-    axis_y: y
-    a11y: {label: XY jog pad}</code></pre></div>
-</section>
-<section class="shot" id="shot-large_round">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/large_round.png' | relative_url }}" alt="Large pad on a round panel: The large size fills a round panel, with the corner buttons near the rim, and the cyberpunk tones mark the armed segments." loading="lazy" width="388" height="388"><figcaption>cyberpunk-dark theme, 300 x 300 round panel</figcaption></figure>
-<div class="shot-code"><h3>Large pad on a round panel</h3><p>The large size fills a round panel, with the corner buttons near the rim, and the cyberpunk tones mark the armed segments.</p><pre><code class="language-yaml">container: {align: center, justify: center, padding: 0}
-content:
-  - id: xy_round
-    kind: axis_pad
-    size: large
-    tone: accent
-    variant: filled
-    a11y: {label: XY jog pad round}</code></pre></div>
-</section>
-<section class="shot" id="shot-small_no_labels">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/small_no_labels.png' | relative_url }}" alt="Small pad with no step labels: The small pad fits a 320 by 240 panel next to a readout; without labels the segments show direction and ring only." loading="lazy" width="308" height="308"><figcaption>material-dark theme, 220 x 220 panel</figcaption></figure>
-<div class="shot-code"><h3>Small pad with no step labels</h3><p>The small pad fits a 320 by 240 panel next to a readout; without labels the segments show direction and ring only.</p><pre><code class="language-yaml">content:
-  - id: xy_small
-    kind: axis_pad
-    size: small
-    show_labels: false
-    show_home: true
-    a11y: {label: XY jog pad small}</code></pre></div>
-</section>
-<section class="shot" id="shot-four_rings_outlined">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/four_rings_outlined.png' | relative_url }}" alt="Four rings with a 100 millimetre outer step: A fourth outer ring of 100 millimetres is above the confirm limit, so it needs two touches; the outlined variant keeps a heavy pad from dominating the page." loading="lazy" width="448" height="388"><figcaption>blueprint-dark theme, 360 x 300 panel</figcaption></figure>
-<div class="shot-code"><h3>Four rings with a 100 millimetre outer step</h3><p>A fourth outer ring of 100 millimetres is above the confirm limit, so it needs two touches; the outlined variant keeps a heavy pad from dominating the page.</p><pre><code class="language-yaml">content:
-  - id: xy_four
-    kind: axis_pad
-    step_1: 0.1
-    step_2: 1
-    step_3: 10
-    step_4: 100
-    confirm_above: 10
-    max_step: 100
-    variant: outlined
-    tone: success
-    a11y: {label: XY jog pad four rings}</code></pre></div>
-</section>
-<section class="shot" id="shot-panel_context">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/panel_context.png' | relative_url }}" alt="Jog pad beside a readout on a portrait panel: A pad with an axis readout below it, as on a small portrait controller; the readout shows dashes until the machine connects." loading="lazy" width="408" height="608"><figcaption>light theme, 320 x 520 panel</figcaption></figure>
-<div class="shot-code"><h3>Jog pad beside a readout on a portrait panel</h3><p>A pad with an axis readout below it, as on a small portrait controller; the readout shows dashes until the machine connects.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 10}
-content:
-  - id: pad_ctx
-    kind: axis_pad
-    size: medium
-    a11y: {label: XY jog pad}
-  - kind: panel
-    id: pad_readout
-    layout: {direction: column, gap: 6, padding: 8}
-    children:
-      - id: pad_readout_axis
-        kind: axis_position
-        axes: [X, Y]
-        orientation: horizontal
-        variant: tonal
-        size: small
-        a11y: {label: Axis positions}</code></pre></div>
-</section>
-<section class="shot" id="shot-disabled_warning">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/disabled_warning.png' | relative_url }}" alt="Disabled pad while a job runs: With disabled set, touches and encoder input are ignored, so the pad stays visible as a reference while the job holds the machine." loading="lazy" width="388" height="348"><figcaption>light theme, 300 x 260 panel</figcaption></figure>
-<div class="shot-code"><h3>Disabled pad while a job runs</h3><p>With disabled set, touches and encoder input are ignored, so the pad stays visible as a reference while the job holds the machine.</p><pre><code class="language-yaml">content:
-  - id: xy_disabled
-    kind: axis_pad
-    disabled: true
-    tone: warning
-    variant: outlined
-    a11y: {label: XY jog pad disabled during job}</code></pre></div>
-</section>
-<section class="shot" id="shot-small_round_panel">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/small_round_panel.png' | relative_url }}" alt="Small pad on a small round panel: The small size keeps the whole pad inside a 180 pixel round display, with the Home hub in the middle and the corner buttons at the rim." loading="lazy" width="268" height="268"><figcaption>blueprint-dark theme, 180 x 180 round panel</figcaption></figure>
-<div class="shot-code"><h3>Small pad on a small round panel</h3><p>The small size keeps the whole pad inside a 180 pixel round display, with the Home hub in the middle and the corner buttons at the rim.</p><pre><code class="language-yaml">container: {align: center, justify: center, padding: 0}
-content:
-  - id: xy_small_round
-    kind: axis_pad
-    size: small
-    variant: tonal
-    a11y: {label: XY jog pad small round}</code></pre></div>
-</section>
-<section class="shot" id="shot-fine_steps_no_home">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/fine_steps_no_home.png' | relative_url }}" alt="Fine steps with the Home hub hidden: Steps of 0.05, 0.5 and 5 millimetres with a 5 millimetre confirm limit and no Home hub; the middle becomes an empty ring." loading="lazy" width="348" height="348"><figcaption>light theme, 260 x 260 panel</figcaption></figure>
-<div class="shot-code"><h3>Fine steps with the Home hub hidden</h3><p>Steps of 0.05, 0.5 and 5 millimetres with a 5 millimetre confirm limit and no Home hub; the middle becomes an empty ring.</p><pre><code class="language-yaml">container: {align: center, justify: center, padding: 8}
-content:
-  - id: xy_fine
-    kind: axis_pad
-    size: medium
-    variant: filled
-    tone: success
-    step_1: 0.05
-    step_2: 0.5
-    step_3: 5
-    confirm_above: 5
-    encoder_step: 0.05
-    feed_rate: 300
-    show_home: false
-    a11y: {label: XY jog pad fine steps}</code></pre></div>
-</section>
-</div>
-{% raw %}
 
 ## Props
 
@@ -230,7 +118,7 @@ Role: `group`. An accessible label is required: set `a11y.label`. Keyboard and c
 
 Round panels: Use size medium or large; the corner buttons sit outside the circle, so a round panel clips them away with the rim only at the very edge.
 
-Small panels: Use size medium on a 320x240 panel and leave nothing else in the column; size small leaves room for a step_selector beside it.
+Small panels: Use size medium on a 320x240 panel and leave nothing else in the column; size small leaves room for a step control beside it.
 
 ## Machine safety
 
@@ -328,9 +216,10 @@ children:
           value:
             expr: >-
               ({{disabled}} == false && machine.connection_state == 'connected'
-              && machine.machine_state == 'Idle' && {{state.sel}} >= 0 &&
-              {{state.step_used}} <= {{max_step}} && ({{state.step_used}} <=
-              {{confirm_above}} || {{state.armed}} == {{state.sel}})) ? 1 : 0
+              && (machine.machine_state == 'Idle' || machine.machine_state ==
+              'Jog') && {{state.sel}} >= 0 && {{state.step_used}} <=
+              {{max_step}} && ({{state.step_used}} <= {{confirm_above}} ||
+              {{state.armed}} == {{state.sel}})) ? 1 : 0
         - kind: set_state
           scope: "{{state.travel_x_available.scope}}"
           key: "{{state.travel_x_available.key}}"
@@ -588,8 +477,9 @@ children:
         - kind: machine_request
           if: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle' && {{state.feed_x_available}} &&
-            {{state.travel_x_available}} && {{state.axis_sel}} == 0
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
+            && {{state.feed_x_available}} && {{state.travel_x_available}} &&
+            {{state.axis_sel}} == 0
           intent:
             kind: jog
             axis: {expr: "{{axis_x}}"}
@@ -602,8 +492,9 @@ children:
         - kind: machine_request
           if: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle' && {{state.feed_y_available}} &&
-            {{state.travel_y_available}} && {{state.axis_sel}} == 1
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
+            && {{state.feed_y_available}} && {{state.travel_y_available}} &&
+            {{state.axis_sel}} == 1
           intent:
             kind: jog
             axis: {expr: "{{axis_y}}"}
@@ -795,7 +686,7 @@ children:
       z: 2
     enabled_when: >-
       {{disabled}} == false && machine.connection_state == 'connected' &&
-      machine.machine_state == 'Idle'
+      (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
     bindings: {visible: "{{state.home_armed}} == false"}
     events:
       activate:
@@ -817,7 +708,7 @@ children:
       z: 2
     enabled_when: >-
       {{disabled}} == false && machine.connection_state == 'connected' &&
-      machine.machine_state == 'Idle'
+      (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
     bindings: {visible: "{{state.home_armed}} == true"}
     events:
       activate:

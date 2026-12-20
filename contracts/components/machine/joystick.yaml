@@ -209,7 +209,7 @@ expand:
           - kind: machine_request
             if: >-
               {{disabled}} == false && machine.connection_state == 'connected'
-              && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+              && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && sqrt(pow({{state.jx}}, 2) +
               pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
               ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
               pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
@@ -223,7 +223,7 @@ expand:
           - kind: machine_request
             if: >-
               {{disabled}} == false && machine.connection_state == 'connected'
-              && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+              && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && sqrt(pow({{state.jx}}, 2) +
               pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
               ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
               pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
@@ -241,7 +241,7 @@ expand:
           - kind: machine_request
             if: >-
               {{disabled}} == false && machine.connection_state == 'connected'
-              && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+              && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && sqrt(pow({{state.jx}}, 2) +
               pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
               ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
               pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
@@ -255,7 +255,7 @@ expand:
           - kind: machine_request
             if: >-
               {{disabled}} == false && machine.connection_state == 'connected'
-              && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+              && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && sqrt(pow({{state.jx}}, 2) +
               pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
               ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
               pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +

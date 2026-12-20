@@ -1,13 +1,11 @@
 # --- screen notes ---
-# description: "Developer test screen for more machine components, including emergency stop, toolheads and spools."
+# description: "Developer test screen for machine status, connectivity and console controls."
 # paths:
 #   - "No route: standalone developer test screen, not part of any interface."
 # --- end screen notes ---
-# Component lab, machine batch B: the spindle, laser, extruder, job, status and tool widgets of the machine category, composed into one scrolling screen.
-# Every widget is the complete example of its registry entry. Widgets that send machine requests only send them when touched; nothing here starts a machine by itself.
+# Active machine components, group B.
 schema_version: "0.1"
 id: machine_b_lab
-initial_focus: lab_estop.button
 root:
   id: root
   kind: container
@@ -17,197 +15,12 @@ root:
       kind: container
       layout: {direction: column, gap: 8, padding: 8, overflow: scroll, basis: 0, grow: 1, min_height: 0}
       children:
-        - id: "lab_estop"
-          kind: "emergency_stop"
-          label: "E-STOP"
-          reset_label: "Reset panel"
-          variant: "outlined"
-          size: "medium"
-          latched_key: "estop_latched"
-          alarm_aware: true
-          a11y: {"label":"Emergency stop"}
-          events: {"triggered":[{"kind":"set_state","scope":"session","key":"estop_triggered","value":true}],"reset":[{"kind":"set_state","scope":"session","key":"estop_reset","value":true}]}
-        - id: "lab_run_state"
-          kind: "machine_state_badge"
-          size: "small"
-          bindings: {"machine_state":"session.machine_word ?? 'Hold:0'"}
-        - id: "lab_print_job"
-          kind: "job_progress"
-          label: "Printing"
-          size: "small"
-          tone: "info"
-          total_bytes: 2000000
-          bindings: {"percent":"session.job_percent ?? 42","job_state":"session.job_state ?? 'running'","file":"session.job_file ?? 'gcode/benchy.gcode'"}
-        - id: "lab_benchy"
-          kind: "print_status"
-          label: "Benchy"
-          size: "small"
-          tone: "info"
-          bindings: {"percent":"session.print_percent ?? 42","job_state":"session.print_state ?? 'running'","file":"session.print_file ?? 'gcode/benchy.gcode'","layer":"session.layer ?? 12","layers":"session.layers ?? 140","remaining":"session.time_left ?? 3909"}
-        - id: "lab_print_layer"
-          kind: "layer_progress"
-          size: "small"
-          tone: "info"
-          bindings: {"layer":"session.layer ?? 12","layers":"session.layers ?? 140","height":"session.layer_height ?? 2.4"}
         - id: "lab_job_left"
           kind: "time_remaining"
           label: "Left"
           format: "words"
           size: "small"
           bindings: {"remaining":"session.time_left ?? 3909","elapsed":"session.time_done ?? 1800","eta":"session.finish_time ?? '14:35'"}
-        - id: "lab_router_spindle"
-          kind: "spindle_control"
-          label: "Router"
-          output_id: "spindle"
-          reverse_output_id: "spindle_reverse"
-          unit: "rpm"
-          initial: 12000
-          max_speed: 24000
-          step: 1000
-          speed_key: "router_rpm"
-          size: "small"
-          tone: "success"
-          bindings: {"running":"(machine.outputs.spindle.value ?? 0) > 0"}
-          events: {"start_requested":[{"kind":"set_state","scope":"session","key":"spindle_started","value":true}],"stopped":[{"kind":"set_state","scope":"session","key":"spindle_stopped","value":true}]}
-        - id: "lab_router_tach"
-          kind: "spindle_gauge"
-          label: "Router"
-          max_rpm: 18000
-          warn_load: 70
-          unit: "rpm"
-          size: "large"
-          tone: "success"
-          bindings: {"rpm":"machine.outputs.spindle.value ?? 0","valid":"(machine.outputs.spindle.validity ?? 'unknown') == 'known'","load":"session.spindle_load ?? 0","direction":"session.spindle_direction ?? ''"}
-        - id: "lab_part_fan"
-          kind: "fan_control"
-          label: "Part fan"
-          output_id: "fan"
-          unit: "percent"
-          initial: 30
-          max_speed: 100
-          step: 10
-          presets: [0,50,100]
-          speed_key: "part_fan_speed"
-          icon: "icons/windmill.png"
-          size: "small"
-          tone: "success"
-          bindings: {"actual":"machine.outputs.fan.value ?? 0"}
-          events: {"change":[{"kind":"set_state","scope":"session","key":"fan_changed","value":true}]}
-        - id: "lab_chamber_light"
-          kind: "light_control"
-          label: "Chamber"
-          output_id: "chamber_light"
-          unit: "percent"
-          initial: 60
-          max_level: 100
-          step: 5
-          level_key: "chamber_level"
-          icon: "icons/bolt.png"
-          size: "small"
-          tone: "accent"
-          bindings: {"actual":"machine.outputs.chamber_light.value ?? 0"}
-          events: {"switched":[{"kind":"set_state","scope":"session","key":"light_switched","value":true}],"level_changed":[{"kind":"set_state","scope":"session","key":"light_level_changed","value":true}]}
-        - id: "lab_mill_coolant"
-          kind: "coolant_control"
-          label: "Mill coolant"
-          flood_output_id: "coolant_flood"
-          mist_output_id: "coolant_mist"
-          unit: "state"
-          on_value: 1
-          size: "small"
-          bindings: {"flood_on":"(machine.outputs.coolant_flood.value ?? 0) > 0"}
-          events: {"flood_changed":[{"kind":"set_state","scope":"session","key":"flood_toggled","value":true}],"mist_changed":[{"kind":"set_state","scope":"session","key":"mist_toggled","value":true}],"all_off":[{"kind":"set_state","scope":"session","key":"coolant_all_off","value":true}]}
-        - id: "lab_hotend_extruder"
-          kind: "extruder_control"
-          label: "Hotend 1"
-          axis: "E"
-          distances: [1,5,20]
-          initial: 1
-          max_distance: 20
-          feed: 120
-          min_temp: 190
-          distance_key: "extrude_mm"
-          size: "small"
-          bindings: {"temperature":"machine.temperatures.T.value ?? 0"}
-          events: {"extruded":[{"kind":"set_state","scope":"session","key":"extruded","value":true}],"retracted":[{"kind":"set_state","scope":"session","key":"retracted","value":true}],"distance_changed":[{"kind":"set_state","scope":"session","key":"distance_picked","value":true}]}
-        - id: "lab_spool_one"
-          kind: "filament_control"
-          label: "Spool 1"
-          load_command: "M701"
-          unload_command: "M702"
-          purge_command: "G1 E20 F120"
-          size: "small"
-          bindings: {"material":"session.material ?? 'PLA'","present":"session.filament_present ?? false","remaining":"session.filament_left ?? 0"}
-          events: {"load_sent":[{"kind":"set_state","scope":"session","key":"load_sent","value":true}],"unload_sent":[{"kind":"set_state","scope":"session","key":"unload_sent","value":true}],"purge_sent":[{"kind":"set_state","scope":"session","key":"purge_sent","value":true}]}
-        - id: "lab_engraver"
-          kind: "laser_control"
-          label: "Engraver laser"
-          output_id: "laser"
-          initial: 20
-          step: 5
-          power_key: "engraver_power"
-          mode_key: "engraver_mode"
-          modes: ["constant","dynamic"]
-          initial_mode: "dynamic"
-          test_fire: true
-          test_max: 3
-          size: "small"
-          bindings: {"interlock_ok":"session.door_closed ?? false"}
-          events: {"power_changed":[{"kind":"set_state","scope":"session","key":"power_touched","value":true}],"mode_changed":[{"kind":"set_state","scope":"session","key":"mode_changed","value":true}],"frame_requested":[{"kind":"set_state","scope":"session","key":"frame_asked","value":true}],"air_changed":[{"kind":"set_state","scope":"session","key":"air_toggled","value":true}],"fire_started":[{"kind":"set_state","scope":"session","key":"fire_touched","value":true}],"fire_ended":[{"kind":"set_state","scope":"session","key":"fire_released","value":true}]}
-        - id: "lab_bench_test_fire"
-          kind: "laser_test_fire"
-          label: "Dot test"
-          output_id: "laser"
-          unit: "percent"
-          initial: 2
-          max_power: 8
-          step: 0.5
-          rearm: false
-          power_key: "laser_test_power"
-          size: "small"
-          bindings: {"interlock_ok":"session.door_closed ?? false"}
-          events: {"fire_started":[{"kind":"set_state","scope":"session","key":"fire_touched","value":true}],"fire_ended":[{"kind":"set_state","scope":"session","key":"fire_released","value":true}],"armed_changed":[{"kind":"set_state","scope":"session","key":"arm_toggled","value":true}]}
-        - id: "lab_head"
-          kind: "tool_selector"
-          label: "Toolhead"
-          size: "small"
-          items: [{"key":"t0","text":"Left","value":"T0"},{"key":"t1","text":"Right","value":"T1"},{"key":"t2","text":"Laser","value":"T2"},{"key":"t3","text":"Probe","value":"T3","enabled":false}]
-          bindings: {"active":"session.active_tool ?? 't0'"}
-          events: {"tool_change_sent":[{"kind":"set_state","scope":"session","key":"tool_change_requested","value":true}]}
-        - id: "lab_wcs"
-          kind: "work_offset_selector"
-          label: "Fixture"
-          size: "small"
-          items: [{"key":"g54","text":"Vise","value":"G54"},{"key":"g55","text":"Plate","value":"G55"},{"key":"g56","text":"Rotary","value":"G56"}]
-          bindings: {"active":"session.active_offset ?? 'g55'"}
-          events: {"offset_sent":[{"kind":"set_state","scope":"session","key":"offset_sent","value":true}]}
-        - id: "lab_z_probe"
-          kind: "probe_status"
-          label: "Z probe"
-          unit: "mm"
-          size: "small"
-          bindings: {"reading":"session.probe_reading ?? 'open'","result":"session.probe_result ?? 12.345"}
-        - id: "lab_limits"
-          kind: "endstop_status"
-          label: "Limits"
-          show_max: false
-          size: "small"
-          bindings: {"x_min":"session.x_limit ?? 'unknown'"}
-        - id: "lab_lid"
-          kind: "door_status"
-          label: "Lid"
-          open_is_alarm: false
-          note: "Laser interlock"
-          size: "small"
-          bindings: {"door":"session.door ?? 'closed'"}
-        - id: "lab_shop_io"
-          kind: "io_status"
-          label: "Shop"
-          size: "small"
-          label_1: "Door"
-          label_2: "Vacuum"
-          label_3: "Probe"
-          bindings: {"on_1":"session.door_closed ?? true","on_2":"session.vacuum ?? false"}
         - id: "lab_link"
           kind: "network_status"
           label: "Machine link"
@@ -244,25 +57,3 @@ root:
           commands: [{"key":"pos","text":"Position","value":"M114"},{"key":"temp","text":"Temps","value":"M105"}]
           text: "ok\nX:120.5 Y:80.2 Z:12.4\nok T:21.4 /0.0 B:20.9 /0.0"
           events: {"command_sent":[{"kind":"set_state","scope":"session","key":"command_sent","value":true}]}
-        - id: "lab_job_view"
-          kind: "gcode_preview"
-          label: "Job"
-          bed_width: 120
-          bed_depth: 120
-          height: 140
-          size: "small"
-          bindings: {"path":"session.job_path ?? 'M20 20 L100 20 L100 100 L20 100 Z M30 30 L90 30 L90 90 L30 90 Z'","layer_path":"session.layer_path ?? 'M40 40 L80 40 L80 80 L40 80 Z'","tool_x":"session.tool_x ?? 60","tool_y":"session.tool_y ?? 40","layer":"session.layer ?? 12","layers":"session.layers ?? 140"}
-          events: {"view_changed":[{"kind":"set_state","scope":"session","key":"preview_moved","value":true}]}
-        - id: "lab_pocket"
-          kind: "toolpath_view"
-          label: "Pocket"
-          size_x: 120
-          size_y: 80
-          size_z: 40
-          height: 130
-          size: "small"
-          bindings: {"path_top":"session.path_top ?? 'M20 20 L100 20 L100 60 L20 60 Z'","path_front":"session.path_front ?? 'M20 40 L20 30 L100 30 L100 40'","path_side":"session.path_side ?? 'M20 40 L20 30 L60 30 L60 40'","tool_x":"session.tool_x ?? 60","tool_y":"session.tool_y ?? 40","tool_z":"session.tool_z ?? 30"}
-          events: {"view_changed":[{"kind":"set_state","scope":"session","key":"toolpath_view_changed","value":true}]}
-extensions:
-  smoothie:button-fit: "page"
-  smoothie-control:short-display-rail: {"home": "", "icons": "icons/", "machine_status": false}

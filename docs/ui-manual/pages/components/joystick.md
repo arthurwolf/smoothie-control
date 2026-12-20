@@ -26,167 +26,6 @@ a11y: {label: Joystick}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
-## Screenshots
-
-7 pictures of the real web renderer, each with the YAML it was made from. They show the `joystick` component with different settings, themes, panel shapes and neighbours.
-
-{% endraw %}
-<div class="shot-list">
-<section class="shot" id="shot-three_sizes">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/joystick/three_sizes.png' | relative_url }}" alt="The three sizes: Small fits a dense panel, medium is the default, and large is for round panels and dedicated pages; each one drags the same knob in its own square field." loading="lazy" width="688" height="368"><figcaption>light theme, 600 x 280 panel</figcaption></figure>
-<div class="shot-code"><h3>The three sizes</h3><p>Small fits a dense panel, medium is the default, and large is for round panels and dedicated pages; each one drags the same knob in its own square field.</p><pre><code class="language-yaml">container:
-  direction: row
-  align: center
-  justify: center
-  padding: 12
-  gap: 16
-content:
-  - id: stick_small
-    kind: joystick
-    size: small
-    a11y: {label: Small joystick}
-  - id: stick_medium
-    kind: joystick
-    size: medium
-    a11y: {label: Medium joystick}
-  - id: stick_large
-    kind: joystick
-    size: large
-    a11y: {label: Large joystick}</code></pre></div>
-</section>
-<section class="shot" id="shot-fine_outlined_warning">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/joystick/fine_outlined_warning.png' | relative_url }}" alt="Fine response with a wide dead zone: Fine response gives more resolution near the centre, the dead zone ignores small slips, and the outlined warning tone shows a stick that moves a 2 millimetre range." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 panel</figcaption></figure>
-<div class="shot-code"><h3>Fine response with a wide dead zone</h3><p>Fine response gives more resolution near the centre, the dead zone ignores small slips, and the outlined warning tone shows a stick that moves a 2 millimetre range.</p><pre><code class="language-yaml">container: {align: center, justify: center, padding: 12}
-content:
-  - id: stick_fine
-    kind: joystick
-    axis_x: x
-    axis_y: y
-    range: 2
-    deadzone: 0.25
-    response: fine
-    feed_rate: 400
-    decimals: 2
-    variant: outlined
-    tone: warning
-    size: medium
-    a11y: {label: Fine joystick}</code></pre></div>
-</section>
-<section class="shot" id="shot-round_large_cyber">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/joystick/round_large_cyber.png' | relative_url }}" alt="Large stick on a round panel: The field is a circle, so the large size fills a round panel exactly and the two corner encoder buttons sit outside the rim." loading="lazy" width="388" height="388"><figcaption>cyberpunk-dark theme, 300 x 300 round panel</figcaption></figure>
-<div class="shot-code"><h3>Large stick on a round panel</h3><p>The field is a circle, so the large size fills a round panel exactly and the two corner encoder buttons sit outside the rim.</p><pre><code class="language-yaml">container: {align: center, justify: center, padding: 0}
-content:
-  - id: stick_round
-    kind: joystick
-    size: large
-    variant: tonal
-    tone: accent
-    a11y: {label: Round joystick}</code></pre></div>
-</section>
-<section class="shot" id="shot-portrait_panel_context">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/joystick/portrait_panel_context.png' | relative_url }}" alt="Stick beside its readouts on a portrait panel: A medium stick with its feed and range readouts stacked underneath, as on a small portrait controller, so the operator sees the step before releasing." loading="lazy" width="408" height="608"><figcaption>light theme, 320 x 520 panel</figcaption></figure>
-<div class="shot-code"><h3>Stick beside its readouts on a portrait panel</h3><p>A medium stick with its feed and range readouts stacked underneath, as on a small portrait controller, so the operator sees the step before releasing.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 10}
-content:
-  - id: stick_ctx
-    kind: joystick
-    size: medium
-    range: 5
-    feed_rate: 1000
-    a11y: {label: Joystick jog}
-  - kind: panel
-    id: stick_readouts
-    layout: {direction: column, gap: 6, padding: 8}
-    children:
-      - id: stick_feed
-        kind: key_value
-        label: Feed
-        value: "1000 mm/min"
-        mono: true
-        a11y: {label: Feed rate}
-      - id: stick_range
-        kind: key_value
-        label: Range
-        value: "5.0 mm"
-        layout_mode: stacked
-        a11y: {label: Range}</code></pre></div>
-</section>
-<section class="shot" id="shot-small_disabled_blueprint">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/joystick/small_disabled_blueprint.png' | relative_url }}" alt="Small stick held off while a job runs: Disabled makes the stick ignore touch and encoder input, so a release cannot send a jog while the machine is busy." loading="lazy" width="448" height="348"><figcaption>blueprint-dark theme, 360 x 260 panel</figcaption></figure>
-<div class="shot-code"><h3>Small stick held off while a job runs</h3><p>Disabled makes the stick ignore touch and encoder input, so a release cannot send a jog while the machine is busy.</p><pre><code class="language-yaml">container:
-  direction: row
-  align: center
-  justify: center
-  padding: 12
-  gap: 16
-content:
-  - id: stick_disabled
-    kind: joystick
-    size: small
-    disabled: true
-    decimals: 2
-    show_readout: true
-    a11y: {label: Disabled joystick}
-  - id: stick_disabled_note
-    kind: key_value
-    label: Stick
-    value: Off while running
-    tone: muted
-    layout_mode: stacked
-    a11y: {label: Stick state}</code></pre></div>
-</section>
-<section class="shot" id="shot-filled_small_deflected">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/joystick/filled_small_deflected.png' | relative_url }}" alt="Filled small stick held deflected: The filled variant on a small 200 pixel panel, shown with the knob already pushed up and to the right, so the readout shows the distance that releasing would move." loading="lazy" width="288" height="288"><figcaption>material-dark theme, 200 x 200 panel</figcaption></figure>
-<div class="shot-code"><h3>Filled small stick held deflected</h3><p>The filled variant on a small 200 pixel panel, shown with the knob already pushed up and to the right, so the readout shows the distance that releasing would move.</p><pre><code class="language-yaml">state_defaults: {jx: 0.7, jy: -0.4}
-container: {align: center, justify: center, padding: 8}
-content:
-  - id: stick_filled
-    kind: joystick
-    size: small
-    variant: filled
-    tone: success
-    decimals: 1
-    a11y: {label: Filled joystick}</code></pre></div>
-</section>
-<section class="shot" id="shot-jog_neighbours_landscape">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/joystick/jog_neighbours_landscape.png' | relative_url }}" alt="Stick beside a jog pad on a landscape panel: The joystick sits between a small jog pad and a readout, the way a pendant places analog and fixed-step jogging side by side, so the two controls can be compared at a glance." loading="lazy" width="608" height="348"><figcaption>cyberpunk-dark theme, 520 x 260 panel</figcaption></figure>
-<div class="shot-code"><h3>Stick beside a jog pad on a landscape panel</h3><p>The joystick sits between a small jog pad and a readout, the way a pendant places analog and fixed-step jogging side by side, so the two controls can be compared at a glance.</p><pre><code class="language-yaml">container:
-  direction: row
-  align: center
-  justify: center
-  padding: 12
-  gap: 14
-content:
-  - id: jog_side
-    kind: jog_pad
-    size: small
-    variant: tonal
-    a11y: {label: Jog pad}
-  - id: stick_side
-    kind: joystick
-    size: medium
-    variant: tonal
-    tone: accent
-    range: 5
-    a11y: {label: Joystick jog}
-  - kind: panel
-    id: jog_side_panel
-    layout: {direction: column, gap: 6, padding: 8}
-    children:
-      - id: side_feed
-        kind: key_value
-        label: Feed
-        value: "1000 mm/min"
-        mono: true
-        layout_mode: stacked
-        a11y: {label: Feed rate}
-      - id: side_state
-        kind: machine_state_badge
-        machine_state: Idle
-        a11y: {label: Machine state}</code></pre></div>
-</section>
-</div>
-{% raw %}
-
 ## Props
 
 | Prop | Type | Default | Bindable | Description |
@@ -373,12 +212,13 @@ children:
         - kind: machine_request
           if: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
-            ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2)
-            + pow({{state.jy}}, 2))) * 100) / 100) != 0
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
+            && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}}
+            && (round({{range}} * ({{response}} == 'fine' ?
+            pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) :
+            sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}})
+            / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100)
+            != 0
           intent:
             kind: jog
             axis: "{{axis_x}}"
@@ -393,12 +233,13 @@ children:
         - kind: machine_request
           if: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
-            ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}},
-            2) + pow({{state.jy}}, 2))) * 100) / 100) != 0
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
+            && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}}
+            && (round({{range}} * ({{response}} == 'fine' ?
+            pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) :
+            sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}})
+            / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100)
+            != 0
           intent:
             kind: jog
             axis: "{{axis_y}}"
@@ -423,12 +264,13 @@ children:
         - kind: machine_request
           if: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
-            ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2)
-            + pow({{state.jy}}, 2))) * 100) / 100) != 0
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
+            && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}}
+            && (round({{range}} * ({{response}} == 'fine' ?
+            pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) :
+            sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}})
+            / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100)
+            != 0
           intent:
             kind: jog
             axis: "{{axis_x}}"
@@ -443,12 +285,13 @@ children:
         - kind: machine_request
           if: >-
             {{disabled}} == false && machine.connection_state == 'connected' &&
-            machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
-            ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
-            pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}},
-            2) + pow({{state.jy}}, 2))) * 100) / 100) != 0
+            (machine.machine_state == 'Idle' || machine.machine_state == 'Jog')
+            && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}}
+            && (round({{range}} * ({{response}} == 'fine' ?
+            pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) :
+            sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}})
+            / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100)
+            != 0
           intent:
             kind: jog
             axis: "{{axis_y}}"
