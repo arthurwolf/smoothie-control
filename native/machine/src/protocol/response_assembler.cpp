@@ -46,6 +46,32 @@ ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::
   else firmware_version_=std::move(version);
   return {};
  }
+ if(kind_=="job_list"&&!directory_.empty()){
+  const auto first=line.find_first_not_of(" 0123456789");
+  if(first!=std::string::npos&&line.compare(first,6,"Dir(s)")==0){
+   listing_ended_=true;
+   return {true,true,Result<JsonValue>::success(listing_result(entries_,listing_complete_))};
+  }
+  if(first!=std::string::npos&&line.compare(first,7,"File(s)")==0)return {};
+  if(line=="ok")return {true,true,Result<JsonValue>::failure(error("command_rejected","Could not read directory"))};
+  // V2 ls prints five attributes, YYYY/MM/DD HH:MM, a right-aligned size and two spaces.
+  if(line.size()<27||entries_.size()>=max_entries_||line[5]!=' '||line[10]!='/'||line[19]!=':'){listing_complete_=false;return {};}
+  auto begin=line.find_first_not_of(' ',23);
+  if(begin==std::string::npos){listing_complete_=false;return {};}
+  std::uint64_t bytes=0;
+  auto parsed=std::from_chars(line.data()+begin,line.data()+line.size(),bytes);
+  auto offset=parsed.ptr-line.data();
+  if(parsed.ec!=std::errc{}||line.compare(offset,2,"  ")){listing_complete_=false;return {};}
+  auto name=line.substr(offset+2);
+  auto path=directory_+"/"+name;
+  if(name.find('/')!=std::string::npos||!board_path(path,120,generation).ok){listing_complete_=false;return {};}
+  JobEntry entry;
+  entry.path=path;
+  entry.selectable=line.front()=='-';
+  if(entry.selectable)entry.size=bytes;else entry.kind="directory";
+  entries_.push_back(std::move(entry));
+  return {};
+ }
  if(kind_=="job_list"){
   if(line=="Begin file list"){if(listing_||listing_ended_)listing_complete_=false;listing_=true;return {};}
   if(line=="End file list"){if(!listing_||listing_ended_)listing_complete_=false;listing_ended_=listing_;listing_=false;return {};}
@@ -56,7 +82,7 @@ ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::
  if((line=="!!"||line=="error:Alarm lock")&&!(generation==MachineProfile::Generation::v2&&kind_=="jog"))return {true,false,Result<JsonValue>::failure(error("command_rejected","Controller alarm lock rejected command"))};
  if(generation==MachineProfile::Generation::v2&&(line=="error:Invalid statement"||starts(line,"error:Unsupported command - ")||line=="Entering Alarm/Halt state"))return {true,false,Result<JsonValue>::failure(error("command_rejected","Controller rejected command without trailing acknowledgment"))};
  auto lower=line;std::transform(lower.begin(),lower.end(),lower.begin(),[](unsigned char c){return char(std::tolower(c));});
- if(starts(lower,"error:")||starts(lower,"error ")||line=="!!"||starts(lower,"file.open failed")||starts(lower,"no file loaded")||starts(lower,"currently printing")||(lower.find(" command ")!=std::string::npos&&lower.find("ignored")!=std::string::npos))error_=error("command_rejected","Firmware rejected operation; raw text withheld");
+ if(starts(lower,"error:")||starts(lower,"error ")||line=="!!"||starts(lower,"file.open failed")||starts(lower,"no file loaded")||starts(lower,"currently printing")||(lower.find(" command ")!=std::string::npos&&lower.find("ignored")!=std::string::npos))error_=error("command_rejected","Controller rejected the request");
  if(kind_=="job_select"&&starts(line,"File opened:")){
   // V1 reports the absolute SD path. V2 reports the relative path.
   const std::string_view prefix=generation==MachineProfile::Generation::v1?"File opened:/sd/":"File opened:";
@@ -87,7 +113,7 @@ ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::
    {"generation",generation==MachineProfile::Generation::v1?"v1":"v2"},{"firmware_version",*firmware_version_}})};
  }
  if(kind_=="job_list")return {true,ack,Result<JsonValue>::success(listing_result(entries_,listing_complete_&&listing_ended_))};
- if(kind_=="job_select"&&!selected_)return {true,ack,Result<JsonValue>::failure(error("malformed_response","Selection lacks File selected evidence"))};
+ if(kind_=="job_select"&&!selected_)return {true,ack,Result<JsonValue>::failure(error("malformed_response","The controller did not confirm file selection. Check the selected file before starting."))};
  if(kind_=="job_select"&&opened_file_)return {true,ack,Result<JsonValue>::success(JsonValue::Object{
   {"operation",kind_},{"observed",observed_},{"opened_path",opened_file_->first},{"opened_bytes",double(opened_file_->second)}})};
  if((kind_=="modal_state"||kind_=="status"||kind_=="position"||kind_=="temperature"||kind_=="endstops"||kind_=="homing"||kind_=="job_progress"||kind_=="job_time")&&!observed_)return {true,ack,Result<JsonValue>::failure(error("malformed_response","Query acknowledged without supported observation"))};

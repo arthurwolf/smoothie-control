@@ -94,6 +94,39 @@ void linear_jog(){
   check(!outside.ok&&outside.error.code=="out_of_range","rounded linear jog exceeds feed bound");
  }
 }
+void filament_jog(){
+ Authority authority;
+ auto c=config(authority);
+ c.profile.firmware_version="feed-fixture";
+ c.profile.capabilities["jog.extruder"]=true;
+ OutputMapping hotend;hotend.id="T";hotend.kind=OutputMapping::Kind::heater;hotend.unit="celsius";
+ hotend.max=260;hotend.readable=true;hotend.tool=0;hotend.write.on_code="M104";
+ c.profile.units["T"]="celsius";c.profile.output_map={hotend};
+ MachineSnapshot s;
+ s.interface_profile=parse_interface_profile("[extruder]\nprimary.enable=true",c.profile,"fixture");
+ s.connection_state=MachineSnapshot::ConnectionState::connected;
+ s.timestamp=100;s.machine_state="Idle";s.job.state="unknown";
+ s.capabilities=effective_capabilities(c.profile);
+ s.temperatures["T"]={199,"celsius",100,Validity::known};
+ s.targets["T"]={200,"celsius",100,Validity::known};
+ auto move=intent(MachineIntent::Kind::jog);move.axis="E";move.delta=1;move.feed_rate=60;
+ auto send=[&](){return serialize(c,move,s,c.profile.firmware_version);};
+ check(!send().ok,"Unknown playback accepted a filament move");
+ s.capabilities["jog.extruder.idle"]=true;
+ check(!serialize(c,move,s,"other").ok,"Mismatched firmware allowed filament motion");
+ for(const int delta:{-5,-1,1,5}){
+  move.delta=delta;
+  const auto result=send();
+  check(result.ok&&result.value.size()==1&&result.value.front().text=="$J -r E"+std::to_string(delta)+" F60\n","Wrong filament jog");
+ }
+ move.delta=10;check(!send().ok,"Excessive filament distance accepted");
+ move.delta=-1;move.feed_rate=120;check(!send().ok,"Excessive filament speed accepted");move.feed_rate=60;
+ s.job.state="paused";check(!send().ok,"Paused file allowed filament motion");s.job.state="idle";
+ s.temperatures["T"].value=22;check(!send().ok,"Cold filament motion accepted");s.temperatures["T"].value=199;
+ s.targets["T"].validity=Validity::stale;check(!send().ok,"Stale hotend target accepted");s.targets["T"].validity=Validity::known;
+ s.interface_profile.tool_count=2;check(!send().ok,"Ambiguous active tool accepted");s.interface_profile.tool_count=1;
+ c.profile.firmware_generation=MachineProfile::Generation::v1;check(!send().ok,"V1 accepted E jog");
+}
 void rotary_jog(){
  Authority authority;
  for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
@@ -266,7 +299,9 @@ void lifecycle(){
  for(auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){Harness h(generation);auto channel=h.open();h.send(2,intent(MachineIntent::Kind::console_command,"version"));h.send(3,intent(MachineIntent::Kind::query,"temperature"));auto effects=h.data(channel,generation==MachineProfile::Generation::v1?"error: bad argument\nok\n":"error:Invalid statement\n");check(closes(effects)&&writes(effects).empty()&&completions(effects).size()==2,"console rejection did not retire channel");}
  {Harness h;auto channel=h.open();h.send(2,intent(MachineIntent::Kind::console_command,"version"));auto done=completions(h.dispatch(TransportClosed{channel},2));check(done.size()==1&&done[0].delivery_state==DeliveryState::outcome_unknown,"disconnect certainty invented");auto effects=h.send(3,intent(MachineIntent::Kind::connect),3);for(const auto& effect:effects)if(auto p=std::get_if<OpenTransport>(&effect))check(writes(h.dispatch(TransportOpened{p->key},3)).empty(),"mutation replayed");}
  {Harness h;h.open();h.send(2,intent(MachineIntent::Kind::query,"temperature"));RequestKey retired{99,99};auto effects=h.dispatch(TransportData{retired,Bytes{'o','k','\n'}},1000);check(effects.size()==1&&std::holds_alternative<Diagnostic>(effects[0]),"retired callback changed state");h.dispatch(Tick{},2);}
- {Harness h;auto channel=h.open();auto effects=h.data(channel,"Entering Alarm/Halt state\n");bool alarm=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))alarm=p->snapshot.machine_state=="Alarm";check(alarm,"exact alarm telemetry lost");h.service->dispose();h.service->dispose();MachineEvent e;e.now_ms=2;e.data=Tick{};check(!h.service->dispatch(e).ok,"disposed service accepted work");}
+ {Harness h;auto channel=h.open();auto effects=h.data(channel,"Entering Alarm/Halt state\n");bool alarm=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))alarm=p->snapshot.machine_state=="Alarm"&&!p->snapshot.alarms.empty()&&p->snapshot.alarms.back().message=="Entering Alarm/Halt state";check(alarm,"exact alarm telemetry lost");effects=h.data(channel,"ALARM: Hard limit\n");alarm=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))alarm=p->snapshot.machine_state=="Alarm"&&!p->snapshot.alarms.empty()&&p->snapshot.alarms.back().message=="ALARM: Hard limit";check(alarm,"alarm reason lost");check(writes(h.send(2,intent(MachineIntent::Kind::query,"status")))==std::vector<std::string>{"$G\n"},"status modal query missing");check(writes(h.data(channel,"[GC:G21]\nok\n"))==std::vector<std::string>{"get status\n"},"status query missing");effects=h.data(channel,"Idle|WPos:1,0,0\nok\n");bool idle=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))idle=p->snapshot.machine_state=="Idle"&&p->snapshot.alarms.empty();check(idle,"idle transition did not clear alarms");check(writes(h.send(3,intent(MachineIntent::Kind::query,"status")))==std::vector<std::string>{"$G\n"},"second modal query missing");check(writes(h.data(channel,"[GC:G21]\nok\n"))==std::vector<std::string>{"get status\n"},"second status query missing");effects=h.data(channel,"Alarm:1\nok\n");alarm=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))alarm=p->snapshot.machine_state=="Alarm:1"&&p->snapshot.alarms.empty();check(alarm,"later alarm retained old reason");h.service->dispose();h.service->dispose();MachineEvent e;e.now_ms=2;e.data=Tick{};check(!h.service->dispatch(e).ok,"disposed service accepted work");}
+ {Harness h;auto channel=h.open();auto listing=intent(MachineIntent::Kind::job_list);listing.path="/sd/Programs";check(writes(h.send(2,listing))==std::vector<std::string>{"ls /sd/Programs\n"},"directory listing not sent");auto effects=h.data(channel,"ALARM: Hard limit\n");bool alarm=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))alarm=p->snapshot.machine_state=="Alarm"&&!p->snapshot.alarms.empty()&&p->snapshot.alarms.back().message=="ALARM: Hard limit";check(alarm,"directory listing suppressed alarm");}
+ {Harness h;auto channel=h.open();h.data(channel,"ALARM: Hard limit\n");check(writes(h.send(2,intent(MachineIntent::Kind::unlock)))==std::vector<std::string>{"M999\n"},"typed unlock not sent");auto effects=h.data(channel,"ok\n");auto done=completions(effects);check(done.size()==1&&done[0].result.ok&&!closes(effects),"typed unlock did not acknowledge on live channel");check(writes(h.send(3,intent(MachineIntent::Kind::query,"status")))==std::vector<std::string>{"$G\n"},"unlock status modal query missing");check(writes(h.data(channel,"[GC:G21]\nok\n"))==std::vector<std::string>{"get status\n"},"unlock status query missing");effects=h.data(channel,"Idle\nok\n");bool idle=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))idle=p->snapshot.machine_state=="Idle"&&p->snapshot.alarms.empty();check(idle,"unlock lacked fresh idle observation");}
  {Harness h;auto channel=h.open();h.send(2,intent(MachineIntent::Kind::query,"temperature"));h.send(3,intent(MachineIntent::Kind::console_command,"version"));h.authority.allowed=false;auto effects=h.data(channel,"T:20 /0\nok\n");check(writes(effects).empty(),"revoked queued mutation escaped");auto done=completions(effects);check(done.size()==2&&!done[1].result.ok,"revocation not completed");}
  {Harness h;auto channel=h.open();h.send(2,intent(MachineIntent::Kind::query,"temperature"));h.send(3,intent(MachineIntent::Kind::query,"endstops"));auto effects=h.dispatch(TransportData{channel,{255,10}},2);check(closes(effects)&&writes(effects).empty()&&completions(effects).size()==2,"malformed reply did not retire work");}
  {Harness h;h.open();h.send(2,intent(MachineIntent::Kind::query,"temperature"));auto effects=h.dispatch(Tick{},51);check(closes(effects)&&completions(effects)[0].delivery_state==DeliveryState::outcome_unknown,"receipt deadline invented certainty");}
@@ -391,4 +426,4 @@ void trace(){
 }
 void intent_parity_tests();
 void telemetry_parity_tests();
-int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();machine_roles();machine_devices();greeting();lifecycle();operations();coordinated_move();linear_jog();rotary_jog();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}
+int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();machine_roles();machine_devices();greeting();lifecycle();operations();coordinated_move();linear_jog();filament_jog();rotary_jog();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}

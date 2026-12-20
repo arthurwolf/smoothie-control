@@ -15,6 +15,8 @@ struct AxisModel {std::string id,wire_axis,unit;};
 struct OutputModel {std::string id,kind,unit;bool readable=false,writable=false;double min=0,max=0;};
 struct OutputDialect {double scale,ceiling;};
 std::optional<OutputDialect> output_dialect(const MachineProfile&,const OutputMapping&);
+const OutputMapping* filament_hotend(const MachineProfile&);
+bool filament_ready(const MachineProfile&,const MachineSnapshot&);
 struct MachineModels {std::vector<AxisModel> axes;std::vector<OutputModel> outputs;};
 MachineModels machine_models(const MachineProfile&);
 JsonValue configuration_result(const MachineConfig&,const MachineSnapshot&,const std::optional<std::string>&);

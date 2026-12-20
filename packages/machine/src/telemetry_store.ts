@@ -48,7 +48,10 @@ export class TelemetryStore {
     for (const id of Object.keys(this.config.profile.axis_map)) { const field = this.homed[id]; homed[id] = field?.validity !== 'known' ? 'unknown' : field.value === 1 ? 'known_homed' : 'known_unhomed'; }
     const endstops: Record<string,'triggered'|'open'|'unknown'> = {};
     for (const [id,field] of Object.entries(this.endstops)) endstops[id] = field.validity !== 'known' ? 'unknown' : field.value === 1 ? 'triggered' : 'open';
-    return immutable(structuredClone({...this.snapshot,job:this.job_fields(),work_axes:this.snapshot.axes,machine_axes:this.machine_axes,homed,endstops,...this.extra_fields()}));
+    const capabilities = this.config.profile.capabilities['jog.extruder'] === true
+      ? {...this.snapshot.capabilities, 'jog.extruder.idle': this.playback_idle_observed_at !== undefined}
+      : this.snapshot.capabilities;
+    return immutable(structuredClone({...this.snapshot,capabilities,job:this.job_fields(),work_axes:this.snapshot.axes,machine_axes:this.machine_axes,homed,endstops,...this.extra_fields()}));
   }
   /** Job extras appear only once observed; percent derives from the byte counters while both are fresh. */
   private job_fields(): MachineSnapshot['job'] {
@@ -126,7 +129,10 @@ export class TelemetryStore {
     const axes = expire(this.snapshot.axes), outputs = expire(this.snapshot.outputs), temperatures = expire(this.snapshot.temperatures);
     let progress = this.snapshot.job.progress;
     if (progress?.validity === 'known' && (force || now_ms - progress.observed_at >= this.config.telemetry_policy.stale_after_ms)) { progress = {...progress,validity:'stale'}; changed = true; }
-    if (force || this.playback_idle_observed_at !== undefined && now_ms - this.playback_idle_observed_at >= this.config.telemetry_policy.stale_after_ms) this.playback_idle_observed_at = undefined;
+    if (force || this.playback_idle_observed_at !== undefined && now_ms - this.playback_idle_observed_at >= this.config.telemetry_policy.stale_after_ms) {
+      if (this.playback_idle_observed_at !== undefined && this.config.profile.capabilities['jog.extruder']) changed = true;
+      this.playback_idle_observed_at = undefined;
+    }
     if (force || this.status_observed_at !== undefined && now_ms - this.status_observed_at >= this.config.telemetry_policy.stale_after_ms) {
       changed ||= this.snapshot.machine_state !== 'unknown' || Object.keys(this.snapshot.status_work_axes ?? {}).length > 0 || Object.keys(this.snapshot.status_machine_axes ?? {}).length > 0;
       this.update({machine_state:'unknown',status_work_axes:{},status_machine_axes:{}}); this.status_observed_at = undefined;
@@ -150,7 +156,7 @@ export class TelemetryStore {
   /** Parse only fields whose dialect and coordinate meaning are evidenced. */
   observe(line: string, kind: string, now_ms: number): boolean {
     if (line === '!!' || line === 'Entering Alarm/Halt state' || line.startsWith('ok Emergency Stop Requested') || /^ALARM:|^error:Alarm lock/.test(line)) {
-      const alarms = [...this.snapshot.alarms,{code:'controller_alarm',message:'Controller reports alarm/halt'}].slice(-service_limits(this.config).max_errors);
+      const alarms = [...this.snapshot.alarms,{code:'controller_alarm',message:line}].slice(-service_limits(this.config).max_errors);
       this.update({machine_state:'Alarm',status_work_axes:{},status_machine_axes:{},alarms,timestamp:now_ms}); this.status_observed_at = now_ms; return true;
     }
     if (line === 'File selected' && kind !== 'job_select') { this.playback_idle_observed_at = undefined; this.update({job:{state:'unknown'},timestamp:now_ms}); this.paused_by_service = false; return true; }
@@ -190,7 +196,7 @@ export class TelemetryStore {
       const file_job_busy = ['running','starting','pause_requested','resume_requested','cancelling','suspended','paused'].includes(this.snapshot.job.state);
       const observed_state = state === 'Run' && this.own_jog_active && !file_job_busy ? 'Jog' : state;
       if (state !== 'Run') this.own_jog_active = false;
-      this.update({machine_state:observed_state,timestamp:now_ms,status_work_axes,status_machine_axes});
+      this.update({machine_state:observed_state,timestamp:now_ms,status_work_axes,status_machine_axes,...(state.split(':',1)[0] !== 'Alarm' ? {alarms:[]} : {})});
       // Separate machine/work positions are never silently collapsed. Legacy axes = work positions.
       for (const coordinate of ['WPos','MPos']) {
         const encoded = fields.filter(field => field.startsWith(`${coordinate}:`));

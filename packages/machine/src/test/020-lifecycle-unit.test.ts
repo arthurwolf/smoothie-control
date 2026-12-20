@@ -115,7 +115,34 @@ describe('cancellation, uncertainty and retirement',()=>{
   });
   it('should mark exact V2 halt telemetry as alarm',()=>{
     const h=harness();const channel=h.open();const effects=h.data(channel,'Entering Alarm/Halt state\n');
-    expect(effects.find(effect=>effect.kind==='snapshot_changed')).toMatchObject({snapshot:{machine_state:'Alarm'}});
+    expect(effects.find(effect=>effect.kind==='snapshot_changed')).toMatchObject({snapshot:{machine_state:'Alarm',alarms:[{message:'Entering Alarm/Halt state'}]}});
+    const reason=h.data(channel,'ALARM: Hard limit\n');
+    expect(reason.find(effect=>effect.kind==='snapshot_changed')).toMatchObject({snapshot:{machine_state:'Alarm',alarms:[{message:'Entering Alarm/Halt state'},{message:'ALARM: Hard limit'}]}});
+    expect(writes(h.send(2,{kind:'query',query_kind:'status'}))).toEqual(['$G\n']);
+    expect(writes(h.data(channel,'[GC:G21]\nok\n'))).toEqual(['get status\n']);
+    const recovered=h.data(channel,'Idle|WPos:1,0,0\nok\n');
+    expect(recovered.find(effect=>effect.kind==='snapshot_changed')).toMatchObject({snapshot:{machine_state:'Idle',alarms:[]}});
+    expect(writes(h.send(3,{kind:'query',query_kind:'status'}))).toEqual(['$G\n']);
+    expect(writes(h.data(channel,'[GC:G21]\nok\n'))).toEqual(['get status\n']);
+    const later=h.data(channel,'Alarm:1\nok\n');
+    expect(later.find(effect=>effect.kind==='snapshot_changed')).toMatchObject({snapshot:{machine_state:'Alarm:1',alarms:[]}});
+  });
+  it('acknowledges typed unlock without retiring the channel or inventing Idle',()=>{
+    const h=harness();const channel=h.open();h.data(channel,'ALARM: Hard limit\n');
+    expect(writes(h.send(2,{kind:'unlock'}))).toEqual(['M999\n']);
+    const reply=h.data(channel,'ok\n');
+    expect(completions(reply)[0]?.result.ok).toBe(true);
+    expect(reply.some(effect=>effect.kind==='close_transport')).toBe(false);
+    expect(writes(h.send(3,{kind:'query',query_kind:'status'}))).toEqual(['$G\n']);
+    expect(writes(h.data(channel,'[GC:G21]\nok\n'))).toEqual(['get status\n']);
+    const idle=h.data(channel,'Idle\nok\n');
+    expect(idle.find(effect=>effect.kind==='snapshot_changed')).toMatchObject({snapshot:{machine_state:'Idle',alarms:[]}});
+  });
+  it('recognizes bare alarms during metadata-prefixed directory listings',()=>{
+    const h=harness();const channel=h.open();
+    expect(writes(h.send(2,{kind:'job_list',path:'/sd/Programs'}))).toEqual(['ls /sd/Programs\n']);
+    const effects=h.data(channel,'ALARM: Hard limit\n');
+    expect(effects.find(effect=>effect.kind==='snapshot_changed')).toMatchObject({snapshot:{machine_state:'Alarm',alarms:[{message:'ALARM: Hard limit'}]}});
   });
   it('should retire malformed framing without writing queued work',()=>{
     const h=harness();const channel=h.open();h.send(2,{kind:'query',query_kind:'temperature'});h.send(3,{kind:'console_command',text:'version'});

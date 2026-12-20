@@ -1,5 +1,34 @@
-import type { MachineProfile } from '@smoothie-control/contracts';
+import type { MachineProfile, MachineSnapshot, Measurement, OutputMapping } from '@smoothie-control/contracts';
 import { resolve_profile } from './protocol/profile_registry';
+/** V2 resolves E through the active tool. Never infer a feeder from a raw motor axis. */
+export function filament_hotend(profile: MachineProfile): OutputMapping | undefined {
+  if (profile.firmware_generation !== 'v2' || !profile.firmware_version || profile.capabilities.jog !== true ||
+      profile.capabilities['jog.extruder'] !== true || 'E' in profile.axis_map) return undefined;
+  const outputs = profile.output_map?.filter(output => output.write.on_code === 'M104');
+  const heater = outputs?.[0];
+  if (!heater || outputs?.length !== 1 || heater.kind !== 'heater' || !heater.readable ||
+      heater.tool !== 0 || (heater.role ?? 'hotend') !== 'hotend' || !output_dialect(profile, heater) || heater.max < 170) return undefined;
+  return heater;
+}
+
+/** Re-evaluated at admission and again before handoff, with the current M105 pair. */
+export function filament_ready(profile: MachineProfile, snapshot: MachineSnapshot): boolean {
+  const heater = filament_hotend(profile);
+  const setup = snapshot.interface_profile;
+  const job = snapshot.job;
+  if (!heater || setup?.status !== 'ready' || !setup.extruder || setup.tool_count !== 1 || setup.hotend_output !== heater.id ||
+      snapshot.connection_state !== 'connected' || !snapshot.timestamp || snapshot.machine_state !== 'Idle' ||
+      !(['idle', 'selected', 'complete'].includes(job.state) ||
+        job.state === 'unknown' && job.path === undefined && snapshot.capabilities['jog.extruder.idle'] === true)) return false;
+  if (snapshot.tool && (snapshot.tool.validity !== 'known' || snapshot.tool.value !== 0)) return false;
+  const measured = snapshot.temperatures[heater.id];
+  const target = snapshot.targets?.[heater.id];
+  if (!measured || !target || measured.observed_at !== target.observed_at) return false;
+  const in_range = (sample: Measurement): sample is Measurement & {value: number} =>
+    sample.validity === 'known' && sample.unit === 'celsius' && sample.observed_at > 0 && sample.value !== null &&
+    sample.value >= 170 && sample.value >= heater.min && sample.value <= heater.max;
+  return in_range(measured) && in_range(target) && Math.abs(measured.value - target.value) <= 5;
+}
 /** Configured protocol capabilities only; these never claim authorization or discovery. */
 export function effective_capabilities(profile: MachineProfile): Readonly<Record<string,boolean>> {
   const resolved = resolve_profile(profile);
@@ -13,7 +42,9 @@ export function effective_capabilities(profile: MachineProfile): Readonly<Record
       return /^[ABC]$/.test(letter) && profile.units[id] === 'degree' &&
         bounds?.min !== undefined && bounds.max !== undefined && (bounds.max_feed_rate ?? 0) > 0;
     });
-    result.jog = result.jog === true && (rotary || Object.keys(profile.axis_map).some(id=>profile.units[id] === 'mm'));
+    const feeder = filament_hotend(profile) !== undefined;
+    result.jog = result.jog === true && (rotary || feeder || Object.keys(profile.axis_map).some(id=>profile.units[id] === 'mm'));
+    if ('jog.extruder' in profile.capabilities) result['jog.extruder'] = feeder;
     if ('jog.rotary' in profile.capabilities) result['jog.rotary'] = result.jog && rotary;
     result.set_output = result.set_output === true && (profile.output_map ?? []).some(output=>output_dialect(profile,output) !== undefined);
     if (profile.firmware_generation === 'v2' && profile.capabilities['protocol.grbl_mode'] !== false) result['job.list'] = false;

@@ -1,7 +1,7 @@
 import type { DeliveryState, JsonValue, MachineConfig, MachineEffect, MachineEvent, MachineRequest, MachineService, RequestKey, Result, ScError } from '@smoothie-control/contracts';
 import { failure, machine_error } from './diagnostics';
 import { command_transport, service_limits, validate_config } from './config';
-import { machine_models, effective_capabilities } from './capabilities';
+import { machine_models, effective_capabilities, filament_ready } from './capabilities';
 import { ConnectionState } from './connection_state';
 import { CommandArbiter, type PendingOperation } from './command_arbiter';
 import { authorize, valid_key, validate_request } from './request_policy';
@@ -161,6 +161,12 @@ class PortableMachineService implements MachineService {
       const verified_build = snapshot.connection_state === 'connected' &&
         this.reported_firmware_version !== null && this.reported_firmware_version === this.config.profile.firmware_version;
       const capabilities = {...snapshot.capabilities,move_absolute_xy:snapshot.capabilities.move_absolute_xy === true && verified_build};
+      if (this.config.profile.capabilities['jog.extruder'] === true) {
+        Object.assign(capabilities, {
+          'jog.extruder.verified': verified_build,
+          'jog.extruder.ready': verified_build && filament_ready(this.config.profile, snapshot),
+        });
+      }
       if (this.config.profile.capabilities['jog.rotary'] === true) {
         Object.assign(capabilities, {'jog.rotary': snapshot.capabilities['jog.rotary'] === true && verified_build});
       }
@@ -274,7 +280,7 @@ class PortableMachineService implements MachineService {
     if (!wire_key) { this.finish_operation(failure('resource_exhausted','Wire request identifiers exhausted'),'not_sent'); return; }
     operation.receipt_received = false; operation.wire_key = wire_key; operation.submitted_at = this.now_ms;
     // As soon as bytes leave this service the absence of a receipt is uncertain delivery.
-    operation.delivery = 'outcome_unknown'; operation.response = new ResponseAssembler(command.response_kind,service_limits(this.config).max_response,service_limits(this.config).max_entries);
+    operation.delivery = 'outcome_unknown'; operation.response = new ResponseAssembler(command.response_kind,service_limits(this.config).max_response,service_limits(this.config).max_entries,command.text.trimEnd());
     if (operation.parent) {
       if (['home','jog','move_absolute_xy','job_start','job_resume','job_cancel','stop','console_command','set_babystep','set_work_offset'].includes(operation.parent.intent.kind)) { this.telemetry.invalidate_motion(operation.parent.intent.kind === 'jog'); this.dirty = true; }
       const state = {job_start:'starting',job_pause:'pause_requested',job_resume:'resume_requested',job_cancel:'cancelling'}[operation.parent.intent.kind as 'job_start'|'job_pause'|'job_resume'|'job_cancel'];
@@ -288,6 +294,11 @@ class PortableMachineService implements MachineService {
       this.dirty = true;
     }
     if (command.response_kind === 'job_progress' || command.mutating) this.telemetry.clear_playback_idle_observation();
+    // A heater command retires the previous target even before acknowledgement.
+    if (operation.parent?.intent.kind === 'set_output' && this.config.profile.capabilities['jog.extruder']) {
+      delete this.telemetry.temperature_targets[operation.parent.intent.output_id];
+      this.dirty = true;
+    }
     if (command.response_kind === 'machine_config') { this.telemetry.update({interface_profile:unknown_interface_profile('loading',command.text.includes('config.ini') ? '/sd/config.ini' : command.text.includes('config.txt') ? '/sd/config.txt' : '/sd/config')}); this.dirty = true; }
     const bytes = new TextEncoder().encode(wire_text);
     this.effects.push({kind:command_transport(this.config.profile).kind === 'websocket'?'websocket_send':'write_bytes',key:wire_key,bytes});
@@ -324,7 +335,9 @@ class PortableMachineService implements MachineService {
         if (line === 'Welcome to Smoothie' && !command?.mutating) { this.greeting_ack_pending = true; continue; }
       }
       if (command?.response_kind !== 'job_list' && command?.response_kind !== 'machine_config' && /^(?:start$|Welcome to Smoothie|Smoothie v)/.test(line)) { this.fault(machine_error('controller_restarted','Controller startup report retired command ownership')); return; }
-      const observed = command?.response_kind === 'job_list' || command?.response_kind === 'machine_config' ? false : this.telemetry.observe(line,command?.response_kind ?? '',this.now_ms); this.dirty ||= observed;
+      // V2 ls entries have a metadata prefix, so a bare alarm line cannot be a filename. M20 and config content are unframed.
+      const ls_alarm = command?.response_kind === 'job_list' && command.text.startsWith('ls /sd') && (line === '!!' || line === 'Entering Alarm/Halt state' || line.startsWith('ok Emergency Stop Requested') || /^ALARM:|^error:Alarm lock/.test(line));
+      const observed = (command?.response_kind === 'job_list' || command?.response_kind === 'machine_config') && !ls_alarm ? false : this.telemetry.observe(line,command?.response_kind ?? '',this.now_ms); this.dirty ||= observed;
       if (!operation?.wire_key || !command) continue; // unsolicited ok is not banked for another command
       const generation = this.config.profile.firmware_generation; if (generation === 'unknown') continue;
       const reply = operation.response.accept(line,generation,observed);
@@ -354,7 +367,7 @@ class PortableMachineService implements MachineService {
       if (!reply.result?.ok) {
         const retire_console = operation.parent?.intent.kind === 'console_command';
         this.finish_operation(reply.result ?? failure('malformed_response','Missing matched result'),operation.delivery);
-        if (retire_console) { this.fault(machine_error('console_channel_retired','Privileged console rejected; input-mode reconciliation and reconnect required')); return; }
+        if (retire_console) { this.fault(machine_error('console_channel_retired','Console command rejected. Verify controller input mode before reconnecting.')); return; }
         continue;
       }
       if (command.response_kind === 'job_list') { this.telemetry.update({job_listing:operation.response.export_listing()}); this.dirty = true; }
@@ -389,7 +402,7 @@ class PortableMachineService implements MachineService {
       const result = ['modal_state','status','position','temperature','endstops','homing','job_progress','job_time'].includes(command.response_kind) ? {ok:true as const,value:this.telemetry.query_result(command.response_kind)} : reply.result;
       this.finish_operation(result,operation.delivery,command.meaning);
       if (retire_stop) { this.fault(machine_error('stop_channel_retired','Software halt reported; old reply tail retired before explicit reconnect')); return; }
-      if (retire_console) { this.fault(machine_error('console_channel_retired','Privileged console completed; explicit input-mode reconciliation and reconnect required')); return; }
+      if (retire_console) { this.fault(machine_error('console_channel_retired','Console request finished. Verify controller input mode before reconnecting.')); return; }
     }
   }
 
@@ -492,7 +505,11 @@ class PortableMachineService implements MachineService {
       if (operation && this.now_ms-operation.enqueued_at >= this.config.limits.read_timeout_ms) { this.arbiter.queue.splice(index,1); if (operation.parent) this.complete(operation.parent,failure('deadline_expired','Queued request expired before delivery'),'not_sent'); } else index++;
     }
     if (this.telemetry.snapshot.connection_state !== 'connected' || this.arbiter.queue.length || this.arbiter.active) return;
-    const query_kind = this.polling.due(this.now_ms,(this.telemetry.snapshot.job.state === 'running' || /^(?:Run|Home|Jog|Hold)(?::|$)/.test(this.telemetry.snapshot.machine_state) ? this.config.telemetry_policy.running_poll_interval_ms : this.config.telemetry_policy.idle_poll_interval_ms) ?? this.config.telemetry_policy.poll_interval_ms,this.query_kinds());
+    const query_kinds = this.query_kinds();
+    const configured_interval = (this.telemetry.snapshot.job.state === 'running' || /^(?:Run|Home|Jog|Hold)(?::|$)/.test(this.telemetry.snapshot.machine_state) ? this.config.telemetry_policy.running_poll_interval_ms : this.config.telemetry_policy.idle_poll_interval_ms) ?? this.config.telemetry_policy.poll_interval_ms;
+    // One slot per poll: a full rotation through every query kind must fit inside the stale window, or the oldest readings (status included) expire between polls and screens that need an observed Idle flicker.
+    const poll_interval = configured_interval ? Math.min(configured_interval, Math.max(100, Math.floor(this.config.telemetry_policy.stale_after_ms / (query_kinds.length + 1)))) : configured_interval;
+    const query_kind = this.polling.due(this.now_ms,poll_interval,query_kinds);
     if (!query_kind || this.arbiter.has_query(query_kind)) return;
     const command = serialize(this.config,{kind:'query',query_kind},this.telemetry.export_snapshot());
     if (command.ok) this.arbiter.enqueue(this.operation(undefined,command.value));

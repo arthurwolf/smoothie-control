@@ -1,6 +1,38 @@
 #include "internal/service.hpp"
+#include <cmath>
 namespace smoothie_control::machine_detail {
 bool capability(const MachineProfile& profile,const std::string& name){auto it=profile.capabilities.find(name);return it!=profile.capabilities.end()&&it->second;}
+// V2 CommandShell::jog_cmd resolves E through the active tool and compensates
+// for volumetric scaling. Never substitute one of the raw motor axes.
+const OutputMapping* filament_hotend(const MachineProfile& p){
+ if(p.firmware_generation!=MachineProfile::Generation::v2||!p.firmware_version||p.firmware_version->empty()||
+    !capability(p,"jog")||!capability(p,"jog.extruder")||p.axis_map.count("E"))return nullptr;
+ const OutputMapping* heater=nullptr;
+ for(const auto& output:p.output_map){
+  if(output.write.on_code!="M104")continue;
+  if(heater||output.kind!=OutputMapping::Kind::heater||!output.readable||output.tool!=0||
+     output.role.value_or("hotend")!="hotend"||!output_dialect(p,output)||output.max<170)return nullptr;
+  heater=&output;
+ }
+ return heater;
+}
+bool filament_ready(const MachineProfile& profile,const MachineSnapshot& s){
+ const auto* heater=filament_hotend(profile);
+ const auto& setup=s.interface_profile;
+ if(!heater||setup.status!="ready"||!setup.extruder||setup.tool_count!=1||setup.hotend_output!=heater->id||
+    s.connection_state!=Connection::connected||!s.timestamp||s.machine_state!="Idle"||
+    (s.job.state!="idle"&&s.job.state!="selected"&&s.job.state!="complete"&&
+     !(s.job.state=="unknown"&&!s.job.path&&s.capabilities.count("jog.extruder.idle")&&s.capabilities.at("jog.extruder.idle"))))return false;
+ if(s.tool&&(s.tool->validity!=Validity::known||s.tool->value!=0))return false;
+ const auto measured=s.temperatures.find(heater->id),target=s.targets.find(heater->id);
+ if(measured==s.temperatures.end()||target==s.targets.end())return false;
+ const auto in_range=[heater](const Measurement& sample){
+  return sample.validity==Validity::known&&sample.unit=="celsius"&&sample.observed_at>0&&sample.value&&
+         *sample.value>=170&&*sample.value>=heater->min&&*sample.value<=heater->max;
+ };
+ return in_range(measured->second)&&in_range(target->second)&&measured->second.observed_at==target->second.observed_at&&
+        std::abs(*measured->second.value-*target->second.value)<=5;
+}
 std::map<std::string,bool> effective_capabilities(const MachineProfile& profile){
  auto result=profile.capabilities;auto resolved=resolve_profile(profile);for(auto& field:result)field.second=false;
  if(resolved.ok){for(const auto& operation:resolved.value.operations)result[operation.capability]=capability(profile,operation.capability);
@@ -15,7 +47,9 @@ std::map<std::string,bool> effective_capabilities(const MachineProfile& profile)
    rotary=rotary||(bounds!=profile.axis_limits.end()&&bounds->second.min&&bounds->second.max&&bounds->second.max_feed_rate.value_or(0)>0);
   }
   rotary=rotary&&capability(profile,"jog.rotary");
-  result["jog"]=result["jog"]&&(linear||rotary);
+  const bool feeder=filament_hotend(profile)!=nullptr;
+  result["jog"]=result["jog"]&&(linear||rotary||feeder);
+  if(profile.capabilities.count("jog.extruder"))result["jog.extruder"]=feeder;
   if(profile.capabilities.count("jog.rotary"))result["jog.rotary"]=result["jog"]&&rotary;
   bool mapped=false;for(const auto& output:profile.output_map)mapped=mapped||output_dialect(profile,output).has_value();result["set_output"]=result["set_output"]&&mapped;
   for(const auto* target:{"feed","speed","flow"}){const auto key=std::string("override.")+target;if(profile.capabilities.count(key))result[key]=result["override"]&&capability(profile,key);}

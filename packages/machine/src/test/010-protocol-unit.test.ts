@@ -71,6 +71,16 @@ describe('generation-specific acknowledgment ownership', () => {
     expect(matcher.accept('Not currently playing','v1',false).result?.ok).toBe(true);
   });
   it('should reject a file selection lacking selection evidence', () => expect(new ResponseAssembler('job_select').accept('ok','v2',false).result?.ok).toBe(false));
+  it('should retain the parent and byte count of a V2 folder without a trailing ok', () => {
+    const matcher = new ResponseAssembler('job_list',1024,8,'ls /sd/Programs');
+    for (const line of ['----A 2026/12/17 02:35      6299  Face.nc','   1 File(s),      6299 bytes total'])
+      expect(matcher.accept(line,'v2',false).terminal).toBe(false);
+    expect(matcher.accept('   0 Dir(s),   202400 bytes free','v2',false).acknowledged).toBe(true);
+    expect(matcher.export_listing()).toEqual({ complete:true, entries:[
+      {path:'/sd/',kind:'directory',selectable:false},
+      {path:'/sd/Programs/Face.nc',kind:'unknown',bytes:'6299',selectable:true}
+    ]});
+  });
   it('should flag an overflowing listing incomplete rather than truncate to success', () => {
     const matcher = new ResponseAssembler('job_list',1024,1);
     for (const line of ['Begin file list','one.nc','two.nc','End file list']) matcher.accept(line,'v2',false);

@@ -25,7 +25,10 @@ bool TelemetryStore::stale(std::uint64_t now,bool force){
  if(job_total&&job_total->validity==Validity::known&&(force||(now>=job_total->observed_at&&now-job_total->observed_at>=config_.telemetry_policy.stale_after_ms))){job_total->validity=Validity::stale;changed=true;}
  expire(snapshot.axes);expire(snapshot.outputs);expire(snapshot.temperatures);
  if(snapshot.job.progress&&snapshot.job.progress->validity==Validity::known&&(force||(now>=snapshot.job.progress->observed_at&&now-snapshot.job.progress->observed_at>=config_.telemetry_policy.stale_after_ms))){snapshot.job.progress->validity=Validity::stale;changed=true;}
- if(force||(playback_idle_observed_at&&now-*playback_idle_observed_at>=config_.telemetry_policy.stale_after_ms))playback_idle_observed_at.reset();
+ if(force||(playback_idle_observed_at&&now-*playback_idle_observed_at>=config_.telemetry_policy.stale_after_ms)){
+  if(playback_idle_observed_at&&capability(config_.profile,"jog.extruder"))changed=true;
+  playback_idle_observed_at.reset();
+ }
  if(force||(status_observed_at&&now-*status_observed_at>=config_.telemetry_policy.stale_after_ms)){
   changed=changed||snapshot.machine_state!="unknown"||!snapshot.status_work_axes.empty()||!snapshot.status_machine_axes.empty();
   snapshot.machine_state="unknown";snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();status_observed_at.reset();
@@ -41,7 +44,7 @@ void TelemetryStore::invalidate_motion(bool own_jog){
  snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();invalidate(snapshot.axes);invalidate(machine_axes);invalidate(homed);snapshot.machine_state="unknown";status_observed_at.reset();length_mode.reset();length_mode_at.reset();
 }
 bool TelemetryStore::observe(const std::string& line,const std::string& kind,std::uint64_t now){
- if(line=="!!"||line=="Entering Alarm/Halt state"||starts(line,"ok Emergency Stop Requested")||starts(line,"ALARM:")||starts(line,"error:Alarm lock")){snapshot.machine_state="Alarm";snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();status_observed_at=now;snapshot.timestamp=now;if(snapshot.alarms.size()==service_limits(config_).max_errors)snapshot.alarms.erase(snapshot.alarms.begin());snapshot.alarms.push_back({"controller_alarm","Controller reports alarm/halt"});return true;}
+ if(line=="!!"||line=="Entering Alarm/Halt state"||starts(line,"ok Emergency Stop Requested")||starts(line,"ALARM:")||starts(line,"error:Alarm lock")){snapshot.machine_state="Alarm";snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();status_observed_at=now;snapshot.timestamp=now;if(snapshot.alarms.size()==service_limits(config_).max_errors)snapshot.alarms.erase(snapshot.alarms.begin());snapshot.alarms.push_back({"controller_alarm",line});return true;}
  if(line=="File selected"&&kind!="job_select"){snapshot.job=MachineJob{};playback_idle_observed_at.reset();snapshot.timestamp=now;paused_by_service=false;return true;}
  if(kind=="modal_state"&&starts(line,"[GC:")&&line.size()>5&&line.back()==']'){
   auto modal=line.substr(4,line.size()-5);
@@ -72,6 +75,7 @@ bool TelemetryStore::observe(const std::string& line,const std::string& kind,std
   // Smoothieware reports Run for every move, jogs included: while our own jog is in flight and no file job runs, that Run is a Jog; any other state ends it.
   {const auto& js=snapshot.job.state;const bool file_job_busy=js=="running"||js=="starting"||js=="pause_requested"||js=="resume_requested"||js=="cancelling"||js=="suspended"||js=="paused";
    snapshot.machine_state=(fields[0]=="Run"&&own_jog_active&&!file_job_busy)?std::string("Jog"):fields[0];if(fields[0]!="Run")own_jog_active=false;}
+  if(state_parts[0]!="Alarm")snapshot.alarms.clear();
   snapshot.timestamp=now;status_observed_at=now;
   // Retain both coordinate frames from this response only.
   snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();
@@ -163,6 +167,7 @@ MachineSnapshot TelemetryStore::export_snapshot()const{
  for(const auto& axis:config_.profile.axis_map){auto field=homed.find(axis.first);result.homed[axis.first]=field==homed.end()||field->second.validity!=Validity::known?"unknown":field->second.value&&*field->second.value==1?"known_homed":"known_unhomed";}
  for(const auto& field:endstops)result.endstops[field.first]=field.second.validity!=Validity::known?"unknown":field.second.value&&*field.second.value==1?"triggered":"open";
  result.targets=temperature_targets;
+ if(capability(config_.profile,"jog.extruder"))result.capabilities["jog.extruder.idle"]=playback_idle_observed_at.has_value();
  result.job.total=job_total;
  if(snapshot.job.progress&&snapshot.job.progress->value&&job_total&&job_total->value&&*job_total->value>0&&snapshot.job.progress->validity!=Validity::unknown&&job_total->validity!=Validity::unknown){auto percent=known(std::clamp(*snapshot.job.progress->value*100/ *job_total->value,0.0,100.0),"percent",std::min(snapshot.job.progress->observed_at,job_total->observed_at));if(snapshot.job.progress->validity!=Validity::known||job_total->validity!=Validity::known)percent.validity=Validity::stale;result.job.percent=percent;}else if(extras.count("job.percent"))result.job.percent=extras.at("job.percent");
  const auto field=[&](const std::string& key)->std::optional<Measurement>{const auto entry=extras.find(key);return entry==extras.end()?std::nullopt:std::optional<Measurement>(entry->second);};

@@ -1,3 +1,4 @@
+#include <map>
 #include <smoothie_control/machine.hpp>
 #include <fstream>
 #include <algorithm>
@@ -126,17 +127,43 @@ JsonValue checked_snapshot(const MachineSnapshot& value){
  }
  if(value.job_listing){
   auto& listing=std::get<O>(std::get<O>(expected_consumer.data).at("job_listing").data);
-  A items;
+  // A path listed twice is never selectable; the folder is named once when every entry shares it.
+  std::map<std::string,int> listed;
+  for(const auto& entry:value.job_listing->entries)++listed[entry.path];
+  const auto folder_of=[](const std::string& path){return path.substr(0,path.rfind('/')+1);};
+  std::string folder=value.job_listing->entries.empty()?"":folder_of(value.job_listing->entries.front().path);
+  for(const auto& entry:value.job_listing->entries)if(folder_of(entry.path)!=folder){folder.clear();break;}
+  A items,select_actions,play_actions,sizes,more;
+  O folders,details;
+  auto& rows=std::get<A>(listing.at("entries").data);
+  for(size_t i=0;i<rows.size();++i)
+   std::get<O>(rows[i].data)["bytes"]=value.job_listing->entries[i].bytes;
   O selectable;
   for(const auto& entry:value.job_listing->entries){
-   if(selectable.count(entry.path)){
-    selectable[entry.path]=false;
-    continue;
-   }
-   selectable[entry.path]=entry.selectable;
-   items.emplace_back(O{{"key",entry.path},{"text",entry.path}});
+   if(selectable.count(entry.path))continue;
+   const bool allowed=listed[entry.path]==1&&entry.selectable&&entry.kind!="directory";
+   const bool chosen=value.job.path==entry.path&&value.job.state=="selected";
+   const auto name=entry.path.substr(folder.size());
+   selectable[entry.path]=allowed;
+   const bool dir=entry.kind=="directory";
+   const auto bytes=dir||entry.bytes.empty()?std::string{}:entry.bytes+" B";
+   if(dir)folders[entry.path]=true;
+   details[entry.path]=bytes.empty()?entry.path:entry.path+"   "+bytes;
+   sizes.emplace_back(O{{"key",entry.path},{"text",bytes.empty()?"—":bytes}});
+   more.emplace_back(O{{"key",entry.path},{"text",dir?"—":"…"}});
+   items.emplace_back(O{{"key",entry.path},{"text",dir?"›  "+name+"/":(name.empty()?entry.path:name)}});
+   select_actions.emplace_back(O{{"key",entry.path},{"text",!allowed?"—":chosen?"●":"✓"}});
+   play_actions.emplace_back(O{{"key",entry.path},{"text",allowed?"▶":"—"}});
   }
+  listing["folder"]=folder;
+  listing["sizes"]=sizes;
+  listing["more"]=more;
+  listing["count"]=double(items.size());
+  listing["folders"]=folders;
+  listing["details"]=details;
   listing["items"]=std::move(items);
+  listing["select_actions"]=std::move(select_actions);
+  listing["play_actions"]=std::move(play_actions);
   listing["selectable"]=std::move(selectable);
  }
  const auto actual=detail::machine_json(value);

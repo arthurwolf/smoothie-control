@@ -4,13 +4,38 @@ import { failure } from './diagnostics';
 export function valid_key(key: RequestKey): boolean {
   return !!key && Number.isInteger(key.session_id) && key.session_id > 0 && key.session_id <= 0xffffffff && Number.isInteger(key.request_id) && key.request_id > 0 && key.request_id <= 0xffffffff;
 }
+/** Never include user command text, paths or connection details in a denial. */
+const operation_names:Readonly<Record<MachineRequest['intent']['kind'],string>> = {
+  connect: 'Connection',
+  disconnect: 'Disconnect',
+  refresh_status: 'Status refresh',
+  query: 'Controller query',
+  home: 'Reference axes',
+  jog: 'Jog',
+  move_absolute_xy: 'XY move',
+  set_output: 'Output change',
+  job_list: 'File listing',
+  job_select: 'File selection',
+  job_start: 'Start',
+  job_pause: 'Pause',
+  job_resume: 'Resume',
+  job_cancel: 'Cancel job',
+  stop: 'Stop',
+  console_command: 'Console command',
+  unlock: 'Unlock controller',
+  set_override: 'Override',
+  set_babystep: 'Live Z adjustment',
+  set_z_offset: 'Home Z offset',
+  set_tool: 'Tool selection',
+  set_work_offset: 'Work offset',
+};
 /** Host authority is consulted for every admission and again for a queued mutation. */
 export function authorize(config: MachineConfig, request: MachineRequest, now_ms: number): Result<void> {
   if (!valid_key(request.key) || !request.origin || !request.grant_ref || request.origin.session_id !== request.grant_ref.session_id || !request.grant_ref.token) return failure('permission_denied', 'Missing or mismatched host authorization context');
   try {
     const decision = config.authorization_port.authorize(request.grant_ref, request.origin, request.intent, now_ms);
     if (!decision.ok) return failure(decision.error.code, 'Host authorization rejected request');
-    if (!decision.value.allowed) return failure('permission_denied', 'Host denied machine operation');
+    if (!decision.value.allowed) return failure('permission_denied', (operation_names[request.intent.kind] ?? 'Operation') + ' denied. Check host permissions for this connection.');
     if (decision.value.expires_at !== undefined && (!Number.isSafeInteger(decision.value.expires_at) || decision.value.expires_at <= now_ms)) return failure('authorization_expired', 'Host authority expired');
     return { ok:true,value:undefined };
   } catch { return failure('permission_denied', 'Host authorization boundary failed'); }

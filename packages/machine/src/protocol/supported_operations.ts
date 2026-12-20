@@ -27,5 +27,6 @@ export const supported_operations: readonly OperationSpec[] = Object.freeze([
   {kind:'set_z_offset',capability:'z_offset',mutating:true,evidence:'Endstops M206 home offset (Endstops.cpp:1149); effective at next homing, not persisted without M500',meaning:'Home offset accepted; takes effect at the next homing cycle'},
   {kind:'set_tool',capability:'tool',mutating:true,evidence:'ToolManager T<n> tool select',meaning:'Tool select accepted; no tool-presence proof'},
   {kind:'set_work_offset',capability:'work_offset',mutating:true,evidence:'Robot G54-G59.3 select and G10 L20 P<n> zero (Robot.cpp:529,613)',meaning:'Work coordinate system command accepted; no position proof'},
+  {kind:'unlock',capability:'console',mutating:true,evidence:'Smoothieware M999 halt reset',meaning:'Controller acknowledged unlock; machine state requires fresh telemetry'},
   {kind:'console_command',capability:'console',mutating:true,evidence:'Serial console/shell single-line dispatcher',meaning:'Privileged command handler replied; command conservatively mutating'},
 ]);

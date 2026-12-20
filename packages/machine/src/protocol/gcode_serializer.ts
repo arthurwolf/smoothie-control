@@ -1,5 +1,5 @@
 import type { MachineConfig, MachineIntent, MachineSnapshot, Result } from '@smoothie-control/contracts';
-import { output_dialect } from '../capabilities';
+import { filament_hotend, filament_ready, output_dialect } from '../capabilities';
 import { board_path } from '../board_paths';
 import { failure } from '../diagnostics';
 import { format_decimal } from './numeric_fields';
@@ -45,6 +45,16 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
       break;
     }
     case 'jog': {
+      if (intent.axis === 'E' && config.profile.capabilities['jog.extruder'] === true) {
+        if (!filament_hotend(config.profile)) return failure('unsupported_operation', 'Filament requires a single mapped V2 hotend');
+        if (!reported_build || reported_build !== config.profile.firmware_version)
+          return failure('firmware_identity_mismatch', 'Verify the configured firmware before feeding filament');
+        if (!filament_ready(config.profile, snapshot)) return failure('busy', 'Check hotend readings, tool and idle state before feeding filament');
+        if (![-5, -1, 1, 5].includes(intent.delta) || intent.feed_rate !== 60)
+          return failure('out_of_range', 'Filament moves require 1 or 5 mm at 60 mm/min');
+        text = `$J -r E${intent.delta} F60`;
+        break;
+      }
       const letter = config.profile.axis_map[intent.axis];
       if (!letter || !/^[XYZABC]$/.test(letter)) return failure('invalid_axis', 'Unknown or unsupported jog axis');
       const rotary_letter = /^[ABC]$/.test(letter);
@@ -114,11 +124,21 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
     case 'set_output': return serialize_output(config, snapshot, intent, spec.meaning);
     case 'job_list':
       if (config.profile.firmware_generation === 'v2' && config.profile.capabilities['protocol.grbl_mode'] !== false) return failure('unsupported_operation', 'M20 listing requires an explicitly non-GRBL profile');
-      text = 'M20'; break;
+      text = 'M20';
+      if (intent.path && config.profile.firmware_generation === 'v2') {
+        const directory = intent.path.replace(/\/$/, '');
+        if (directory !== '/sd') {
+          const checked = board_path(directory,120,'v2');
+          if (!checked.ok) return checked;
+          if (checked.value.absolute !== directory) return failure('unrepresentable_path','Expected an absolute SD directory');
+        }
+        text = 'ls ' + directory;
+      }
+      break;
     case 'job_select': {
       const path = board_path(intent.path,120,config.profile.firmware_generation);
       if (!path.ok) return path;
-      if (['running','paused','starting','pause_requested','resume_requested','cancelling','suspended'].includes(snapshot.job.state)) return failure('busy', 'Abort the existing file workflow before selecting another');
+      if (['running','paused','starting','pause_requested','resume_requested','cancelling','suspended'].includes(snapshot.job.state)) return failure('busy', 'A job is already active. You can browse files now and select one after the job ends.');
       text = `M23 ${path.value.relative}`; break;
     }
     case 'job_start':
@@ -181,6 +201,9 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
       for (const axis of intent.zero_axes) { const letter = config.profile.axis_map[axis]; if (!letter || !/^[XYZ]$/.test(letter)) return failure('invalid_axis','Zeroing supports configured X, Y or Z axes'); letters.push(`${letter}0`); }
       text = `G10 L20 P${intent.index} ${letters.join(' ')}`; break;
     }
+    case 'unlock':
+      if (snapshot.machine_state !== 'Alarm' && !snapshot.machine_state.startsWith('Alarm:')) return failure('invalid_state', 'Unlock requires an observed alarm');
+      text = 'M999'; break;
     case 'console_command':
       if (!intent.text || !/^[\x20-\x7e]+$/.test(intent.text) || /[;*()]/.test(intent.text) || /^[GM]/.test(intent.text) && /[GM]/.test(intent.text.slice(2)) || /^N[0-9]/.test(intent.text) || /^(?:M28|M29)(?:[ \t]|$)|^(?:ed|load|reset|dfu|flash)(?:[ \t]|$)/i.test(intent.text)) return failure('malformed_request', 'Console accepts one bounded printable command without delimiters/comments');
       text = intent.text; break;

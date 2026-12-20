@@ -1,5 +1,6 @@
 import type { JsonValue, MachineJobListing, Result, ScError } from '@smoothie-control/contracts';
 import { machine_error } from '../diagnostics';
+import { board_path } from '../board_paths';
 import { listing_result, parse_job_entry, type JobEntry } from '../jobs';
 export interface ReplyProgress { readonly terminal:boolean;readonly acknowledged:boolean;readonly result?:Result<JsonValue> }
 /** A matcher belongs to exactly one submitted command, never to the incoming transport key alone. */
@@ -15,9 +16,13 @@ export class ResponseAssembler {
   private opened_file: {path:string;bytes:number} | undefined;
   private observed = false;
   private error: ScError | undefined;
-  constructor(readonly kind: string, private readonly max_bytes = 65536, private readonly max_entries = 256) {}
+  constructor(readonly kind: string, private readonly max_bytes = 65536, private readonly max_entries = 256, private readonly wire = '') {
+    if (kind === 'job_list' && wire.startsWith('ls /sd/')) {
+      this.entries.push({path:wire.slice(3,wire.lastIndexOf('/')+1),kind:'directory',selectable:false});
+    }
+  }
   /** Copy retained state for transactional dispatch. */
-  copy(): ResponseAssembler { const next = new ResponseAssembler(this.kind,this.max_bytes,this.max_entries); next.bytes = this.bytes; next.config_lines = [...this.config_lines]; next.firmware_version = this.firmware_version; next.listing = this.listing; next.listing_ended = this.listing_ended; next.entries = [...this.entries]; next.listing_complete = this.listing_complete; next.selected = this.selected; next.opened_file = this.opened_file; next.observed = this.observed; next.error = this.error; return next; }
+  copy(): ResponseAssembler { const next = new ResponseAssembler(this.kind,this.max_bytes,this.max_entries,this.wire); next.bytes = this.bytes; next.config_lines = [...this.config_lines]; next.firmware_version = this.firmware_version; next.listing = this.listing; next.listing_ended = this.listing_ended; next.entries = [...this.entries]; next.listing_complete = this.listing_complete; next.selected = this.selected; next.opened_file = this.opened_file; next.observed = this.observed; next.error = this.error; return next; }
   /** Expose parsed entries only after the owning job_list response succeeded. */
   export_listing(): MachineJobListing { return {entries:this.entries.map(entry=>({...entry})),complete:this.listing_complete && this.listing_ended}; }
   /** Consume one bounded line; errors wait for ok unless ownership requires session retirement. */
@@ -57,6 +62,24 @@ export class ResponseAssembler {
     }
     if (this.kind === 'halt_v2') return line === 'ALARM: Abort during cycle' ? {terminal:true,acknowledged:true,result:{ok:true,value:{halt_reported:true,physical_stop_verified:false}}} : {terminal:false,acknowledged:false};
     if (this.kind === 'job_list') {
+      if (this.wire.startsWith('ls /sd')) {
+        const match = /^([D-])[R-][H-][S-][A-] \d+\/\d\d\/\d\d \d\d:\d\d +(\d+)  (.+)$/.exec(line);
+        if (match) {
+          const name = match[3]!;
+          const path = this.wire.slice(3) + '/' + name;
+          const directory = match[1] === 'D';
+          if (this.entries.length >= this.max_entries || name.includes('/') || !board_path(path,120,generation).ok) this.listing_complete = false;
+          else this.entries.push({path,kind:directory?'directory':'unknown',selectable:!directory,...(directory?{}:{bytes:match[2]!})});
+        } else if (/^ *\d+ Dir\(s\)(, +\d+ bytes free)?$/.test(line)) {
+          this.listing_ended = true;
+          return {terminal:true,acknowledged:true,result:{ok:true,value:listing_result(this.entries,this.listing_complete)}};
+        } else if (line.startsWith('Could not open directory') || line === 'aborted') {
+          this.listing_complete = false;
+        } else if (/^ok\b/.test(line)) {
+          return {terminal:true,acknowledged:true,result:{ok:false,error:machine_error('command_rejected','Could not read directory')}};
+        } else if (line && !/^ *\d+ File\(s\), +\d+ bytes total$/.test(line)) this.listing_complete = false;
+        return {terminal:false,acknowledged:false};
+      }
       if (line === 'Begin file list') { if (this.listing || this.listing_ended) this.listing_complete = false; this.listing = true; return {terminal:false,acknowledged:false}; }
       if (line === 'End file list') { if (!this.listing || this.listing_ended) this.listing_complete = false; this.listing_ended = this.listing; this.listing = false; return {terminal:false,acknowledged:false}; }
       if (this.listing) {
@@ -70,7 +93,7 @@ export class ResponseAssembler {
     if ((line === '!!' || line === 'error:Alarm lock') && !(generation === 'v2' && this.kind === 'jog')) return {terminal:true,acknowledged:false,result:{ok:false,error:machine_error('command_rejected','Controller alarm lock rejected command')}};
     if (generation === 'v2' && (line === 'error:Invalid statement' || line.startsWith('error:Unsupported command - ') || line === 'Entering Alarm/Halt state')) return {terminal:true,acknowledged:false,result:{ok:false,error:machine_error('command_rejected','Controller rejected command without trailing acknowledgment')}};
     const lower = line.toLowerCase();
-    if (lower.startsWith('error:') || lower.startsWith('error ') || line === '!!' || lower.startsWith('file.open failed') || lower.startsWith('no file loaded') || lower.startsWith('currently printing') || /^(?:warning: )?.* command .*ignored/.test(lower)) this.error = machine_error('command_rejected','Firmware rejected operation; raw text withheld');
+    if (lower.startsWith('error:') || lower.startsWith('error ') || line === '!!' || lower.startsWith('file.open failed') || lower.startsWith('no file loaded') || lower.startsWith('currently printing') || /^(?:warning: )?.* command .*ignored/.test(lower)) this.error = machine_error('command_rejected','Controller rejected the request');
     if (this.kind === 'job_select' && line.startsWith('File opened:')) {
       // V1 reports the absolute SD path. V2 reports the relative path.
       const prefix = generation === 'v1' ? 'File opened:/sd/' : 'File opened:';
@@ -102,7 +125,7 @@ export class ResponseAssembler {
       return {terminal:true,acknowledged:ack,result};
     }
     if (this.kind === 'job_list') return {terminal:true,acknowledged:ack,result:{ok:true,value:listing_result(this.entries,this.listing_complete && this.listing_ended)}};
-    if (this.kind === 'job_select' && !this.selected) return {terminal:true,acknowledged:ack,result:{ok:false,error:machine_error('malformed_response','Selection acknowledgment lacks File selected evidence')}};
+    if (this.kind === 'job_select' && !this.selected) return {terminal:true,acknowledged:ack,result:{ok:false,error:machine_error('malformed_response','The controller did not confirm file selection. Check the selected file before starting.')}};
     if (this.kind === 'job_select' && this.opened_file)
       return {terminal:true,acknowledged:ack,result:{ok:true,value:{operation:this.kind,observed:this.observed,
         opened_path:this.opened_file.path,opened_bytes:this.opened_file.bytes}}};

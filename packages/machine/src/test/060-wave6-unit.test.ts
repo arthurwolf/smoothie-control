@@ -2,6 +2,7 @@ import {describe,expect,it} from 'bun:test';
 import type {MachineConfig,MachineIntent,OutputMapping} from '@smoothie-control/contracts';
 import {TelemetryStore} from '../telemetry_store';
 import {serialize} from '../protocol/gcode_serializer';
+import {parse_interface_profile} from '../interface_profile';
 import {create_machine_service} from '../service';
 import {effective_capabilities} from '../capabilities';
 import {config,harness,writes,completions} from './harness';
@@ -26,6 +27,34 @@ describe('bounded linear jog',()=>{
   });
   it('rejects a feed rounded above the configured limit',()=>{
     expect(text(c,{...jog,feed_rate:60.0000006})).toBe('out_of_range');
+  });
+});
+
+describe('single-tool filament feed',()=>{
+  const hotend: OutputMapping = {id:'T',kind:'heater',unit:'celsius',min:0,max:260,readable:true,tool:0,write:{on_code:'M104',parameter:'S'}};
+  const build = 'feed-fixture';
+  const c = xyz({'jog.extruder':true},{firmware_version:build,units:{x:'mm',y:'mm',z:'mm',T:'celsius'},output_map:[hotend]});
+  const setup = parse_interface_profile('[extruder]\nprimary.enable=true', c.profile, 'fixture');
+  const actual = {value:199,unit:'celsius',observed_at:100,validity:'known'} as const;
+  const target = {...actual,value:200};
+  const snapshot = {...idle(c).export_snapshot(),timestamp:100,connection_state:'connected' as const,job:{state:'idle'},
+    temperatures:{T:actual},targets:{T:target},interface_profile:setup};
+  const move = {kind:'jog',axis:'E',delta:1,feed_rate:60} as const;
+  it.each([-5,-1,1,5])('should send one signed %i mm E jog on a verified hot V2',delta=>{
+    const result = serialize(c,{...move,delta},snapshot,build);
+    expect(result.ok && result.value.map(command=>command.text)).toEqual(['$J -r E'+delta+' F60\n']);
+  });
+  it('should reject stale, cold, ambiguous, busy and unsupported moves',()=>{
+    for (const change of [
+      {targets:{}},{targets:{T:{...target,validity:'stale' as const}}},{targets:{T:{...target,observed_at:99}}},
+      {temperatures:{T:{...actual,value:22}}},{temperatures:{T:{...actual,value:180}}},
+      {interface_profile:{...setup,tool_count:2}},{machine_state:'Jog'},{job:{state:'paused'}},{job:{state:'unknown'}},
+    ]) expect(serialize(c,move,{...snapshot,...change},build).ok).toBe(false);
+    expect(serialize(c,move,snapshot,'other').ok).toBe(false);
+    expect(serialize(c,{...move,delta:10},snapshot,build).ok).toBe(false);
+    expect(serialize(c,{...move,feed_rate:120},snapshot,build).ok).toBe(false);
+    expect(serialize({...c,profile:{...c.profile,firmware_generation:'v1'}},move,snapshot,build).ok).toBe(false);
+    expect(effective_capabilities({...c.profile,output_map:[{...hotend,readable:false}]})['jog.extruder']).toBe(false);
   });
 });
 

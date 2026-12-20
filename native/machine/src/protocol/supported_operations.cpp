@@ -27,6 +27,7 @@ std::vector<OperationSpec> supported_operations(){return {
  {"set_z_offset","z_offset","Endstops M206 home offset","Home offset accepted; takes effect at the next homing cycle",true},
  {"set_tool","tool","ToolManager T<n>","Tool select accepted; no tool-presence proof",true},
  {"set_work_offset","work_offset","Robot G54-G59.3 / G10 L20 P<n>","Work coordinate system command accepted; no position proof",true},
+ {"unlock","console","Smoothieware M999 halt reset","Controller acknowledged unlock; machine state requires fresh telemetry",true},
  {"console_command","console","Single-line console dispatcher","Privileged command handler replied; command conservatively mutating",true}
 };}
 }

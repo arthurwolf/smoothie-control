@@ -74,6 +74,10 @@ Result<std::vector<MachineEffect>> PortableMachineService::dispatch_impl(const M
    reported_firmware_version_&&!reported_firmware_version_->empty()&&reported_firmware_version_==config_.profile.firmware_version;
   auto& coordinated=snapshot.capabilities["move_absolute_xy"];
   coordinated=coordinated&&verified_build;
+  if(capability(config_.profile,"jog.extruder")){
+   snapshot.capabilities["jog.extruder.verified"]=verified_build;
+   snapshot.capabilities["jog.extruder.ready"]=verified_build&&filament_ready(config_.profile,snapshot);
+  }
   if(capability(config_.profile,"jog.rotary")){
    auto& rotary=snapshot.capabilities["jog.rotary"];
    rotary=rotary&&verified_build;
@@ -153,7 +157,7 @@ void PortableMachineService::pump(){
   wire_text=std::move(validated.value[op->index].text);
  }
  auto key=allocate_wire_key();if(!key){finish_operation(failed("resource_exhausted","Wire identifiers exhausted"),DeliveryState::not_sent);return;}
- op->receipt_received=false;op->wire_key=key;op->submitted_at=now_;op->delivery=DeliveryState::outcome_unknown;op->response=ResponseAssembler(command.response_kind,service_limits(config_).max_response,service_limits(config_).max_entries);
+ op->receipt_received=false;op->wire_key=key;op->submitted_at=now_;op->delivery=DeliveryState::outcome_unknown;op->response=ResponseAssembler(command.response_kind,service_limits(config_).max_response,service_limits(config_).max_entries,command.text);
  decoder_.file_transfer(command.response_kind=="machine_config");
  if(command.response_kind=="job_list"){telemetry_.snapshot.job_listing=MachineJobListing{};dirty_=true;}
  if(command.response_kind=="job_select"){
@@ -163,6 +167,11 @@ void PortableMachineService::pump(){
   dirty_=true;
  }
  if(command.response_kind=="job_progress"||command.mutating)telemetry_.playback_idle_observed_at.reset();
+ // A heater command retires the previous target even before acknowledgement.
+ if(op->parent&&op->parent->intent.kind==MachineIntent::Kind::set_output&&capability(config_.profile,"jog.extruder")){
+  telemetry_.temperature_targets.erase(op->parent->intent.output_id);
+  dirty_=true;
+ }
  if(command.response_kind=="machine_config"){telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.interface_profile.status="loading";telemetry_.snapshot.interface_profile.source=command.text.find("config.ini")!=std::string::npos?"/sd/config.ini":command.text.find("config.txt")!=std::string::npos?"/sd/config.txt":"/sd/config";dirty_=true;}
  if(op->parent){using K=MachineIntent::Kind;const auto kind=op->parent->intent.kind;if(kind==K::home||kind==K::jog||kind==K::move_absolute_xy||kind==K::job_start||kind==K::job_resume||kind==K::job_cancel||kind==K::stop||kind==K::console_command||kind==K::set_babystep||kind==K::set_work_offset){telemetry_.invalidate_motion(kind==K::jog);dirty_=true;}const char* state=kind==K::job_start?"starting":kind==K::job_pause?"pause_requested":kind==K::job_resume?"resume_requested":kind==K::job_cancel?"cancelling":nullptr;if(state){telemetry_.snapshot.job.state=state;dirty_=true;}}
  Bytes bytes(wire_text.begin(),wire_text.end());
@@ -188,12 +197,14 @@ void PortableMachineService::drain(){
    if(line=="Welcome to Smoothie"&&(!command||!command->mutating)){greeting_ack_pending_=true;continue;}
   }
   if((!command||(command->response_kind!="job_list"&&command->response_kind!="machine_config"))&&(line=="start"||starts(line,"Welcome to Smoothie")||starts(line,"Smoothie v"))){fault(error("controller_restarted","Startup report retired command ownership"));return;}
-  const bool observed=command&&(command->response_kind=="job_list"||command->response_kind=="machine_config")?false:telemetry_.observe(line,command?command->response_kind:"",now_);dirty_=dirty_||observed;if(!op||!op->wire_key||!command)continue;
+  // V2 ls entries have metadata prefixes; bare alarm lines cannot be filenames. M20 and config remain ambiguous.
+  const bool ls_alarm=command&&command->response_kind=="job_list"&&starts(command->text,"ls /sd")&&(line=="!!"||line=="Entering Alarm/Halt state"||starts(line,"ok Emergency Stop Requested")||starts(line,"ALARM:")||starts(line,"error:Alarm lock"));
+  const bool observed=command&&(command->response_kind=="job_list"||command->response_kind=="machine_config")&&!ls_alarm?false:telemetry_.observe(line,command?command->response_kind:"",now_);dirty_=dirty_||observed;if(!op||!op->wire_key||!command)continue;
   auto reply=op->response.accept(line,config_.profile.firmware_generation,observed);if(!reply.terminal)continue;
   if(reply.result&&!reply.result->ok&&reply.result->error.code=="receive_overflow"){fault(reply.result->error);return;}
   if(command->response_kind=="job_list"&&reply.result&&reply.result->ok){
    MachineJobListing listing;listing.complete=op->response.listing_complete();
-   for(const auto& entry:op->response.listing_entries())listing.entries.push_back({entry.path,entry.kind,entry.selectable});
+   for(const auto& entry:op->response.listing_entries())listing.entries.push_back({entry.path,entry.kind,entry.selectable,entry.size?std::to_string(*entry.size):""});
    telemetry_.snapshot.job_listing=std::move(listing);dirty_=true;
   }
   if(command->response_kind=="machine_config"){
@@ -220,7 +231,7 @@ void PortableMachineService::drain(){
   if(!reply.result||!reply.result->ok){
    const bool retire_console=op->parent&&op->parent->intent.kind==MachineIntent::Kind::console_command;
    finish_operation(reply.result?std::move(*reply.result):failed("malformed_response","Missing matched result"),op->delivery);
-   if(retire_console){fault(error("console_channel_retired","Privileged console rejected; input-mode reconciliation and reconnect required"));return;}continue;
+   if(retire_console){fault(error("console_channel_retired","Console command rejected. Verify controller input mode before reconnecting."));return;}continue;
   }
   // No firmware query reports an output back: the accepted command is the only evidence of its state.
   if(command->response_kind=="set_output"&&op->parent&&op->parent->intent.kind==MachineIntent::Kind::set_output){
@@ -259,7 +270,7 @@ void PortableMachineService::drain(){
    if(intent.kind==K::job_cancel||intent.kind==K::console_command){telemetry_.snapshot.job=MachineJob{};if(intent.kind==K::job_cancel&&config_.profile.firmware_generation==MachineProfile::Generation::v2)telemetry_.snapshot.job.state="cancelling";telemetry_.snapshot.machine_state="unknown";dirty_=true;}
   }
   const bool retire_stop=op->parent&&op->parent->intent.kind==MachineIntent::Kind::stop;const bool retire_console=op->parent&&op->parent->intent.kind==MachineIntent::Kind::console_command;auto result=std::move(*reply.result);if(command->response_kind=="modal_state"||command->response_kind=="status"||command->response_kind=="position"||command->response_kind=="temperature"||command->response_kind=="endstops"||command->response_kind=="homing"||command->response_kind=="job_progress"||command->response_kind=="job_time")result=Result<JsonValue>::success(telemetry_.query_result(command->response_kind));
-  auto meaning=command->meaning;const auto delivery=op->delivery;finish_operation(std::move(result),delivery,std::move(meaning));if(retire_stop){fault(error("stop_channel_retired","Software halt reported; old reply tail retired before reconnect"));return;}if(retire_console){fault(error("console_channel_retired","Privileged console completed; input-mode reconciliation and reconnect required"));return;}
+  auto meaning=command->meaning;const auto delivery=op->delivery;finish_operation(std::move(result),delivery,std::move(meaning));if(retire_stop){fault(error("stop_channel_retired","Software halt reported; old reply tail retired before reconnect"));return;}if(retire_console){fault(error("console_channel_retired","Console request finished. Verify controller input mode before reconnecting."));return;}
  }
 }
 JsonValue PortableMachineService::refresh_result(const PendingOperation& op)const{
@@ -323,7 +334,10 @@ void PortableMachineService::tick(){
  }
  for(auto it=arbiter_.queue.begin();it!=arbiter_.queue.end();){if(now_-it->enqueued_at>=config_.limits.read_timeout_ms){if(it->parent)complete(*it->parent,failed("deadline_expired","Queued request expired before delivery"),DeliveryState::not_sent);it=arbiter_.queue.erase(it);}else ++it;}
  if(telemetry_.snapshot.connection_state!=Connection::connected||!arbiter_.queue.empty()||arbiter_.active)return;
- const auto& state=telemetry_.snapshot.machine_state;const bool running=telemetry_.snapshot.job.state=="running"||state=="Run"||state=="Home"||state=="Jog"||state=="Hold"||starts(state,"Run:")||starts(state,"Home:")||starts(state,"Jog:")||starts(state,"Hold:");auto interval=running?config_.telemetry_policy.running_poll_interval_ms:config_.telemetry_policy.idle_poll_interval_ms;auto query=polling_.due(now_,interval.value_or(config_.telemetry_policy.poll_interval_ms),query_kinds());if(!query||arbiter_.has_query(*query))return;MachineIntent intent;intent.kind=MachineIntent::Kind::query;intent.query_kind=*query;auto command=serialize(config_,intent,telemetry_.export_snapshot(),reported_firmware_version_);if(command.ok)arbiter_.enqueue(operation({},std::move(command.value)));
+ const auto& state=telemetry_.snapshot.machine_state;const bool running=telemetry_.snapshot.job.state=="running"||state=="Run"||state=="Home"||state=="Jog"||state=="Hold"||starts(state,"Run:")||starts(state,"Home:")||starts(state,"Jog:")||starts(state,"Hold:");auto interval=running?config_.telemetry_policy.running_poll_interval_ms:config_.telemetry_policy.idle_poll_interval_ms;const auto kinds=query_kinds();auto poll_interval=interval.value_or(config_.telemetry_policy.poll_interval_ms);
+ // One slot per poll: a full rotation through every query kind must fit inside the stale window, or the oldest readings (status included) expire between polls.
+ if(poll_interval!=0){poll_interval=std::min<std::uint64_t>(poll_interval,std::max<std::uint64_t>(100,config_.telemetry_policy.stale_after_ms/(kinds.size()+1)));}
+ auto query=polling_.due(now_,poll_interval,kinds);if(!query||arbiter_.has_query(*query))return;MachineIntent intent;intent.kind=MachineIntent::Kind::query;intent.query_kind=*query;auto command=serialize(config_,intent,telemetry_.export_snapshot(),reported_firmware_version_);if(command.ok)arbiter_.enqueue(operation({},std::move(command.value)));
 }
 }
 namespace smoothie_control {

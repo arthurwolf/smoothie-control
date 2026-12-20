@@ -4,7 +4,7 @@
 #include <regex>
 namespace smoothie_control::machine_detail {
 namespace {
-std::string operation_kind(const MachineIntent& intent){using K=MachineIntent::Kind;switch(intent.kind){case K::query:return intent.query_kind;case K::home:return "home";case K::jog:return "jog";case K::move_absolute_xy:return "move_absolute_xy";case K::set_output:return "set_output";case K::job_list:return "job_list";case K::job_select:return "job_select";case K::job_start:return "job_start";case K::job_pause:return "job_pause";case K::job_resume:return "job_resume";case K::job_cancel:return "job_cancel";case K::stop:return "stop";case K::set_override:return "set_override";case K::set_babystep:return "set_babystep";case K::set_z_offset:return "set_z_offset";case K::set_tool:return "set_tool";case K::set_work_offset:return "set_work_offset";case K::console_command:return "console_command";default:return "";}}
+std::string operation_kind(const MachineIntent& intent){using K=MachineIntent::Kind;switch(intent.kind){case K::query:return intent.query_kind;case K::home:return "home";case K::jog:return "jog";case K::move_absolute_xy:return "move_absolute_xy";case K::set_output:return "set_output";case K::job_list:return "job_list";case K::job_select:return "job_select";case K::job_start:return "job_start";case K::job_pause:return "job_pause";case K::job_resume:return "job_resume";case K::job_cancel:return "job_cancel";case K::stop:return "stop";case K::set_override:return "set_override";case K::set_babystep:return "set_babystep";case K::set_z_offset:return "set_z_offset";case K::set_tool:return "set_tool";case K::set_work_offset:return "set_work_offset";case K::console_command:return "console_command";case K::unlock:return "unlock";default:return "";}}
 bool idle_without_file(const MachineSnapshot& s){return s.machine_state=="Idle"&&s.timestamp!=0&&s.job.state!="running"&&s.job.state!="starting"&&s.job.state!="pause_requested"&&s.job.state!="resume_requested"&&s.job.state!="cancelling"&&s.job.state!="suspended"&&s.job.state!="paused";}
 Result<std::vector<WireCommand>> reject(const std::string& code,const std::string& message){return Result<std::vector<WireCommand>>::failure(error(code,message));}
 
@@ -26,6 +26,15 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
   auto grbl=config.profile.capabilities.find("protocol.grbl_mode");if(grbl==config.profile.capabilities.end())return reject("invalid_profile","Homing requires explicit protocol.grbl_mode");text=(grbl->second?"G28.2":"G28")+letters;break;
  }
  case K::jog:{
+  if(intent.axis=="E"&&capability(config.profile,"jog.extruder")){
+   if(!filament_hotend(config.profile))return reject("unsupported_operation","Filament requires a single mapped V2 hotend");
+   if(!reported_build||reported_build!=config.profile.firmware_version)return reject("firmware_identity_mismatch","Verify the configured firmware before feeding filament");
+   if(!filament_ready(config.profile,snapshot))return reject("busy","Check hotend readings, tool and idle state before feeding filament");
+   if((std::abs(intent.delta)!=1&&std::abs(intent.delta)!=5)||intent.feed_rate!=60)
+    return reject("out_of_range","Filament moves require 1 or 5 mm at 60 mm/min");
+   text="$J -r E"+std::to_string(int(intent.delta))+" F60";
+   break;
+  }
   auto axis=config.profile.axis_map.find(intent.axis);
   if(axis==config.profile.axis_map.end())return reject("invalid_axis","Unknown jog axis");
   const bool rotary_letter=axis->second=="A"||axis->second=="B"||axis->second=="C";
@@ -129,8 +138,18 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
   if(!std::isfinite(intent.value)||intent.value<mapping->min||intent.value>mapping->max)return reject("out_of_range","Output outside configured range");
   auto number=format_decimal(intent.value*dialect->scale);if(!number.ok)return Result<std::vector<WireCommand>>::failure(number.error);text=intent.value==0&&mapping->write.off_code?*mapping->write.off_code:mapping->write.on_code+" S"+number.value;break;
  }
- case K::job_list:{auto mode=config.profile.capabilities.find("protocol.grbl_mode");if(config.profile.firmware_generation==MachineProfile::Generation::v2&&(mode==config.profile.capabilities.end()||mode->second))return reject("unsupported_operation","M20 requires explicitly non-GRBL profile");text="M20";break;}
- case K::job_select:{auto path=board_path(intent.path,120,config.profile.firmware_generation);if(!path.ok)return Result<std::vector<WireCommand>>::failure(path.error);if(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused")return reject("busy","Abort active file workflow before selection");text="M23 "+path.value.relative;break;}
+ case K::job_list:{auto mode=config.profile.capabilities.find("protocol.grbl_mode");if(config.profile.firmware_generation==MachineProfile::Generation::v2&&(mode==config.profile.capabilities.end()||mode->second))return reject("unsupported_operation","M20 requires explicitly non-GRBL profile");text="M20";
+  if(!intent.path.empty()&&config.profile.firmware_generation==MachineProfile::Generation::v2){
+   auto directory=intent.path;
+   if(directory.back()=='/')directory.pop_back();
+   if(directory!="/sd"){
+    auto checked=board_path(directory,120,config.profile.firmware_generation);
+    if(!checked.ok||checked.value.absolute!=directory)return reject("unrepresentable_path","Expected an absolute SD directory");
+   }
+   text="ls "+directory;
+  }
+  break;}
+ case K::job_select:{auto path=board_path(intent.path,120,config.profile.firmware_generation);if(!path.ok)return Result<std::vector<WireCommand>>::failure(path.error);if(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused")return reject("busy","A job is already active. You can browse files now and select one after the job ends.");text="M23 "+path.value.relative;break;}
  case K::job_start:if(snapshot.job.state!="selected"||!snapshot.job.path)return reject("busy","Start requires acknowledged selection");if(!intent.path.empty()&&intent.path!=*snapshot.job.path)return reject("selection_changed","Reviewed program no longer matches controller selection");text="M24";break;
  case K::job_pause:if(snapshot.job.state!="running")return reject("busy","Pause requires observed running file");text="M25";break;
  case K::job_resume:if(snapshot.job.state!="paused"||!snapshot.job.path)return reject("busy","Resume requires observed M25 pause of selected file");text="M24";break;
@@ -176,6 +195,7 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
   std::set<std::string> unique;std::string letters;for(const auto& id:intent.zero_axes){auto axis=config.profile.axis_map.find(id);if(axis==config.profile.axis_map.end()||axis->second.size()!=1||std::string("XYZ").find(axis->second)==std::string::npos||!unique.insert(id).second)return reject("invalid_axis","Zeroing requires unique configured X, Y or Z axes");letters+=" "+axis->second+"0";}
   text="G10 L20 P"+std::to_string(static_cast<int>(intent.index))+letters;break;
  }
+ case K::unlock:if(snapshot.machine_state!="Alarm"&&snapshot.machine_state.rfind("Alarm:",0)!=0)return reject("invalid_state","Unlock requires an observed alarm");text="M999";break;
  case K::console_command:{
   if(intent.text.empty()||intent.text.size()>127)return reject("malformed_request","Console command length invalid");
   for(unsigned char c:intent.text)if(c<32||c>126||c==';'||c=='*'||c=='('||c==')')return reject("malformed_request","Console command contains forbidden delimiter");

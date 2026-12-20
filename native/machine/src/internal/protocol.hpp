@@ -40,12 +40,18 @@ public:
  bool buffered() const{return !pending_.empty()||!line_.empty()||carriage_return_;}
 };
 class ResponseAssembler {
- std::string config_text_;
+ std::string config_text_,directory_;
  std::optional<std::string> firmware_version_;
  std::optional<std::pair<std::string,std::uint64_t>> opened_file_;
  std::string kind_;std::size_t bytes_=0,max_bytes_=65536,max_entries_=256;bool listing_=false,listing_ended_=false,listing_complete_=true,selected_=false,observed_=false;std::vector<JobEntry> entries_;std::optional<ScError> error_;
 public:
- explicit ResponseAssembler(std::string kind="",std::size_t max_bytes=65536,std::size_t max_entries=256):kind_(std::move(kind)),max_bytes_(max_bytes),max_entries_(max_entries){}
+ explicit ResponseAssembler(std::string kind="",std::size_t max_bytes=65536,std::size_t max_entries=256,std::string wire=""):kind_(std::move(kind)),max_bytes_(max_bytes),max_entries_(max_entries){
+  if(kind_=="job_list"&&starts(wire,"ls /sd")){
+   if(wire.back()=='\n')wire.pop_back();
+   directory_=wire.substr(3);
+   if(directory_!="/sd")entries_.push_back({directory_.substr(0,directory_.rfind('/')+1),"directory",{},false});
+  }
+ }
  ReplyProgress accept(const std::string&,MachineProfile::Generation,bool observation);
  const std::vector<JobEntry>& listing_entries() const{return entries_;}
  bool listing_complete() const{return listing_complete_&&listing_ended_;}

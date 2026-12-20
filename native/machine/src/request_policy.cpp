@@ -22,6 +22,35 @@ Result<void> validate_request(const MachineRequest& request){
  if((intent.kind==K::query&&intent.query_kind.size()>64)||(intent.kind==K::console_command&&intent.text.size()>127)||((intent.kind==K::job_select||intent.kind==K::job_start||intent.kind==K::job_cancel)&&intent.path.size()>124))return Result<void>::failure(error("malformed_request","Intent text exceeds bounds"));
  return Result<void>::success();
 }
+// Only fixed captions are safe to include in operator diagnostics.
+static const char* operation_name(MachineIntent::Kind kind){
+ using K=MachineIntent::Kind;
+ switch(kind){
+  case K::connect:return "Connection";
+  case K::disconnect:return "Disconnect";
+  case K::refresh_status:return "Status refresh";
+  case K::query:return "Controller query";
+  case K::home:return "Reference axes";
+  case K::jog:return "Jog";
+  case K::move_absolute_xy:return "XY move";
+  case K::set_output:return "Output change";
+  case K::job_list:return "File listing";
+  case K::job_select:return "File selection";
+  case K::job_start:return "Start";
+  case K::job_pause:return "Pause";
+  case K::job_resume:return "Resume";
+  case K::job_cancel:return "Cancel job";
+  case K::stop:return "Stop";
+  case K::console_command:return "Console command";
+  case K::unlock:return "Unlock controller";
+  case K::set_override:return "Override";
+  case K::set_babystep:return "Live Z adjustment";
+  case K::set_z_offset:return "Home Z offset";
+  case K::set_tool:return "Tool selection";
+  case K::set_work_offset:return "Work offset";
+ }
+ return "Operation";
+}
 Result<void> authorize(const MachineConfig& config,const MachineRequest& request,std::uint64_t now){
  if(!valid_key(request.key)||!config.authorization_port||request.grant_ref.token.empty()||request.origin.session_id!=request.grant_ref.session_id)return Result<void>::failure(error("permission_denied","Missing or mismatched host authority"));
 #if defined(__cpp_exceptions)
@@ -29,7 +58,7 @@ Result<void> authorize(const MachineConfig& config,const MachineRequest& request
 #endif
  const auto decision=config.authorization_port->authorize(request.grant_ref,request.origin,request.intent,now);
  if(!decision.ok)return Result<void>::failure(error(decision.error.code,"Host authority rejected request"));
- if(!decision.value.allowed)return Result<void>::failure(error("permission_denied","Host denied operation"));
+ if(!decision.value.allowed)return Result<void>::failure(error("permission_denied",std::string(operation_name(request.intent.kind))+" denied. Check host permissions for this connection."));
  if(decision.value.expires_at&&(*decision.value.expires_at>9007199254740991ULL||*decision.value.expires_at<=now))return Result<void>::failure(error("authorization_expired","Host authority expired"));
  return Result<void>::success();
 #if defined(__cpp_exceptions)
