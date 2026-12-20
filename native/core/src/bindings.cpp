@@ -148,7 +148,30 @@ std::set<std::string> dependencies(const BindingExpression& e){
  return paths;
 }
 BindingCache::DrawParse BindingCache::parse_draw(const std::string& text,const Limits& limits){auto found=draw_parses->find(text);if(found!=draw_parses->end())return found->second;auto parsed=parse_binding(text,limits,BindingScope::draw);DrawParse result=parsed.ok?DrawParse::success(std::make_shared<const BindingExpression>(std::move(parsed.value))):DrawParse::failure(parsed.error);if(draw_parses->size()>=2048)draw_parses->clear();draw_parses->emplace(text,result);return result;}
-void BindingCache::invalidate(const std::vector<std::string>& paths){for(auto& kv:entries){for(const auto& dependency:kv.second.dependency_paths)for(const auto& path:paths)if(dependency==path||dependency.rfind(path+".",0)==0||path.rfind(dependency+".",0)==0)kv.second.dirty=true;}}
-BoundValue BindingCache::evaluate(const std::string& id,const std::string& text,const BindingSnapshot& s,const Limits& l){auto i=entries.find(id);if(i==entries.end()||i->second.text!=text){auto p=parse_binding(text,l);if(!p.ok)return {false,{},p.error};auto paths=dependencies(p.value);i=entries.insert_or_assign(id,Entry{std::move(p.value),{},true,std::move(paths),text}).first;}if(i->second.dirty){i->second.value=evaluate_binding(i->second.expression,s,l);i->second.dirty=false;}return i->second.value;}
+void BindingCache::invalidate(const std::vector<std::string>& paths){
+ // Do not detach a transaction's map unless a clean entry actually changes.
+ auto affected=[&](const auto& pair){
+  if(pair.second.dirty)return false;
+  for(const auto& dependency:pair.second.dependency_paths)for(const auto& path:paths)
+   if(dependency==path||dependency.rfind(path+".",0)==0||path.rfind(dependency+".",0)==0)return true;
+  return false;
+ };
+ if(std::none_of(entries->begin(),entries->end(),affected))return;
+ for(auto& pair:writable())if(affected(pair))pair.second.dirty=true;
+}
+BoundValue BindingCache::evaluate(const std::string& id,const std::string& text,const BindingSnapshot& s,const Limits& l){
+ auto existing=entries->find(id);
+ if(existing!=entries->end()&&existing->second.text==text&&!existing->second.dirty)return existing->second.value;
+ auto& map=writable();
+ auto i=map.find(id);
+ if(i==map.end()||i->second.text!=text){
+  auto p=parse_binding(text,l);if(!p.ok)return {false,{},p.error};
+  auto paths=dependencies(p.value);
+  i=map.insert_or_assign(id,Entry{std::move(p.value),{},true,std::move(paths),text}).first;
+ }
+ i->second.value=evaluate_binding(i->second.expression,s,l);
+ i->second.dirty=false;
+ return i->second.value;
+}
 Result<void> set_state(Object& store,std::uint64_t& revision,const std::string& key,const JsonValue& value,const Limits& l){if(key.empty()||key.size()>l.max_string_bytes||!valid_utf8(key)||key=="__proto__"||key=="prototype"||key=="constructor")return Result<void>::failure(sc_error("invalid_content","Invalid state key"));if(!store.count(key)&&store.size()>=l.max_mapping_properties)return Result<void>::failure(sc_error("limit_exceeded","State property budget exceeded"));auto v=validate_json(value,l);if(!v.ok)return v;auto old=store.find(key);if(old!=store.end()&&old->second==value)return Result<void>::success();if(revision>=9007199254740991ULL)return Result<void>::failure(sc_error("request_exhausted","State revision exhausted"));Object next=store;next[key]=value;auto bounded=validate_json(JsonValue(next),l);if(!bounded.ok)return bounded;store=std::move(next);revision++;return Result<void>::success();}
 }

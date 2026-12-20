@@ -10,10 +10,10 @@ const families = [
 ];
 
 const cases = families.flatMap(family => [
- [family, 800, 480, "rect", false],
- [family, 300, 200, "rect", true],
- [family, 640, 172, "rect", true],
- [family, 360, 360, "round", false],
+ [family, 800, 480, "rect"],
+ [family, 300, 200, "rect"],
+ [family, 640, 172, "rect"],
+ [family, 360, 360, "round"],
 ] as const).filter(([family, width, height]) => supported_size(family, width, height));
 
 const readiness = {
@@ -21,10 +21,10 @@ const readiness = {
  laser: ["Laser readiness", "Enclosure / material", "laser-material.yaml"],
  lathe: ["Turning readiness", "Turning setup", "turning.yaml"],
  plotter: ["Drawing readiness", "Media setup", "media.yaml"],
- printer: ["Print readiness", "Print", "run-printer.yaml"],
+ printer: ["Print readiness", "Print monitor", "run-printer.yaml"],
 } as const;
 
-it.each(cases)("%s at %i × %i (%s) keeps file selection, review and Start separate and displays an uncertain handoff", async (family, width, height, shape, short_job_browser) => {
+it.each(cases)("%s at %i × %i (%s) keeps file selection, review and Start separate and displays an uncertain handoff", async (family, width, height, shape) => {
  const viewport = { ...config().viewport, width, height, shape };
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport });
  const path = "/sd/reviewed.nc";
@@ -63,22 +63,47 @@ it.each(cases)("%s at %i × %i (%s) keeps file selection, review and Start separ
     .toContain(shared.path);
    loaded = await load(shared);
   }
-  expect(frame(loaded).nodes.some(node => node.id === "job-list-actions")).toBe(short_job_browser);
-  const highlighted = driver.send({ kind: "input", event: {
-   kind: "select_item", node_id: "controller_files", item_key: path, source: "pointer", timestamp: driver.now + 1, repeat: false,
+  const files_frame = frame(loaded);
+  expect(files_frame.nodes.some(node => node.id === "job-list-actions")).toBe(true);
+  const names = files_frame.nodes.find(node => node.id === "controller_files");
+  expect(names?.list_items?.[0]).toMatchObject({key: path, text: "reviewed.nc"});
+  // More and Play sit on each file row. Round displays outside the small set put them above the list, for the highlighted file.
+  const round = shape === "round" && family !== "universal-small";
+  const row_height = height <= 200 ? 40 : 56;
+  expect(names?.bounds.height).toBe(row_height);
+  for (const id of round ? ["file_more_button", "file_play_button"] : ["file_more", "file_play"]) {
+   const action = files_frame.nodes.find(node => node.id === id);
+   if (!action || !names) throw new Error(`Expected ${id} beside the file list`);
+   if (round) expect(action.bounds.y + action.bounds.height).toBeLessThanOrEqual(names.bounds.y);
+   else expect(action.bounds.y).toBe(names.bounds.y);
+   expect(action.bounds.width).toBeGreaterThanOrEqual(44);
+   expect(action.bounds.height).toBe(round ? 40 : row_height);
+  }
+  const tap_row = (node_id: string) => driver.send({ kind: "input", event: {
+   kind: "select_item", node_id, item_key: path, source: "pointer", timestamp: driver.now + 1, repeat: false,
   } });
-  expect(highlighted.some(effect => effect.kind === "machine_request")).toBe(false);
-  const highlighted_frame = frame(highlighted);
-  expect(highlighted_frame.nodes.find(node => node.a11y.label === "Select highlighted file")?.text)
-   .toBe(short_job_browser ? "Select file" : "Select highlighted file");
-  const selection = activate(highlighted_frame, "Select highlighted file").find(effect => effect.kind === "machine_request");
+  const press_button = (node_id: string) => {
+   driver.send({ kind: "input", event: { kind: "focus", node_id, source: "button", timestamp: driver.now + 1, repeat: false } });
+   return driver.send({ kind: "input", event: { kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false } });
+  };
+  const inspected = tap_row("controller_files");
+  expect(inspected.some(effect => effect.kind === "machine_request")).toBe(false);
+  expect(frame(inspected).nodes.some(node => node.text === path)).toBe(true);
+  const more = round ? press_button("file_more_button") : tap_row("file_more");
+  expect(more.some(effect => effect.kind === "machine_request")).toBe(false);
+  const selection = activate(frame(more), "Select file").find(effect => effect.kind === "machine_request");
   if (!selection) throw new Error("Expected one file selection request");
   expect(selection.intent).toEqual({ kind: "job_select", path });
   driver.send({ kind: "machine_completed", key: selection.key, delivery_state: "acknowledged", result: { ok: true, value: null } });
   const selected = frame(driver.send({ kind: "machine_snapshot", snapshot: { ...snapshot, job: { state: "selected", path } } }));
   expect(selected.nodes.find(node => node.a11y.label === "Review selected job")?.text)
-   .toBe(short_job_browser || shape === "round" && family !== "universal-small" ? "Review" : "Review selected job");
-  const review = activate(selected, "Review selected job");
+   .toBe("Review");
+  const inline = round ? press_button("file_play_button") : tap_row("file_play");
+  expect(inline.some(effect => effect.kind === "machine_request" || effect.kind === "read_content")).toBe(false);
+  expect(frame(inline).nodes.find(node => node.id === "file_start")?.interaction.enabled).toBe(true);
+  const returned = activate(frame(inline), "Back to files");
+  expect(returned.some(effect => effect.kind === "machine_request")).toBe(false);
+  const review = activate(frame(returned), "Review selected job");
   expect(review.some(effect => effect.kind === "machine_request")).toBe(false);
   const requested = review.find(effect => effect.kind === "read_content");
   if (!requested) throw new Error("Expected the Review job content request");
@@ -118,7 +143,7 @@ it.each(cases)("%s at %i × %i (%s) keeps file selection, review and Start separ
     entered = await load(relocated);
    }
    if (target === "run-printer.yaml") {
-    expect(frame(entered).nodes.some(node => node.text === "Print")).toBe(true);
+    expect(frame(entered).nodes.some(node => node.text === "Print monitor")).toBe(true);
    }
    const returned = driver.send({ kind: "input", event: { kind: "back", source: "button", timestamp: driver.now + 1, repeat: false } });
    expect(returned.some(effect => effect.kind === "machine_request")).toBe(false);
@@ -138,23 +163,22 @@ it.each(cases)("%s at %i × %i (%s) keeps file selection, review and Start separ
    }
    if (process === "laser") {
     expect(review_frame.nodes.some(node => node.text === "Reported door · closed")).toBe(true);
-    expect(review_frame.nodes.some(node => node.text === "Work coordinates · Unavailable")).toBe(true);
+    expect(review_frame.nodes.some(node => node.text === "Work system · No reading")).toBe(true);
     expect(review_frame.nodes.some(node => node.text === "Controller readings")).toBe(true);
-    expect(review_frame.nodes.some(node => node.text === "Physical checks")).toBe(true);
-    for (const [index, code] of [[1, "G54"], [6, "G59"], [2.5, "Unavailable"], [54, "Unavailable"]] as const) {
+    for (const [index, code] of [[1, "G54"], [6, "G59"], [2.5, "No reading"], [54, "No reading"]] as const) {
      const effects = driver.send({ kind: "machine_snapshot", snapshot: {
       ...snapshot, job: { state: "selected", path },
       work_offset: { value: index, unit: "index", observed_at: 1000, validity: "known" },
      } });
      expect(effects.some(effect => effect.kind === "machine_request")).toBe(false);
      review_frame = frame(effects);
-     expect(review_frame.nodes.some(node => node.text === `Work coordinates · ${code}`)).toBe(true);
+     expect(review_frame.nodes.some(node => node.text === `Work system · ${code}`)).toBe(true);
     }
    } else if (process !== "printer") {
-    expect(review_frame.nodes.some(node => node.text === "Reported work system index · Unavailable")).toBe(true);
+    expect(review_frame.nodes.some(node => node.text === "Work system · No reading")).toBe(true);
    } else {
     expect(review_frame.nodes.some(node => node.a11y.label === "Thermal controls")).toBe(false);
-    expect(review_frame.nodes.some(node => node.text?.includes("Inspect adhesion, nozzle clearance and the build surface."))).toBe(true);
+    expect(review_frame.nodes.some(node => node.text === "Surface · Material · Heat")).toBe(true);
    }
    review_frame = await visit_setup(action, target);
   } else {
@@ -205,7 +229,7 @@ it.each(cases)("%s at %i × %i (%s) keeps file selection, review and Start separ
    kind: "machine_completed", key: start.key, delivery_state: "outcome_unknown",
    result: { ok: false, error: { code: "timeout", message: "Synthetic acknowledgement loss", retryable: false } },
   }));
-  expect(uncertain.nodes.some(node => node.text?.includes("Start outcome unknown"))).toBe(true);
+  expect(uncertain.nodes.some(node => node.text?.includes("Start not confirmed"))).toBe(true);
   expect(uncertain.nodes.find(node => node.a11y.label === "Start selected job")?.interaction.enabled).toBe(false);
   const disconnected = driver.send({
    kind: "machine_snapshot", snapshot: { ...snapshot, connection_state: "disconnected", job: { state: "unknown" } },
@@ -249,7 +273,7 @@ it.each([["cnc", true], ["laser", false], ["printer", true], ["lathe", true]] as
    const unavailable = frame(driver.send({ kind: "machine_snapshot", snapshot: {
     ...snapshot, capabilities: {}, job_listing: { complete: false, entries: [] },
    } }));
-   expect(unavailable.nodes.some(node => node.text?.includes("File commands unavailable on this connection."))).toBe(true);
+   expect(unavailable.nodes.some(node => node.text?.includes("File commands unavailable"))).toBe(true);
    expect(unavailable.nodes.find(node => node.a11y.label === "Refresh files")?.interaction.enabled).toBe(false);
    const programs = unavailable.nodes.find(node => node.id === "local-programs-link");
    if (programs) {

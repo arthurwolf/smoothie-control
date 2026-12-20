@@ -46,6 +46,10 @@ A decoration node is an ordinary `RenderNode`:
   legacy arrow `key` events are not used by the browser host any more (it sends `focus_move`); in other schemes arrow `key` events keep the existing `Tab`-like behaviour.
 - Browser keys: arrows (cross: the 4 directions; encoder: ArrowUp/ArrowDown rotate, left/right ignored; two_button: any arrow = next),
   Space/Enter = click, Backspace/Escape = back.
+- On the focused browser surface without a simulated controller, arrows send `focus_move`.
+  Left and right retain `adjust` on number inputs, toggles, lists and interactive drawing surfaces.
+  Native text editing owns its cursor keys. Tab and Shift+Tab traverse controls sequentially and leave at either end.
+  A simulated encoder or two-button controller keeps its own key mapping above.
 
 ### 2.1 Reserved hint gutter (`content_inset_right`)
 

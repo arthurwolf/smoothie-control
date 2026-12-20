@@ -8,6 +8,8 @@ it('populates authored help from active bindings and never invokes illustrative 
  const bytes=new Uint8Array(await Bun.file(new URL('../../../../examples/shared-screens/gestures-v1/gesture-help.yaml',import.meta.url)).arrayBuffer());
  const opened=driver.send({kind:'content_loaded',key:read.key,path:read.path,bytes});const entries=frame(opened).nodes.find(node=>node.id==='gesture_help_entries');
  expect(entries?.list_items?.length).toBe(2);expect(entries?.list_items?.[0]?.text).toContain('Home');
+ const example=frame(opened).nodes.find(node=>node.id==='gesture_help_caption');
+ expect(example?.text).toBe('Example · Home · hold 900 ms');
  const effects=driver.send({kind:'input',event:{kind:'activate',timestamp:driver.now+1,source:'button',repeat:false}});
  expect(driver.runtime.get_snapshot().screen_path).toBe(read.path);expect([...opened,...effects].some(effect=>effect.kind==='read_content'||effect.kind==='machine_request')).toBe(false);
 });

@@ -332,10 +332,10 @@ static int run_interface(const std::string& dir, const std::string& entry, const
                 auto res = runtime->dispatch(ev); if (res.ok) for (auto& x : res.value) queue.push_back(std::move(x));
                 else std::fprintf(stderr, "dispatch: %s %s\n", res.error.code.c_str(), res.error.message.c_str());
             } else if (auto* r = std::get_if<Render>(&e)) {
-                if (machine && current_frame.screen_instance_id != r->frame.screen_instance_id)
+                if (machine && current_frame.screen_instance_id != r->frame().screen_instance_id)
                     machine->revoke_operator_requests();
-                current_frame = r->frame;
-                last = std::move(r->frame);
+                current_frame = r->frame();
+                last = std::move(r->frame());
             }
             else if (auto* w = std::get_if<SettingWrite>(&e)) {   // set_setting: the settings service persists it and replies with the authoritative root
                 if (sd && cfg.capabilities["target_pi"] && w->key == "controller_profile.connection") {
@@ -506,7 +506,7 @@ static int run_interface(const std::string& dir, const std::string& entry, const
                     continue;
                 }
                 if (sd) { auto outcome = sd->write(*w); if (outcome.switch_to) pending_switch = *outcome.switch_to;
-                    CoreEvent ev; ev.now_ms = ++now; ev.data = HostRootChanged{"settings", sd->settings_root(), std::move(outcome.rejected)};
+                    CoreEvent ev; ev.now_ms = ++now; ev.data = HostRootChanged{"settings", sd->settings_root(runtime->get_snapshot().interface_id.value_or("")), std::move(outcome.rejected)};
                     auto res = runtime->dispatch(ev); if (res.ok) for (auto& x : res.value) queue.push_back(std::move(x));
                     if (outcome.network_changed) {
                         if (auto network = sd->network_root()) {
@@ -796,7 +796,7 @@ static int run_interface(const std::string& dir, const std::string& entry, const
             return true;
         }
         const auto instance = runtime->get_snapshot().screen_instance_id;
-        if (!renderer.input_owner(instance, std::nullopt)) return true;
+        if (!renderer.alarm_overlay_visible() && !renderer.input_owner(instance, std::nullopt)) return true;
         if (renderer.content_input(input, [&, instance](InputEvent editor_input) {
                 if (runtime->get_snapshot().screen_instance_id == instance) dispatch_input(std::move(editor_input));
             })) return true;
@@ -838,7 +838,7 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         }
     };
     auto handle_key = [&](const linux_host::HostKey& key, bool live_evdev = false) {
-        const auto focus = renderer.dialog_entry_active()
+        const auto focus = !renderer.alarm_overlay_visible() && renderer.dialog_entry_active()
             ? linux_host::FocusInfo{linux_host::FocusInfo::Kind::modal_entry, {}}
             : focus_info();
         auto mapped = linux_host::map_key(key, focus, now, double(h));
@@ -881,7 +881,7 @@ static int run_interface(const std::string& dir, const std::string& entry, const
         runtime = std::move(fresh.value); last.reset(); renderer.theme_tokens(loaded.value.theme);
         { CoreEvent ev; ev.now_ms = ++now; ev.data = ThemeChanged{loaded.value.theme}; auto res = runtime->dispatch(ev); if (res.ok) drain(std::move(res.value)); }
         { CoreEvent ev; ev.now_ms = ++now; ev.data = CoreStart{id, loaded.value.entry_screen}; auto res = runtime->dispatch(ev); if (!res.ok) { std::fprintf(stderr, "start: %s\n", res.error.message.c_str()); return false; } drain(std::move(res.value)); }
-        { CoreEvent ev; ev.now_ms = ++now; ev.data = HostRootChanged{"settings", sd->settings_root(), {}}; auto res = runtime->dispatch(ev); if (res.ok) drain(std::move(res.value)); }
+        { CoreEvent ev; ev.now_ms = ++now; ev.data = HostRootChanged{"settings", sd->settings_root(id), {}}; auto res = runtime->dispatch(ev); if (res.ok) drain(std::move(res.value)); }
         if (cfg.capabilities["target_pi"]) refresh_program_library();
         if (!live_root.empty()) {
             auto result = runtime->dispatch(CoreEvent{++now, HostRootChanged{"live", live_root, {}}});

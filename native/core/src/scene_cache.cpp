@@ -136,7 +136,10 @@ bool reveal_focus(ScreenSession& screen, const SceneEnvironment& environment, co
                                        environment.generation, {}, {}};
             const auto measured = environment.config.measurement_port->measure_text(request);
             if (measured.ok && measured.value.height > 0) {
-                const double height = measured.value.height + 6;
+                const auto definition=definitions.find(id);
+                const bool equal_rows=definition!=definitions.end() &&
+                    definition->second->widget->extensions.count("smoothie-control:equal-rows");
+                const double height = equal_rows ? list->bounds.height / list->list_keys.size() : measured.value.height + 6;
                 const double offset = double(selected - list->list_keys.begin()) * height;
                 if (offset + height <= list->bounds.height)
                     row = Rect{list->bounds.x, list->bounds.y + offset, list->bounds.width, height};
@@ -181,6 +184,8 @@ Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& 
     geometry->draw_sites = std::move(record.draw_sites);
     geometry->style_sites = std::move(record.style_sites);
     geometry->scroll_metrics = std::move(record.scroll_metrics);
+    if (!geometry->scroll_metrics.empty())
+        geometry->scroll_index.build(scene.frame.nodes, geometry->content_count, *scene.definitions);
     geometry->focus_order = focus_order(scene.frame, *scene.definitions);
     geometry->diagnostics = scene.diagnostics;
 
@@ -267,9 +272,18 @@ std::optional<ProducedScene> restamp_scene(ScreenSession& screen, const SceneEnv
     std::sort(touched.begin(), touched.end());
     touched.erase(std::unique(touched.begin(), touched.end()), touched.end());
 
-    // The decoration layer (key hints, scroll-more blips) follows focus and the clock: always rebuilt.
-    for (auto& decoration : build_decorations(frame.nodes, geometry.hidden, *screen.definitions, environment.config.controls, environment.now_ms,
-                                              screen.input.focus_id, &geometry.focus_order)) {
+    // Hint geometry and glyphs depend on retained layout, focus and owner style.
+    // Append these after computing scroll indicators to keep the content prefix intact.
+    const bool keep_hints = frame.focus_id == previous.focus_id && touched.empty();
+    const auto controls = keep_hints ? ControlScheme::none : environment.config.controls;
+    auto decorations = build_decorations(frame.nodes, geometry.hidden, *screen.definitions, controls, environment.now_ms,
+                                         screen.input.focus_id, &geometry.focus_order);
+    if (keep_hints) {
+        for (auto i = geometry.content_count; i < previous.nodes.size(); ++i) {
+            if (previous.nodes[i].id.rfind("~hint.", 0) == 0) frame.nodes.push_back(previous.nodes[i]);
+        }
+    }
+    for (auto& decoration : decorations) {
         frame.nodes.push_back(std::move(decoration));
     }
     frame.dirty_regions = restamp_dirty_regions(previous, frame, geometry.content_count, touched, environment.config.limits);
@@ -451,6 +465,9 @@ void commit_scene(ScreenSession& screen, ProducedScene& scene) {
         frame.focus_id.reset();
         for (auto& node : frame.nodes) node.interaction.focused = false;
     }
+    screen.has_more = std::any_of(frame.nodes.begin(), frame.nodes.end(), [](const auto& node) {
+        return node.decoration && node.id.rfind("~more.", 0) == 0;
+    });
     apply_focus_contrast(frame);
     screen.frame = std::make_shared<const RenderFrame>(std::move(frame));
     if (scene_cache_enabled) {

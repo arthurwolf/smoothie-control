@@ -33,7 +33,7 @@ public:
 
     // Authoritative "settings" root published to the engine: registry values, the interface list, and the
     // gestures/favorites views.
-    JsonValue settings_root() const;
+    JsonValue settings_root(const std::string& active) const;
     std::optional<JsonValue> network_root() const;
     JsonValue program_library_root() const;
     std::string program_library_path() const;

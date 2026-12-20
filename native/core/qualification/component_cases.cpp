@@ -92,6 +92,9 @@ JsonValue node_json(const RenderNode& n){
  if(n.interactive)o["interactive"]=true;
  if(n.decoration)o["decoration"]=true;
  if(n.content_inset_right>0)o["content_inset_right"]=n.content_inset_right;
+ if(n.font_size>0)o["font_size"]=n.font_size;
+ if(n.icon_stack)o["icon_stack"]=true;
+ if(n.text_rotation)o["text_rotation"]=double(n.text_rotation);
  if(n.label_box)o["label_box"]=Object{{"x",n.label_box->x},{"y",n.label_box->y},{"width",n.label_box->width},{"height",n.label_box->height}};
  if(n.icon_box)o["icon_box"]=Object{{"x",n.icon_box->x},{"y",n.icon_box->y},{"width",n.icon_box->width},{"height",n.icon_box->height}};
  return o;}
@@ -200,7 +203,7 @@ std::string run_fixture(const Object& fixture,const Limits& limits){
    const std::uint64_t at_ms=std::uint64_t(number_of(need(fields,"timestamp")));
    Result<std::vector<CoreEffect>> dispatched=kind=="tick"?runtime->dispatch(CoreEvent{at_ms,Tick{}}):kind=="machine_snapshot"?runtime->dispatch(CoreEvent{at_ms,CoreMachineSnapshot{snapshot_from(need(fields,"snapshot"))}}):kind=="controls_changed"?runtime->dispatch(CoreEvent{at_ms,ControlsChanged{scheme_of(text_of(need(fields,"scheme")))}}):[&]{auto event=event_of(raw);return runtime->dispatch(CoreEvent{event.timestamp,CoreInput{event}});}();
    auto produced=require(std::move(dispatched),name+" "+kind);for(auto& effect:produced)effects.push_back(std::move(effect));}
-  const RenderFrame* frame=nullptr;Array projected;for(const auto& effect:effects){if(auto render=std::get_if<Render>(&effect))frame=&render->frame;else if(is_projected(effect))projected.push_back(project_effect(effect));}
+  const RenderFrame* frame=nullptr;Array projected;for(const auto& effect:effects){if(auto render=std::get_if<Render>(&effect))frame=&render->frame();else if(is_projected(effect))projected.push_back(project_effect(effect));}
   std::string where;const JsonValue& frame_expected=need(expected,"frame");
   if(std::holds_alternative<std::nullptr_t>(frame_expected.data)){if(frame)return at+": unexpected render frame";}
   else{if(!frame)return at+": expected a render frame, none produced ("+json_text(JsonValue(projected)).substr(0,160)+")";if(!same(frame_expected,frame_json(*frame),at+".frame",where))return where;}

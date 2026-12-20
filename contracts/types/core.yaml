@@ -147,7 +147,7 @@ types:
     cpp: "struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string interface_id;std::optional<std::map<std::string,std::string>> screen_arguments=std::nullopt;std::optional<std::string> cached_screen_source_sha256=std::nullopt;/** The read is a theme document (a screen theme or a theme parent), not a screen. */bool theme=false;};"
   - name: Render
     only: cpp
-    cpp: "struct Render {RenderFrame frame;};"
+    cpp: "struct Render {std::shared_ptr<const RenderFrame> shared; explicit Render(std::shared_ptr<const RenderFrame> f):shared(std::move(f)){} explicit Render(RenderFrame f={}):shared(std::make_shared<const RenderFrame>(std::move(f))){} const RenderFrame& frame()const{return *shared;}};"
   - name: CorePluginRequest
     only: cpp
     cpp: "struct CorePluginRequest {RequestKey key;PluginRequest request;};"

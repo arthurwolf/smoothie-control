@@ -72,8 +72,8 @@ class ScreenCompilerCli(unittest.TestCase):
         self.assertTrue(all(l['bytes'] > 64 and l['pack'].endswith('.scpk') for l in results))
         self.assertEqual(lines[-1], {'type': 'summary', 'compiled': len(results), 'failed': 0})
         format_line = (self.card / 'compiled/FORMAT').read_text()
-        self.assertTrue(format_line.startswith('scpk 1 abi 4 registry '), format_line)
-        self.assertRegex(format_line.strip(), r'^scpk 1 abi 4 registry [0-9a-f]{64}$')
+        self.assertTrue(format_line.startswith('scpk '), format_line)
+        self.assertRegex(format_line.strip(), r'^scpk 5 abi 5 registry [0-9a-f]{64}$')
 
     def test_output_is_deterministic(self):
         self.assertEqual(self.run_cli('--target', 'round-360')[0], 0)

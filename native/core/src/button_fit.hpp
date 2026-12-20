@@ -118,7 +118,7 @@ inline void place(SceneResult& scene, const ScreenDefinition& screen, const Them
         // Check the untranslated caption so changing locale cannot promote a footer action.
         const auto& b = n.bounds;
         const auto& label = source->text;
-        if ((label == "Back" || label == "Setup" || label == "Stop" || label == "Refresh")
+        if ((label == "Back" || label == "Home" || label == "Setup" || label == "Stop" || label == "Refresh")
             && b.y + b.height > scene.frame.viewport.height * .87) continue;
         const double px = std::max({6., std::ceil(.055 * b.width), n.inset.left, n.inset.right});
         const double py = std::max({4., std::ceil(.12 * b.height), n.inset.top, n.inset.bottom});

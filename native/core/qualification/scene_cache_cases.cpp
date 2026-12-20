@@ -151,6 +151,14 @@ std::string one_line(std::string text) {
 
 Library fixture_library() {
     return {{"dashboard.yaml", one_line(dashboard_screen)},
+            {"visibility.yaml", one_line(R"JSON({
+              "schema_version":"0.1","id":"visibility","root":{"kind":"container","id":"root","children":[
+                {"kind":"text","id":"hidden","visible_when":"false","bindings":{"text":"screen.missing"}},
+                {"kind":"text","id":"unknown","visible_when":"screen.missing","text":"Unknown"},
+                {"kind":"text","id":"override","visible_when":"false","bindings":{"visible":"true"},"text":"Shown"},
+                {"kind":"text","id":"bound_hidden","bindings":{"visible":"false","text":"screen.missing"}},
+                {"kind":"text","id":"bound_unknown","bindings":{"visible":"screen.missing"},"text":"Hidden"}
+              ]}})JSON")},
             {"clock.yaml", one_line(clock_screen)},
             {"draw-static-time.yaml", one_line(static_draw_time_screen)},
             {"other.yaml", one_line(other_screen)},
@@ -322,7 +330,7 @@ class Host {
         Effects effects = std::move(result.value);
         for (const auto &effect : effects)
             if (const auto *render = std::get_if<Render>(&effect))
-                last_frame_ = render->frame;
+                last_frame_ = render->frame();
         return effects;
     }
 
@@ -465,7 +473,7 @@ std::string effects_difference(const Effects &cached, const Effects &reference) 
         if (cached[i].index() != reference[i].index())
             return "effect " + std::to_string(i) + " has a different kind";
         if (const auto *render = std::get_if<Render>(&cached[i])) {
-            const std::string difference = frame_difference(render->frame, std::get<Render>(reference[i]).frame);
+            const std::string difference = frame_difference(render->frame(), std::get<Render>(reference[i]).frame());
             if (!difference.empty())
                 return "render frame: " + difference;
         } else if (const auto *diagnostic = std::get_if<Diagnostic>(&cached[i])) {
@@ -606,7 +614,7 @@ std::string passes_message(const PassCounter &counter, const std::string &what) 
 const RenderFrame &rendered(const std::vector<Effects> &batches) {
     for (auto batch = batches.rbegin(); batch != batches.rend(); ++batch)
         if (const Render *render = find_effect<Render>(*batch))
-            return render->frame;
+            return render->frame();
     throw std::runtime_error("the dispatch produced no Render effect");
 }
 
@@ -857,6 +865,16 @@ int run_scene_cache_cases(const std::string &root) {
         check(find_node(*host->frame(), "laser_note") != nullptr, "the capability must reveal 'laser_note'");
     });
 
+    test("hidden rows are skipped but an explicit visibility binding wins", [&] {
+        auto host = cached_host(first_scenario());
+        host->start("visibility.yaml");
+        check(find_node(*host->frame(), "hidden") == nullptr, "false condition should hide the row");
+        check(find_node(*host->frame(), "unknown") == nullptr, "missing condition should hide the row");
+        check(find_node(*host->frame(), "override") != nullptr, "bound visibility should override the condition");
+        check(find_node(*host->frame(), "bound_hidden") == nullptr, "false bound visibility should hide the node");
+        check(find_node(*host->frame(), "bound_unknown") == nullptr, "unknown bound visibility should hide the node");
+    });
+
     test("a screen that reads the clock is never served from the retained layout", [&] {
         auto host = cached_host(first_scenario());
         host->start("clock.yaml");
@@ -977,6 +995,29 @@ int run_scene_cache_cases(const std::string &root) {
         }
     });
 
+    test("text layout changes invalidate once even with one damage slot", [&] {
+        RenderFrame before;
+        before.viewport.width = before.viewport.height = 100;
+        RenderNode node;
+        node.id = "label";
+        node.bounds = node.clip = {4, 5, 60, 25};
+        before.nodes.push_back(node);
+        Limits limits;
+        limits.max_dirty_regions = 1;
+        auto changed = [&](auto mutate) {
+            auto after = before;
+            mutate(after.nodes.front());
+            auto damage = dirty_regions(&before, after, limits);
+            check(damage.size() == 1 && damage.front().width == 60, "wrong damage for same bounds");
+        };
+        changed([](auto& n){n.text_wrap="word";});
+        changed([](auto& n){n.text_overflow="clip";});
+        changed([](auto& n){n.text_align="center";});
+        changed([](auto& n){n.text_max_lines=1;});
+        changed([](auto& n){n.text_rotation=90;});
+        changed([](auto& n){n.icon_stack=true;});
+    });
+
     // ---- text-measurement memo (src/text_memo.hpp) ----
 
     test("the memo answers a repeated request without asking the port", [&] {
@@ -1019,9 +1060,15 @@ int run_scene_cache_cases(const std::string &root) {
         check(port.text_requests == variants.size() + 1, "a changed text token reused an old answer");
         theme.text["body"] = TextToken{20, 400, 1.5};
         require(memo.measure(port, base, theme));
+        theme.text["body"].letter_spacing = 2;
+        require(memo.measure(port, base, theme));
+        theme.text["body"].uppercase = true;
+        require(memo.measure(port, base, theme));
+        theme.text["body"].mono = true;
+        require(memo.measure(port, base, theme));
         theme.text.erase("body");
         require(memo.measure(port, base, theme));
-        check(port.text_requests == variants.size() + 3, "a changed line height or a missing token reused an old answer");
+        check(port.text_requests == variants.size() + 6, "a changed line height or a missing token reused an old answer");
     });
 
     test("the memo never remembers a failure and bypasses long text", [&] {

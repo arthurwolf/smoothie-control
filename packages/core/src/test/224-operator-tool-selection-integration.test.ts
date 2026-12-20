@@ -2,7 +2,7 @@
 import { expect, it } from "bun:test";
 // Ours
 import { COMPONENT_REGISTRY, type InputEvent, type MachineSnapshot } from "@smoothie-control/contracts";
-import { config, Driver, frame, load_authored_screen } from "./runtime_helpers";
+import { config, deliver_authored, Driver, frame, load_authored_screen, request_controller_screen, supported_size } from "./runtime_helpers";
 
 const shared_tools = "shared/machine-v1/motion/tools.yaml";
 
@@ -17,7 +17,7 @@ const layouts = [
  [360, 360, "round", "button"],
  [172, 640, "rect", "encoder"],
 ] as const;
-const cases = families.flatMap(family => layouts.map(layout => [family, ...layout] as const));
+const cases = families.flatMap(family => layouts.filter(([width, height]) => supported_size(family, width, height)).map(layout => [family, ...layout] as const));
 const idle_snapshot: MachineSnapshot = {
  session_id: 1, connection_state: "connected", machine_state: "Idle", timestamp: 1000,
  capabilities: { tool: true }, axes: {}, outputs: {}, temperatures: {}, job: { state: "idle" }, alarms: [],
@@ -30,14 +30,7 @@ it.each(cases)("%s tool selection at %i × %i with %s display and %s input", asy
  const snapshot = idle_snapshot;
  try {
   driver.send({ kind: "machine_snapshot", snapshot });
-  const started = driver.send({ kind: "start", interface_id: family, entry_screen: "prepare.yaml" });
-  const prepare_content = started.find(effect => effect.kind === "read_content");
-  if (!prepare_content) throw new Error("Missing Prepare screen request");
-  const prepare_url = new URL(`../../../../examples/interface-sets/${family}/prepare.yaml`, import.meta.url);
-  const prepare_bytes = new Uint8Array(await Bun.file(prepare_url).arrayBuffer());
-  const prepare = frame(driver.send({
-   kind: "content_loaded", key: prepare_content.key, path: prepare_content.path, bytes: prepare_bytes,
-  }));
+  const prepare = frame(await deliver_authored(driver, request_controller_screen(driver, family, "prepare.yaml")));
   const tool_link = prepare.nodes.find(node => node.a11y.label === "Tool selection");
   if (!tool_link) throw new Error("Prepare must expose tool selection for controllers that support it");
   expect(frame(driver.send({ kind: "input", event: {
@@ -86,7 +79,7 @@ it.each(cases)("%s tool selection at %i × %i with %s display and %s input", asy
    kind: "machine_completed", key: request.key, delivery_state: "acknowledged",
    result: { ok: true, value: null },
   }));
-  expect(acknowledged.nodes.some(node => node.text === "Request accepted. Check readings.")).toBe(true);
+  expect(acknowledged.nodes.some(node => node.text === "Request accepted")).toBe(true);
   expect(acknowledged.nodes.some(node => node.text === "Controller reports T0")).toBe(true);
   const observed = frame(driver.send({ kind: "machine_snapshot", snapshot: {
    ...snapshot, timestamp: 1001, tool: { value: 1, unit: "index", observed_at: 1001, validity: "known" },
@@ -138,20 +131,21 @@ it.each(cases)("%s tool selection at %i × %i with %s display and %s input", asy
   if (!detail_request) throw new Error("Missing request for the reviewed tool");
   const short_rectangle = (width === 256 && height === 144) || (width === 640 && height === 172);
   if (short_rectangle) {
-   const disconnected_detail = frame(driver.send({ kind: "machine_snapshot", snapshot: {
-    ...snapshot, session_id: 2, connection_state: "disconnected", machine_state: "unknown",
+   const stale_detail = frame(driver.send({ kind: "machine_snapshot", snapshot: {
+    ...snapshot, timestamp: 1002, machine_state: "unknown",
+    tool: { value: 1, unit: "index", observed_at: 1001, validity: "stale" },
    } }));
-   const readback = disconnected_detail.nodes.find(node => node.text === "Unavailable");
-   if (!readback) throw new Error("Missing disconnected tool readback");
+   const readback = stale_detail.nodes.find(node => node.text === "No reading");
+   if (!readback) throw new Error("Missing stale tool readback");
    expect(readback.clip.height).toBeCloseTo(readback.bounds.height, 1);
-   expect(disconnected_detail.nodes.find(node => node.a11y.label === "Request tool 2")?.interaction.enabled).toBe(false);
+   expect(stale_detail.nodes.find(node => node.a11y.label === "Request tool 2")?.interaction.enabled).toBe(false);
   }
   const uncertain = frame(driver.send({
    kind: "machine_completed", key: detail_request.key, delivery_state: "outcome_unknown",
    result: { ok: false, error: { code: "timeout", message: "Synthetic reply loss", retryable: false } },
   }));
-  expect(uncertain.nodes.some(node => node.text === "Delivery unknown. Check controller before retrying.")).toBe(true);
-  const expected_readback = short_rectangle ? "Unavailable" : "T1";
+  expect(uncertain.nodes.some(node => node.text === "Delivery not confirmed")).toBe(true);
+  const expected_readback = short_rectangle ? "No reading" : "T1";
   expect(uncertain.nodes.some(node => node.text === expected_readback)).toBe(true);
   const back = driver.send({ kind: "input", event: {
    kind: "back", source, timestamp: driver.now + 1, repeat: false,
@@ -159,13 +153,26 @@ it.each(cases)("%s tool selection at %i × %i with %s display and %s input", asy
   expect(back.some(effect => effect.kind === "machine_request")).toBe(false);
   const returned = frame(back);
   expect(returned.focus_id).toBe(detail_link.id);
-  expect(returned.nodes.some(node => node.text === "Delivery unknown. Check controller before retrying.")).toBe(true);
-  const disconnected = frame(driver.send({ kind: "machine_snapshot", snapshot: {
+  expect(returned.nodes.some(node => node.text === "Delivery not confirmed")).toBe(true);
+  // Stale data keeps the authored screen visible. Losing the connection replaces it.
+  const stale_effects = driver.send({ kind: "machine_snapshot", snapshot: {
+   ...snapshot, timestamp: 1003, machine_state: "unknown",
+   tool: { value: 1, unit: "index", observed_at: 1000, validity: "stale" },
+  } });
+  expect(stale_effects.some(effect => effect.kind === "machine_request")).toBe(false);
+  const stale = frame(stale_effects);
+  expect(stale.nodes.some(node => node.text === "Current tool unavailable")).toBe(true);
+  const stale_controls = stale.nodes.filter(node => /^Select tool [0-3]$/u.test(node.a11y.label ?? ""));
+  expect(stale_controls).toHaveLength(4);
+  expect(stale_controls.every(node => !node.interaction.enabled)).toBe(true);
+  const offline = driver.send({ kind: "machine_snapshot", snapshot: {
    ...snapshot, session_id: 2, connection_state: "disconnected", machine_state: "unknown",
-  } }));
-  expect(disconnected.nodes.some(node => node.text === "Current tool unavailable")).toBe(true);
-  expect(disconnected.nodes.filter(node => /^Select tool [0-3]$/u.test(node.a11y.label ?? ""))
-   .every(node => !node.interaction.enabled)).toBe(true);
+  } });
+  expect(offline.some(effect => effect.kind === "machine_request")).toBe(false);
+  expect(driver.runtime.get_snapshot().screen_id).toBe("system_connection_recovery");
+  const disconnected = frame(offline);
+  expect(disconnected.nodes.some(node => node.a11y.label === "Retry connection")).toBe(true);
+  expect(disconnected.nodes.filter(node => /^Select tool [0-3]$/u.test(node.a11y.label ?? ""))).toHaveLength(0);
  } finally {
   driver.runtime.dispose();
  }

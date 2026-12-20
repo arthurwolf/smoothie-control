@@ -15,7 +15,7 @@ const viewports = [
  { width: 360, height: 360, shape: "round" },
 ] as const;
 const snapshot: MachineSnapshot = {
- session_id: 1, connection_state: "connected", machine_state: "Alarm", timestamp: 1000,
+ session_id: 1, connection_state: "connected", machine_state: "Hold", timestamp: 1000,
  capabilities: {}, axes: {}, outputs: {}, temperatures: {}, job: { state: "idle" },
  alarms: [{ code: "first", message: "Probe failed to trigger" }, { code: "last", message: "Inspect the probe connection" }],
 };

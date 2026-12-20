@@ -1,6 +1,6 @@
 import { expect, it } from "bun:test";
 import { COMPONENT_REGISTRY, type MachineSnapshot } from "@smoothie-control/contracts";
-import { config, deliver_authored, Driver, frame } from "./runtime_helpers";
+import { config, deliver_authored, Driver, frame, supported_size } from "./runtime_helpers";
 
 const families = [
  "cnc", "laser", "lathe", "marlin", "plotter", "printer", "prusa",
@@ -41,21 +41,21 @@ it.each(cases)("%s at %i px reports the latest Software Stop delivery", async (f
    kind: "machine_completed", key: newest, delivery_state: "not_sent",
    result: { ok: false, error: { code: "permission_denied", message: "Synthetic refusal", retryable: false } },
   }));
-  const refusal = denied.nodes.find(node => node.text === "Stop request not sent.");
+  const refusal = denied.nodes.find(node => node.text === "Stop request not sent");
   expect(refusal?.bounds.height).toBeGreaterThan(0);
   expect(refusal?.clip.height).toBe(refusal?.bounds.height);
   const late = frame(driver.send({ kind: "machine_completed", key: older, delivery_state: "acknowledged", result: { ok: true, value: null } }));
-  expect(late.nodes.some(node => node.text === "Stop request not sent.")).toBe(true);
+  expect(late.nodes.some(node => node.text === "Stop request not sent")).toBe(true);
 
   const unknown = frame(driver.send({
    kind: "machine_completed", key: submit(), delivery_state: "outcome_unknown",
    result: { ok: false, error: { code: "timeout", message: "Synthetic reply loss", retryable: false } },
   }));
-  expect(unknown.nodes.some(node => node.text === "Stop outcome unknown. Check the machine.")).toBe(true);
+  expect(unknown.nodes.some(node => node.text === "Stop not confirmed · check machine")).toBe(true);
   const acknowledged = frame(driver.send({
    kind: "machine_completed", key: submit(), delivery_state: "acknowledged", result: { ok: true, value: null },
   }));
-  expect(acknowledged.nodes.some(node => node.text === "Stop acknowledged. Verify motion and outputs.")).toBe(true);
+  expect(acknowledged.nodes.some(node => node.text === "Stop accepted · check motion and outputs")).toBe(true);
   expect(acknowledged.nodes.some(node => node.text === "Reported machine state: Run")).toBe(true);
  } finally {
   driver.runtime.dispose();

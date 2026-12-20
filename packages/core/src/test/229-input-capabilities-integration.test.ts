@@ -18,17 +18,18 @@ it.each([false, true])("uses the keyboard declaration and host fallback (host ke
     hotend_unit: "celsius", bed_unit: "", fan_unit: "", spindle_unit: "",
    },
   }});
-  const opened = await load_controller_screen(driver, "printer", "setpoint-hotend.yaml", "output-setpoint.yaml");
-  const has_enter_hint = (current: RenderFrame) => current.nodes.some(node => node.text?.startsWith("Press Enter"));
+  const editor = "shared/machine-v1/outputs/with-extruder/output-setpoint.yaml";
+  const opened = await load_controller_screen(driver, "printer", editor, editor);
+  const has_keyboard_hint = (current: RenderFrame) => current.nodes.some(node => node.text === "Draft · not sent");
   const declare = (keyboard: JsonValue) => frame(driver.send({
    kind: "host_root_changed", root: "settings", value: {inputs: {keyboard}},
   }));
-  expect(has_enter_hint(frame(opened))).toBe(keyboard_detected);
+  expect(has_keyboard_hint(frame(opened))).toBe(keyboard_detected);
   const without_keyboard = declare("unavailable");
-  expect(has_enter_hint(without_keyboard)).toBe(false);
-  expect(without_keyboard.nodes.some(node => node.text?.startsWith("Confirm the edited value"))).toBe(true);
-  expect(has_enter_hint(declare("available"))).toBe(true);
-  expect(has_enter_hint(declare("auto"))).toBe(keyboard_detected);
+  expect(has_keyboard_hint(without_keyboard)).toBe(false);
+  expect(without_keyboard.nodes.some(node => node.text === "Finish editing to enable Apply.")).toBe(true);
+  expect(has_keyboard_hint(declare("available"))).toBe(true);
+  expect(has_keyboard_hint(declare("auto"))).toBe(keyboard_detected);
  } finally {
   driver.runtime.dispose();
  }
@@ -39,9 +40,9 @@ it.each([
  [172, 640, "rect"],
  [240, 240, "round"],
  [480, 220, "rect"],
-] as const)("cycles the declaration on %i × %i %s displays", async (width, height, shape) => {
+] as const)("selects each declaration directly on %i × %i %s displays", async (width, height, shape) => {
  const driver = new Driver({
-  registry: COMPONENT_REGISTRY,
+  registry: COMPONENT_REGISTRY, capabilities: {input_keyboard: false},
   viewport: {...config().viewport, width, height, shape, orientation: height > width ? "portrait" : "landscape"},
  });
  try {
@@ -55,18 +56,32 @@ it.each([
   const tap = (current: RenderFrame, id: string) => {
    const node = current.nodes.find(item => item.id === id);
    if (!node) throw new Error(`Missing settings control ${id}`);
-   const {x, y, width, height} = node.bounds;
+   const {x, y, width, height} = node.clip;
    const coords = {x: x + width / 2, y: y + height / 2};
    driver.send({kind: "input", event: {kind: "pointer_down", id: 1, ...coords, source: "pointer", timestamp: driver.now, repeat: false}});
    return driver.send({kind: "input", event: {kind: "pointer_up", id: 1, ...coords, source: "pointer", timestamp: driver.now, repeat: false}});
   };
   let current = frame(loaded);
-  for (const [mode, label] of [["available", "Available"], ["unavailable", "Unavailable"], ["auto", "Auto"]]) {
-   const changed = tap(current, "input_keyboard");
+  expect(current.nodes.find(node => node.id === "input_keyboard")?.interaction.enabled).toBe(false);
+  for (const [mode, id, label] of [
+   ["available", "input_keyboard_available", "Forced on"],
+   ["unavailable", "input_keyboard_unavailable", "Forced off"],
+   ["auto", "input_keyboard", "Auto · not detected"],
+  ] as const) {
+   expect(current.nodes.find(node => node.id === id)?.interaction.enabled).toBe(true);
+   const changed = tap(current, id);
    expect(changed).toContainEqual({kind: "setting_write", key: "inputs.keyboard", value: mode});
    current = frame(changed);
-   expect(current.nodes.find(node => node.id === "input_keyboard")?.text).toBe(`Keyboard: ${label}`);
+   expect(current.nodes.find(node => node.id === id)?.interaction.enabled).toBe(false);
+   expect(current.nodes.find(node => node.id === "input_keyboard_status")?.text).toBe(`Keyboard · ${label}`);
   }
+  const revealed = frame(driver.send({kind: "input", event: {
+   kind: "focus", node_id: "input_gamepad_available", timestamp: driver.now + 1, source: "button", repeat: false,
+  }}));
+  expect(revealed.focus_id).toBe("input_gamepad_available");
+  const heading = revealed.nodes.find(node => node.id === "input_gamepad_status");
+  expect(heading?.clip.height).toBeGreaterThan(0);
+  expect(heading?.clip.height).toBe(heading?.bounds.height);
  } finally {
   driver.runtime.dispose();
  }

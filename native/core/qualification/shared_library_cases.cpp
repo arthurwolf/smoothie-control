@@ -26,7 +26,7 @@ bool network_label_fits(const std::string& root,bool legacy){
  JsonValue::Array entries{JsonValue::Object{{"ssid","ABCDEFGHIJKLMNOPQRSTUVWXYZ123456"},{"rssi",-83.0},{"secure",true}}};
  auto network=runtime.dispatch(CoreEvent{2,HostRootChanged{"network",JsonValue::Object{{"scanning",false},{"networks",entries}}, {}}});if(!network.ok)return false;
  auto loaded=runtime.dispatch(CoreEvent{3,ContentLoaded{key,path,bytes}});if(!loaded.ok){std::cerr<<"load "<<loaded.error.message<<'\n';return false;}
- for(const auto& e:loaded.value)if(auto render=std::get_if<Render>(&e))for(const auto& n:render->frame.nodes)if(n.id=="network_slot_0"&&n.text){
+ for(const auto& e:loaded.value)if(auto render=std::get_if<Render>(&e))for(const auto& n:render->frame().nodes)if(n.id=="network_slot_0"&&n.text){
   const auto per_line=std::max(1.0,std::floor((n.bounds.width-31.0)/8.0));
   std::cerr<<"Network row text="<<*n.text<<" width="<<n.bounds.width<<" height="<<n.bounds.height<<" wrap="<<n.text_wrap.value_or("absent")<<" required="<<16*std::ceil(n.text->size()/per_line)<<'\n';
   return n.text->find("ABCDEFGHIJKLMNOPQRSTUVWXYZ123456")!=std::string::npos&&n.text->find("-83 dBm *")!=std::string::npos&&n.text_wrap&&*n.text_wrap=="char"&&n.bounds.height>=16*std::ceil(n.text->size()/per_line);

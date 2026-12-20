@@ -7,6 +7,10 @@ const BASE64_DIGITS = new Map<string, number>([...BASE64_ALPHABET].map((characte
 
 /** Standard padded base64 of a byte array (portable across browsers, Bun and Electron). */
 export function bytes_to_base64(bytes: Uint8Array): string {
+    // Modern runtimes can encode the exact view in native code without building
+    // many temporary strings. Keep the portable path for older browsers.
+    const native = (bytes as Uint8Array & { toBase64?: () => string }).toBase64;
+    if (typeof native === "function") return native.call(bytes);
     let text = "";
     for (let index = 0; index < bytes.length; index += 3) {
         const a = bytes[index] ?? 0, b = bytes[index + 1] ?? 0, c = bytes[index + 2] ?? 0;
@@ -42,6 +46,8 @@ export function encode_wire(value: unknown): string {
 
 /** Parse a reply; {"$bytes": ...} objects become Uint8Array again. */
 export function decode_wire(text: string): unknown {
+    // JSON keys can escape any character as a Unicode sequence.
+    if (!text.includes('"$bytes"') && !text.includes("\\u")) return JSON.parse(text);
     return JSON.parse(text, (_key, item: unknown) => {
         if (item === null || typeof item !== "object" || Array.isArray(item)) return item;
         const record = item as Record<string, unknown>;

@@ -48,7 +48,7 @@ describe('screen compiler module', () => {
     test('lists board targets and the FORMAT line', async () => {
         const compiler = await load_screen_compiler();
         expect(compiler.board_targets).toContain('round-360');
-        expect(compiler.format_line).toMatch(/^scpk 1 abi \d+ registry [0-9a-f]{64}$/);
+        expect(compiler.format_line).toMatch(/^scpk 5 abi 5 registry [0-9a-f]{64}$/);
     });
 
     test('loads files requested by the compiler through an asynchronous reader', async () => {

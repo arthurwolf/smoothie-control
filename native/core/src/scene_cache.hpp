@@ -125,6 +125,7 @@ struct SceneGeometry {
     std::vector<HiddenSides> hidden;
     std::vector<DrawSite> draw_sites;
     std::vector<StyleSite> style_sites;
+    ScrollIndex scroll_index;
     std::vector<std::string> focus_order;  // identical for the content nodes of every restamp
     std::vector<ScError> diagnostics;      // measurement and drawing diagnostics, already capped
     ScrollMetricsMap scroll_metrics;       // window and extent per scroll container, for focus reveal

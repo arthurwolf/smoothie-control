@@ -143,6 +143,19 @@ void apply_content_boxes(RenderNode& n,const ThemeTokens& theme,const std::funct
   else if(box.height-line_height-2>=12){stacked=true;side=std::min(side,box.height-line_height-2);}
   else side=std::min(side,std::max(8.0,std::floor(box.width/3)));
  }
+ // A short round-display chord may only have room for the navigation
+ // symbol. Keep the accessible caption and the entire touch target.
+ if((text=="Back"||text=="Home"||text=="Stop") &&
+    (text_width>box.width||(!stacked&&side+gap+text_width>box.width))){
+  if(text_width<=box.width){
+   n.icon_box=Rect{box.x,box.y,0,0};
+   n.label_box=box;
+  }else{
+   n.icon_box=Rect{box.x+offset(side),box.y+std::floor((box.height-side)/2),side,side};
+   n.label_box=Rect{box.x,box.y,0,box.height};
+  }
+  return;
+ }
  if(stacked){
   gap=2;side=std::max(1.0,std::min(side,box.height-line_height-gap));
   // Icon and caption form one group centred in the box. A caption on one line takes only its own height, so the painter's centring inside the label box keeps the group centred; one that wraps or is cut takes the rest.

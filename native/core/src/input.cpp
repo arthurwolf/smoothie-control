@@ -75,7 +75,10 @@ std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,c
   if(!best||score<best_score){best=id;best_score=score;}}
  return best;}
 std::vector<std::string> focus_order(const RenderFrame& frame,const NodeDefinitions& defs){return focus_order(frame.nodes,defs);}
-std::vector<std::string> focus_order(const std::vector<RenderNode>& nodes,const NodeDefinitions& defs){struct Item{std::string id;double order;std::size_t source;};std::vector<Item> items;ScrolledOutCheck scrolled_out{nodes,defs,{},{}};for(std::size_t index=0;index<nodes.size();index++){const auto& n=nodes[index];if(!n.interaction.enabled||!interactive(n)||!scrolled_out.focusable(n))continue;auto d=defs.find(n.id);items.push_back({n.id,d==defs.end()?double(index):d->second->layout.focus_order.value_or(double(index)),index});}std::stable_sort(items.begin(),items.end(),[](const Item& a,const Item& b){return a.order<b.order;});std::vector<std::string> order;for(const auto& item:items)order.push_back(item.id);return order;}
+std::vector<std::string> focus_order(const std::vector<RenderNode>& nodes,const NodeDefinitions& defs){struct Item{std::string id;double order;std::size_t source;};std::vector<Item> items;ScrolledOutCheck scrolled_out{nodes,defs,{},{}};for(std::size_t index=0;index<nodes.size();index++){const auto& n=nodes[index];if(!n.interaction.enabled||!interactive(n)||!scrolled_out.focusable(n))continue;auto d=defs.find(n.id);
+ // A drawing that answers no event is a picture, not a control: keys and the encoder pass over it.
+ if(n.kind==PrimitiveKind::canvas&&d!=defs.end()&&d->second->events.empty())continue;
+ items.push_back({n.id,d==defs.end()?double(index):d->second->layout.focus_order.value_or(double(index)),index});}std::stable_sort(items.begin(),items.end(),[](const Item& a,const Item& b){return a.order<b.order;});std::vector<std::string> order;for(const auto& item:items)order.push_back(item.id);return order;}
 bool allows_context_hold(const InputEvent& event,const RenderFrame& frame,const NodeDefinitions& definitions){
  if(!in_pointer_region(frame.viewport,event.x,event.y))return false;
  auto node=hit(frame,event.x,event.y);
@@ -84,7 +87,30 @@ bool allows_context_hold(const InputEvent& event,const RenderFrame& frame,const 
  const auto definition=definitions.find(node->id);
  return definition==definitions.end()||!definition->second->events.count("press");
 }
-RoutedInput route_input(const InputEvent& e,const InputState& original,const RenderFrame& frame,const NodeDefinitions& defs,U32 instance,const ScrollMetricsMap* metrics,const std::map<std::string,ScrollOffset>& offsets){RoutedInput r;r.state=original;auto order=focus_order(frame,defs);if(r.state.focus_id&&std::find(order.begin(),order.end(),*r.state.focus_id)==order.end())r.state.focus_id.reset();auto focus=r.state.focus_id;using K=InputEvent::Kind;constexpr std::uint64_t long_press_ms=600,repeat_delay_ms=350,repeat_interval_ms=80;
+const ScrollIndex::Entry* ScrollIndex::find(const std::vector<RenderNode>& nodes,const std::string& id)const{
+ auto it=std::lower_bound(entries.begin(),entries.end(),id,[&](const Entry& entry,const std::string& key){return nodes[entry.node].id<key;});
+ return it!=entries.end()&&nodes[it->node].id==id?&*it:nullptr;
+}
+void ScrollIndex::build(const std::vector<RenderNode>& nodes,std::size_t count,const NodeDefinitions& definitions){
+ entries.clear();
+ entries.reserve(count);
+ for(std::size_t i=0;i<count;++i)entries.push_back({i,count});
+ std::sort(entries.begin(),entries.end(),[&](const Entry& a,const Entry& b){return nodes[a.node].id<nodes[b.node].id;});
+ for(const auto& [id,definition]:definitions){
+  auto parent=find(nodes,id);
+  if(!parent)continue;
+  for(const auto& child:definition->children){
+   if(auto item=find(nodes,child.id))entries[std::size_t(item-entries.data())].parent=parent->node;
+  }
+ }
+}
+RoutedInput route_input(const InputEvent& e,const InputState& original,const RenderFrame& frame,const NodeDefinitions& defs,U32 instance,const ScrollMetricsMap* metrics,const std::map<std::string,ScrollOffset>& offsets,const std::vector<std::string>* retained_order,const ScrollIndex* scroll_index){
+ RoutedInput r;r.state=original;
+ std::vector<std::string> computed;
+ if(!retained_order)computed=focus_order(frame,defs);
+ const auto& order=retained_order?*retained_order:computed;
+ if(r.state.focus_id&&std::find(order.begin(),order.end(),*r.state.focus_id)==order.end())r.state.focus_id.reset();
+ auto focus=r.state.focus_id;using K=InputEvent::Kind;constexpr std::uint64_t long_press_ms=600,repeat_delay_ms=350,repeat_interval_ms=80;
  bool repeatable=e.kind==K::focus_next||e.kind==K::focus_previous||e.kind==K::focus_move||e.kind==K::adjust||(e.kind==K::key&&e.pressed&&(e.key=="Tab"||e.key=="ArrowDown"||e.key=="ArrowRight"||e.key=="ArrowUp"||e.key=="ArrowLeft"));
  if(repeatable){auto signature=std::to_string(int(e.kind))+":"+std::to_string(int(e.source))+":"+(e.kind==K::key?e.key:e.kind==K::adjust?std::to_string(e.delta<0?-1:e.delta>0?1:0):e.kind==K::focus_move?std::string(e.direction==InputEvent::Direction::up?"up":e.direction==InputEvent::Direction::down?"down":e.direction==InputEvent::Direction::left?"left":"right"):std::string());auto& gate=r.state.repeat_gate;if(e.repeat){if(!gate||gate->signature!=signature||e.timestamp<gate->started_at||e.timestamp<gate->last_at||e.timestamp-gate->started_at<repeat_delay_ms||e.timestamp-gate->last_at<repeat_interval_ms)return r;gate->last_at=e.timestamp;}else gate=InputState::RepeatGate{signature,e.timestamp,e.timestamp};}else if(!e.repeat)r.state.repeat_gate.reset();
  const double joystick_axis=e.kind==K::joystick?(std::abs(e.y)>=std::abs(e.x)?e.y:e.x):0;
@@ -117,13 +143,17 @@ switch(e.kind){case K::pointer_down:if(!r.state.capture){auto n=hit(frame,e.x,e.
               std::abs(r.pointer->y-surface.start_y)>drag_threshold;
 }if(!e.repeat&&e.timestamp>=r.state.capture->started_at&&e.timestamp-r.state.capture->started_at<long_press_ms&&n&&n->id==r.state.capture->node_id&&r.state.capture->instance_id==instance&&!moved)r.activate_id=n->id;r.state.capture.reset();r.state.pressed_id.reset();}break;case K::pointer_cancel:{auto node=r.state.capture&&r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;if(r.state.capture&&r.state.capture->surface&&is_surface(node)){const auto& surface=*r.state.capture->surface;r.pointer=local(*node,node->bounds.x+surface.last_x,node->bounds.y+surface.last_y,surface.last_x,surface.last_y,PointerRoute::Phase::release,false);}r.state.capture.reset();r.state.pressed_id.reset();break;}case K::select_item:{auto def=defs.find(e.node_id);auto rendered=std::find_if(frame.nodes.begin(),frame.nodes.end(),[&](const RenderNode& n){return n.id==e.node_id;});if(def!=defs.end()&&def->second->kind==PrimitiveKind::list&&rendered!=frame.nodes.end()&&std::find(order.begin(),order.end(),e.node_id)!=order.end()&&std::find(rendered->list_keys.begin(),rendered->list_keys.end(),e.item_key)!=rendered->list_keys.end()){r.state.focus_id=e.node_id;r.select=std::make_pair(e.node_id,e.item_key);}break;}
  case K::scroll: {
-  std::map<std::string,std::string> parents;
-  for(const auto& entry:defs)for(const auto& child:entry.second->children)
-   if(defs.count(child.id))parents[child.id]=entry.first;
+  ScrollIndex fallback;
+  if(!scroll_index||scroll_index->entries.empty()){
+   fallback.build(frame.nodes,frame.nodes.size(),defs);
+   scroll_index=&fallback;
+  }
   auto id=e.node_id;
   for(std::size_t depth=0;depth<=defs.size();depth++){
-   const auto rendered=std::find_if(frame.nodes.begin(),frame.nodes.end(),[&](const RenderNode& n){return n.id==id;});
-   if(rendered==frame.nodes.end()||rendered->clip.width<=0||rendered->clip.height<=0)break;
+   const auto entry=scroll_index->find(frame.nodes,id);
+   if(!entry)break;
+   const auto* rendered=&frame.nodes[entry->node];
+   if(rendered->clip.width<=0||rendered->clip.height<=0)break;
    const auto def=defs.find(id);
    // A disabled child can cover the viewport. Let the wheel reach its
    // enabled scroller without routing focus or activation to that child.
@@ -131,9 +161,8 @@ switch(e.kind){case K::pointer_down:if(!r.state.capture){auto n=hit(frame,e.x,e.
     r.scroll=RoutedInput::Scroll{id,e.dx,e.dy};
     break;
    }
-   const auto parent=parents.find(id);
-   if(parent==parents.end())break;
-   id=parent->second;
+   if(entry->parent>=scroll_index->entries.size())break;
+   id=frame.nodes[entry->parent].id;
   }
   break;
  }
@@ -201,15 +230,18 @@ std::optional<std::string> follow_scroll_target(const std::vector<RenderNode>& n
  return best;}
 Result<JsonValue> adjust_value(const NodeDefinition& node,const JsonValue& current,double delta){if(!std::isfinite(delta))return Result<JsonValue>::failure(sc_error("invalid_content","Nonfinite adjustment"));if(node.kind==PrimitiveKind::toggle){auto b=std::get_if<bool>(&current.data);if(!b)return Result<JsonValue>::failure(sc_error("unknown_value","Toggle unknown"));return Result<JsonValue>::success(JsonValue(delta==0?*b:!*b));}if(node.kind==PrimitiveKind::number_input){auto n=std::get_if<double>(&current.data);if(!n)return Result<JsonValue>::failure(sc_error("unknown_value","Number unknown"));double value=*n+delta*node.widget->step.value_or(1);if(!std::isfinite(value)||std::abs(value)>9007199254740991.0)return Result<JsonValue>::failure(sc_error("arithmetic_error","Adjustment overflow"));return Result<JsonValue>::success(JsonValue(clamp(value,node.widget->min.value_or(-16777216),node.widget->max.value_or(16777216))));}if(node.kind==PrimitiveKind::list){if(node.widget->items.empty())return Result<JsonValue>::success({});auto selected=std::get_if<std::string>(&current.data);int old=-1;for(std::size_t i=0;i<node.widget->items.size();i++)if(selected&&node.widget->items[i].key==*selected)old=int(i);int at=std::max(0,std::min(int(node.widget->items.size())-1,(old<0?0:old)+(delta==0?0:delta<0?-1:1)));return Result<JsonValue>::success(JsonValue(node.widget->items[std::size_t(at)].key));}return Result<JsonValue>::failure(sc_error("invalid_content","Control is not adjustable"));}
 Result<double> commit_number(const std::string& text,const NodeDefinition& node){
- auto invalid=[](){return Result<double>::failure(sc_error("invalid_input","Numeric draft violates decimal, range or step constraints"));};
+ auto invalid=[](){return Result<double>::failure(sc_error("invalid_input","Enter a number"));};
+ const auto rejected=[](std::string message){return Result<double>::failure(sc_error("invalid_input",std::move(message)));};
  std::size_t p=0;if(p<text.size()&&text[p]=='-')p++;if(p==text.size())return invalid();
  if(text[p]=='0')p++;else if(text[p]>='1'&&text[p]<='9'){while(p<text.size()&&std::isdigit(static_cast<unsigned char>(text[p])))p++;}else return invalid();
  if(p<text.size()&&text[p]=='.'){auto start=++p;while(p<text.size()&&std::isdigit(static_cast<unsigned char>(text[p])))p++;if(start==p)return invalid();}
  if(p<text.size()&&(text[p]=='e'||text[p]=='E')){p++;if(p<text.size()&&(text[p]=='+'||text[p]=='-'))p++;auto start=p;while(p<text.size()&&std::isdigit(static_cast<unsigned char>(text[p])))p++;if(start==p)return invalid();}
  if(p!=text.size())return invalid();
  double value=0;auto parsed=std::from_chars(text.data(),text.data()+text.size(),value);
- if(parsed.ec!=std::errc()||parsed.ptr!=text.data()+text.size()||!std::isfinite(value)||std::abs(value)>9007199254740991.0||value<node.widget->min.value_or(-16777216)||value>node.widget->max.value_or(16777216))return invalid();
- double units=(value-node.widget->min.value_or(0))/node.widget->step.value_or(1);if(!std::isfinite(units)||std::abs(units-std::round(units))>1e-9*std::max(1.0,std::abs(units)))return invalid();return Result<double>::success(value);
+ if(parsed.ec!=std::errc()||parsed.ptr!=text.data()+text.size()||!std::isfinite(value)||std::abs(value)>9007199254740991.0)return invalid();
+ const double low=node.widget->min.value_or(-16777216),high=node.widget->max.value_or(16777216);
+ if(value<low||value>high)return rejected("Enter "+scalar_text(JsonValue(low))+" to "+scalar_text(JsonValue(high)));
+ double units=(value-node.widget->min.value_or(0))/node.widget->step.value_or(1);if(!std::isfinite(units)||std::abs(units-std::round(units))>1e-9*std::max(1.0,std::abs(units)))return rejected("Use steps of "+scalar_text(JsonValue(node.widget->step.value_or(1))));return Result<double>::success(value);
 }
 Result<TextDraft> edit_text(const TextDraft& state,const std::string& kind,const std::string& text,std::size_t max_length,std::size_t max_bytes){auto next=state;if(kind=="cancel"){next.draft=next.committed;next.composition.clear();next.is_composing=false;return Result<TextDraft>::success(next);}if(kind=="composition_start"){next.is_composing=true;next.composition.clear();return Result<TextDraft>::success(next);}if(kind=="composition_update")next.composition=text;else if(kind=="composition_end"||kind=="composition_replace"){if(kind=="composition_replace")next.draft=text;else next.draft+=text;next.composition.clear();next.is_composing=false;}else if(kind=="append")next.draft+=text;else if(kind=="replace")next.draft=text;else if(kind=="backspace"&&!next.draft.empty()){std::size_t at=next.draft.size()-1;while(at>0&&(static_cast<unsigned char>(next.draft[at])&0xc0)==0x80)at--;next.draft.resize(at);}else if(kind=="commit"){if(next.is_composing)return Result<TextDraft>::failure(sc_error("invalid_content","Composition unfinished"));next.committed=next.draft;}if(!valid_utf8(next.draft)||!valid_utf8(next.composition)||scalar_count(next.draft)>max_length||next.draft.size()+next.composition.size()>max_bytes)return Result<TextDraft>::failure(sc_error("limit_exceeded","Text edit exceeds bounds"));return Result<TextDraft>::success(next);}
 }

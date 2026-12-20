@@ -1,8 +1,8 @@
 // External
 import { expect, it } from "bun:test";
 // Ours
-import { COMPONENT_REGISTRY, failure, type CoreEffect, type MachineSnapshot, type RenderFrame } from "@smoothie-control/contracts";
-import { config, Driver, frame, load_authored_screen } from "./runtime_helpers";
+import { COMPONENT_REGISTRY, failure, type CoreEffect, type MachineSnapshot, type RenderFrame, type RenderNode } from "@smoothie-control/contracts";
+import { config, Driver, frame, load_authored_screen, request_controller_screen, supported_size } from "./runtime_helpers";
 
 const shared_work_offset = "shared/machine-v1/motion/work-offset.yaml";
 
@@ -10,7 +10,8 @@ const families = [
  "cnc", "laser", "lathe", "marlin", "plotter", "printer", "prusa",
  "smoothie-glcd", "universal", "universal-large", "universal-small",
 ];
-const cases = families.flatMap(family => [[family, 300, 200], [family, 319, 160], [family, 640, 172]] as const);
+const cases = families.flatMap(family => [[family, 300, 200], [family, 319, 160], [family, 640, 172]] as const)
+ .filter(([family, width, height]) => supported_size(family, width, height));
 
 /** Match the six coordinate-system controls without depending on generated node IDs. */
 function choices(rendered: RenderFrame) {
@@ -81,7 +82,9 @@ it.each([
    expect(focused.bounds.y + focused.bounds.height).toBeLessThanOrEqual(focused.clip.y + focused.clip.height + 0.02);
    exposed.add(label);
   }
-  expect([...exposed].sort()).toEqual(["Zero G54 X and Y", "Zero G54 X and Z", "Zero G54 Z"]);
+  expect([...exposed].sort()).toEqual(["Zero G54 X and Y", "Zero G54 Z"]);
+  // X and Z together belong to a machine without Y, such as a lathe.
+  expect(confirmation.nodes.some(node => node.a11y.label === "Zero G54 X and Z")).toBe(false);
   const activation = activate(confirmation, "Zero G54 Z");
   expect(activation.flatMap(effect =>
    effect.kind === "machine_request" ? [effect.intent] : []))
@@ -93,13 +96,40 @@ it.each([
    kind: "machine_completed", key: request.key, delivery_state: "not_sent",
    result: failure("fixture_denied", "Simulated host denied the zero-origin request"),
   }));
-  expect(denied.nodes.some(node => node.text === "Request not sent.")).toBe(true);
+  expect(denied.nodes.some(node => node.text === "Request not sent")).toBe(true);
   expect(denied.nodes.find(node => node.a11y.label === "Zero G54 Z")?.interaction.enabled).toBe(true);
   const disconnected = frame(driver.send({ kind: "machine_snapshot", snapshot: {
    ...snapshot, session_id: 2, connection_state: "disconnected", machine_state: "unknown",
   } }));
   expect(disconnected.nodes.some(node =>
    node.a11y.label === "Zero G54 Z" && node.interaction.enabled)).toBe(false);
+ } finally {
+  driver.runtime.dispose();
+ }
+});
+
+it.each([["lathe", true], ["lathe", false], ["universal-small", true]] as const)("%s with a declared lathe %p offers X and Z together", async (family, declared) => {
+ const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport: { ...config().viewport, width: 320, height: 240 } });
+ const observation = { value: 12, unit: "mm", observed_at: 1000, validity: "known" } as const;
+ try {
+  driver.send({ kind: "machine_snapshot", snapshot: {
+   session_id: 1, connection_state: "connected", machine_state: "Idle", timestamp: 1000,
+   capabilities: { work_offset: true }, configured_axes: { X: "radial", Z: "carriage" },
+   ...(declared ? { interface_profile: { lathe: true } } : {}),
+   axes: { radial: observation, carriage: observation }, work_axes: { radial: observation, carriage: observation },
+   outputs: {}, temperatures: {}, job: { state: "idle" }, alarms: [],
+   work_offset: { value: 1, unit: "index", observed_at: 1000, validity: "known" },
+  } });
+  const content_request = request_controller_screen(driver, family, "zero-confirm.yaml");
+  const confirmation = frame(await load_authored_screen(driver, content_request, shared_work_offset));
+  const pair = confirmation.nodes.find(node => node.a11y.label === "Zero G54 X and Z");
+  if (!pair) throw new Error("Missing the X and Z origin action");
+  expect(pair.interaction.enabled).toBe(true);
+  expect(confirmation.nodes.find(node => node.a11y.label === "Zero G54 X and Y")?.interaction.enabled ?? false).toBe(false);
+  driver.send({ kind: "input", event: { kind: "focus", node_id: pair.id, source: "button", timestamp: driver.now + 1, repeat: false } });
+  const activation = driver.send({ kind: "input", event: { kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false } });
+  expect(activation.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
+   .toEqual([{ kind: "set_work_offset", index: 1, zero_axes: ["radial", "carriage"] }]);
  } finally {
   driver.runtime.dispose();
  }
@@ -116,9 +146,7 @@ it.each(cases)("%s at %i × %i shows the active frame and gates coordinate syste
  };
  try {
   driver.send({ kind: "machine_snapshot", snapshot });
-  const content_request = driver.send({ kind: "start", interface_id: family, entry_screen: "work-offset.yaml" })
-   .find(effect => effect.kind === "read_content");
-  if (!content_request) throw new Error("Expected the Work offset content request");
+  const content_request = request_controller_screen(driver, family, "work-offset.yaml");
   const loaded = await load_authored_screen(driver, content_request, shared_work_offset);
   expect(loaded.some(effect => effect.kind === "machine_request")).toBe(false);
   const rendered = frame(loaded);
@@ -127,7 +155,8 @@ it.each(cases)("%s at %i × %i shows the active frame and gates coordinate syste
   expect(controls.map(node => node.a11y.label?.replace(", current", ""))).toEqual(["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3"]);
   expect([2, 3]).toContain(new Set(controls.map(node => node.bounds.y)).size);
   expect(Math.min(...controls.map(node => node.bounds.width))).toBeGreaterThanOrEqual(40);
-  expect(controls.every(node => node.bounds.height > 0 && node.clip.height === node.bounds.height)).toBe(true);
+  const fully_visible = (node: RenderNode | undefined) => !!node && node.bounds.height > 0 && node.clip.height === node.bounds.height;
+  expect(controls.every(fully_visible)).toBe(true);
   expect(controls[0]?.a11y.label).toBe("G54, current");
   const next = controls[5];
   if (!next) throw new Error("Expected the G59 action");
@@ -136,6 +165,7 @@ it.each(cases)("%s at %i × %i shows the active frame and gates coordinate syste
    kind: "focus", node_id: next.id, source: "button", timestamp: driver.now + 1, repeat: false,
   } }));
   expect(focused.focus_id).toBe(next.id);
+  expect(fully_visible(focused.nodes.find(node => node.id === next.id))).toBe(true);
   const activation = driver.send({ kind: "input", event: {
    kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false,
   } });
@@ -150,13 +180,27 @@ it.each(cases)("%s at %i × %i shows the active frame and gates coordinate syste
    kind: "machine_completed", key: request.key, delivery_state: "acknowledged",
    result: { ok: true, value: null },
   }));
-  expect(acknowledged.nodes.some(node => node.text === "Request accepted. Check readings.")).toBe(true);
+  expect(acknowledged.nodes.some(node => node.text === "Request accepted")).toBe(true);
   expect(acknowledged.nodes.some(node => node.text === "Active system: G54")).toBe(true);
-  const disconnected = frame(driver.send({ kind: "machine_snapshot", snapshot: {
+  // Stale data keeps the authored screen visible. Losing the connection replaces it.
+  const stale_effects = driver.send({ kind: "machine_snapshot", snapshot: {
+   ...snapshot, timestamp: 1003, machine_state: "unknown",
+   work_offset: { value: 1, unit: "index", observed_at: 1000, validity: "stale" },
+  } });
+  expect(stale_effects.some(effect => effect.kind === "machine_request")).toBe(false);
+  const stale = frame(stale_effects);
+  expect(stale.nodes.some(node => node.text === "Active system: Unavailable")).toBe(true);
+  const stale_controls = choices(stale);
+  expect(stale_controls).toHaveLength(9);
+  expect(stale_controls.every(node => !node.interaction.enabled)).toBe(true);
+  const offline = driver.send({ kind: "machine_snapshot", snapshot: {
    ...snapshot, session_id: 2, connection_state: "disconnected", machine_state: "unknown",
-  } }));
-  expect(disconnected.nodes.some(node => node.text === "Active system: Unavailable")).toBe(true);
-  expect(choices(disconnected).filter(node => !node.a11y.label?.endsWith(", current")).every(node => !node.interaction.enabled)).toBe(true);
+  } });
+  expect(offline.some(effect => effect.kind === "machine_request")).toBe(false);
+  expect(driver.runtime.get_snapshot().screen_id).toBe("system_connection_recovery");
+  const disconnected = frame(offline);
+  expect(disconnected.nodes.some(node => node.a11y.label === "Retry connection")).toBe(true);
+  expect(choices(disconnected)).toHaveLength(0);
  } finally {
   driver.runtime.dispose();
  }

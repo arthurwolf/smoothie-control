@@ -30,6 +30,22 @@ int main(){
  {MotionToasts t;MachineIntent o;o.kind=MachineIntent::Kind::set_output;o.output_id="T";o.value=200;o.unit="celsius";CHECK(t.add(o,0));
   t.answered(o,true,0,10);t.update("Idle",1,500);RenderFrame f=frame();t.append(f,500);CHECK(f.nodes.size()==2);CHECK(*f.nodes[1].text=="T 200\xC2\xB0""C");
   t.update("Idle",1,800);t.update("Idle",1,1100);CHECK(!t.active());}                                 // setpoints linger then fade
+ {MotionToasts notices;std::vector<Rect> ink;
+  notices.add(jog("x",5),0);notices.answered(jog("x",5),false,0,10);
+  CHECK(notices.deadline(10)==26);
+  auto visible=frame();notices.append(visible,10,ink,8);
+  CHECK(ink.size()==1&&visible.dirty_regions.size()==1&&visible.dirty_regions[0].width<800);
+  CHECK(notices.update("Idle",0,260));CHECK(!notices.deadline(260));
+  auto removed=frame();notices.append(removed,260,ink,8);
+  CHECK(ink.empty()&&removed.nodes.empty()&&removed.dirty_regions.size()==1&&removed.dirty_regions[0].x==visible.nodes[0].bounds.x);}
+ {MotionToasts t;t.add(jog("y",0.1),0);t.pointer(134,152);
+  for(auto shape:{Viewport::Shape::rect,Viewport::Shape::round}){
+   auto f=frame();f.viewport.shape=shape;if(shape==Viewport::Shape::round)f.viewport.width=480;
+   RenderNode footer;footer.kind=PrimitiveKind::button;footer.bounds={0,415,f.viewport.width,65};f.nodes.push_back(footer);
+   RenderNode rail;rail.kind=PrimitiveKind::button;rail.bounds={f.viewport.width-120,0,120,480};f.nodes.push_back(rail);
+   t.append(f,10);CHECK(f.nodes.size()==4);
+   if(f.nodes.size()==4){const auto& b=f.nodes[2].bounds;CHECK(b.y+b.height<=415);CHECK(b.x+b.width<=rail.bounds.x);}
+  }}
  MachineIntent none;none.kind=MachineIntent::Kind::stop;MotionToasts t;CHECK(!t.add(none,0));
  if(failures){std::printf("%d motion toast checks failed\n",failures);return 1;}
  std::printf("Motion toast checks passed\n");return 0;}

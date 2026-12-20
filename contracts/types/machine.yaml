@@ -12,11 +12,11 @@ types:
   - name: MachineIntent
     cpp: |-
       struct MachineIntent {
-       enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset,move_absolute_xy};
+       enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset,move_absolute_xy,unlock};
        Kind kind=Kind::refresh_status;std::string query_kind,axis,output_id,unit,path,text;std::vector<std::string> axes,zero_axes;double delta=0,feed_rate=0,value=0,percent=0,tool=0,index=1;std::string target;bool zero_axes_present=false;std::optional<AbsoluteMoveTarget> absolute_target;
       };
     ts: |-
-      export type MachineIntent = {readonly kind:"connect"|"disconnect"|"refresh_status"|"job_list"|"job_pause"|"job_resume"|"stop"} | {readonly kind:"query";readonly query_kind:string} | {readonly kind:"home";readonly axes:readonly string[]} | {readonly kind:"jog";readonly axis:string;readonly delta:number;readonly feed_rate:number} | {readonly kind:"move_absolute_xy";readonly absolute_target:AbsoluteMoveTarget;readonly feed_rate:number} | {readonly kind:"set_output";readonly output_id:string;readonly value:number;readonly unit:string} | {readonly kind:"job_select";readonly path:string} | {readonly kind:"job_start";readonly path?:string} | {readonly kind:"job_cancel";readonly path?:string} | {readonly kind:"console_command";readonly text:string} | {readonly kind:"set_override";readonly target:"feed"|"speed"|"flow";readonly percent:number} | {readonly kind:"set_babystep";readonly axis:string;readonly delta:number} | {readonly kind:"set_z_offset";readonly value:number} | {readonly kind:"set_tool";readonly tool:number} | {readonly kind:"set_work_offset";readonly index:number;readonly zero_axes?:readonly string[]};
+      export type MachineIntent = {readonly kind:"connect"|"disconnect"|"refresh_status"|"job_pause"|"job_resume"|"stop"|"unlock"} | {readonly kind:"query";readonly query_kind:string} | {readonly kind:"home";readonly axes:readonly string[]} | {readonly kind:"jog";readonly axis:string;readonly delta:number;readonly feed_rate:number} | {readonly kind:"move_absolute_xy";readonly absolute_target:AbsoluteMoveTarget;readonly feed_rate:number} | {readonly kind:"set_output";readonly output_id:string;readonly value:number;readonly unit:string} | {readonly kind:"job_list";readonly path?:string} | {readonly kind:"job_select";readonly path:string} | {readonly kind:"job_start";readonly path?:string} | {readonly kind:"job_cancel";readonly path?:string} | {readonly kind:"console_command";readonly text:string} | {readonly kind:"set_override";readonly target:"feed"|"speed"|"flow";readonly percent:number} | {readonly kind:"set_babystep";readonly axis:string;readonly delta:number} | {readonly kind:"set_z_offset";readonly value:number} | {readonly kind:"set_tool";readonly tool:number} | {readonly kind:"set_work_offset";readonly index:number;readonly zero_axes?:readonly string[]};
   - name: MachineRequest
     fields:
       - "key:RequestKey"
@@ -91,14 +91,14 @@ types:
        return profile;
       }
   - name: MachineJobListing
-    doc: "Bounded root SD listing; false completeness means entries may be omitted."
+    doc: "Bounded SD listing; false completeness means entries may be omitted."
     fields:
-      - "entries:MachineJobFile[]@ts(readonly {readonly path:string;readonly kind:\"directory\"|\"unknown\";readonly selectable:boolean}[])"
+      - "entries:MachineJobFile[]@ts(readonly {readonly path:string;readonly kind:\"directory\"|\"unknown\";readonly selectable:boolean;readonly bytes?:string}[])"
       - "complete:bool=false"
   - name: job_listing_json
     only: cpp
     cpp: |-
-      inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable}});return JsonValue::Object{{"entries",std::move(entries)},{"complete",listing.complete}};}
+      inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable},{"bytes",entry.bytes}});return JsonValue::Object{{"entries",std::move(entries)},{"complete",listing.complete}};}
   - name: AxisLimits
     fields:
       - "min?:f64"
@@ -177,7 +177,7 @@ types:
     cpp: "struct MachineFan {std::string id;Measurement percent;std::optional<Measurement> rpm;};"
   - name: MachineJobFile
     only: cpp
-    cpp: "struct MachineJobFile {std::string path,kind=\"unknown\";bool selectable=false;};"
+    cpp: "struct MachineJobFile {std::string path,kind=\"unknown\";bool selectable=false;std::string bytes;};"
   - name: HostObservation
     doc: |-
       Host-side facts that no evidenced Smoothie wire reply carries (ESP32 wifi, SD slot, door switch, power rail). Each key is optional; present keys replace the previous observation, stamped with the event time.

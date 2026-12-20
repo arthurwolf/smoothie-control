@@ -251,14 +251,14 @@ Result<InterfaceStart> SdHost::load(const std::string& interface_id) const {
     return Result<InterfaceStart>::success(std::move(start));
 }
 
-JsonValue SdHost::settings_root() const {
+JsonValue SdHost::settings_root(const std::string& active) const {
     JsonValue root = settings_.snapshot(true);
     if (auto* object = std::get_if<JsonValue::Object>(&root.data)) {
         (*object)["wifi_persistence_error"] = std::string();
         JsonValue::Object entries; size_t index = 0;
         for (const auto& item : interfaces_)   // only usable folders are offered, as on the panel
             if (item.valid()) entries[std::to_string(index++)] = JsonValue::Object{{"id", item.interface_id}, {"title", item.info.title}, {"description", item.info.description}};
-        (*object)["interfaces"] = JsonValue::Object{{"count", double(index)}, {"entries", std::move(entries)}};
+        (*object)["interfaces"] = JsonValue::Object{{"active", active}, {"count", double(index)}, {"entries", std::move(entries)}};
     }
     return root;
 }
@@ -327,6 +327,7 @@ SdHost::WriteResult SdHost::write_simulated_wifi(const SettingWrite& request) {
         const auto* network = demo_network(wifi.ssid);
         if (!wifi.enabled) simulated_error_ = "Wi-Fi is off";
         else if (!network) simulated_error_ = "Select a simulated network first";
+        else if (network->secured && wifi.password.empty()) simulated_error_ = "Enter the simulated password: smoothie-test";
         else if (network->secured && wifi.password != "smoothie-test") simulated_error_ = "Wrong password. Simulated password: smoothie-test";
         else selection = wifi.ssid;
     }

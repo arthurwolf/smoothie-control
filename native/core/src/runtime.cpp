@@ -10,18 +10,20 @@
 #include "connection_recovery.hpp"
 #include "text_memo.hpp"
 #include "motion_toast.hpp"
+#include "alarm_overlay.hpp"
 #include <type_traits>
 namespace smoothie_control::detail {
 namespace {
 /** Animation clock rate (components-v0.1 section 10.1). Content requests (`animate`) and the scroll-more indicator request (`min(20, limits.max_animation_fps)` while the frame holds a `~more.*` decoration) combine by max. */
 double animation_fps(const ScreenSession& s,const Limits& limits){
- double fps=s.definition->animate_fps.value_or(0);
- for(const auto& kv:*s.definitions)if(kv.second->widget->animate_fps&&*kv.second->widget->animate_fps>fps)fps=*kv.second->widget->animate_fps;
- const double content=std::max(0.0,std::min(fps,double(limits.max_animation_fps)));
- if(!s.frame)return content;
- bool more=false;
- for(const auto& node:s.frame->nodes)if(node.decoration&&node.id.rfind("~more.",0)==0){more=true;break;}
- return more?std::max(content,std::max(0.0,std::min(more_fps,double(limits.max_animation_fps)))):content;}
+ if(s.checked_animations.lock()!=s.definitions){
+  s.widget_fps=0;
+  for(const auto& kv:*s.definitions)s.widget_fps=std::max(s.widget_fps,kv.second->widget->animate_fps.value_or(0));
+  s.checked_animations=s.definitions;
+ }
+ const double fps=std::max(s.definition->animate_fps.value_or(0),s.widget_fps);
+ return std::min(double(limits.max_animation_fps),std::max(fps,s.frame&&s.has_more?double(more_fps):0.0));
+}
 /** Whole-millisecond frame interval; the same integer rule on every platform. */
 std::uint64_t frame_interval(double fps){return std::uint64_t(std::floor(1000/fps));}
 /** Copy-on-write assignment of a dotted `set_setting` key; non-object roots and intermediates are replaced by objects (mirrors packages/core runtime/host_roots.ts). */
@@ -77,8 +79,22 @@ MachineDelivery authored_session_delivery(const MachineIntent& intent) {
  if(target=="speed")return MachineDelivery::speed;
  return MachineDelivery::none;
 }
-struct Pending {enum class Kind{machine,plugin,sound,dialog,screen_edit};RequestKey key;Kind kind;U32 owner=0;std::optional<std::string> node_id;std::uint64_t started_at=0;std::optional<JsonValue> draft_value;std::optional<std::string> edit_value;std::optional<std::string> base_interface_id;std::optional<ContentPath> edit_path;std::optional<MachineIntent::Kind> machine_intent={};MachineDelivery machine_delivery=MachineDelivery::none;};
+struct Pending {
+ enum class Kind{machine,plugin,sound,dialog,screen_edit};
+ RequestKey key;
+ Kind kind;
+ U32 owner=0;
+ std::optional<std::string> node_id;
+ std::uint64_t started_at=0;
+ std::optional<JsonValue> draft_value{};
+ std::optional<std::string> edit_value{};
+ std::optional<std::string> base_interface_id{};
+ std::optional<ContentPath> edit_path{};
+ std::optional<MachineIntent::Kind> machine_intent{};
+ MachineDelivery machine_delivery=MachineDelivery::none;
+};
 const char* job_delivery_key(MachineIntent::Kind kind){
+ if(kind==MachineIntent::Kind::job_select)return "job_select_delivery";
  if(kind==MachineIntent::Kind::job_start)return "job_start_delivery";
  if(kind==MachineIntent::Kind::job_cancel)return "job_cancel_delivery";
  return nullptr;
@@ -87,7 +103,11 @@ struct Modal {RequestKey key;U32 owner=0;DialogDefinition dialog;std::optional<U
 struct Candidate {RequestKey key;ContentPath path;Action::NavigationMode mode;std::string interface_id;std::uint64_t started_at=0;std::shared_ptr<const ScreenDefinition> definition;ContentPath screen_path;std::map<ContentPath,ThemeTokens> themes;bool reset_stack=false;std::optional<RequestKey> completion_key;std::optional<U32> plugin_session_id,owner_plugin_session_id;std::optional<std::uint64_t> scene_revision;std::optional<U32> context_owner={};bool passive_context=false;std::map<std::string,std::string> arguments={};std::string content_sha256={};std::optional<U32> reload_owner={};bool followed_route_alias=false;/** CoreReloadScreen: an edit that changes behaviour replaces the screen instead of failing. */bool live_reload=false;/** Frame composition: the reply awaited is the frame document, and the package default frame a start request carries. */bool awaiting_frame=false;std::optional<ContentPath> start_frame={};};
 constexpr std::uint64_t context_hold_ms=2000;
 struct ContextHold {U32 owner;I32 contact;double x,y;std::uint64_t due;std::optional<std::string> focus;};
-struct Model {/** Package default frame (CoreStart); a screen may name another or opt out with `none`. */std::optional<ContentPath> default_frame;std::optional<ContextHold> context_hold;std::set<I32> touch_contacts;std::optional<I32> consumed_touch;std::optional<FavoriteConfiguration> favorites;std::optional<GestureConfiguration> gesture_configuration;std::optional<GestureNavigation> gesture_navigation;U32 session_id=1;std::uint64_t timer_serial=0,next_request=1,next_instance=1,revision=0,last_time=0,generation=0,session_revision=0,machine_revision=0,host_revision=0;std::vector<ScreenSession> stack;std::optional<Candidate> candidate;Object session;std::map<U32,Object> plugin_state;std::map<U32,std::uint64_t> plugin_state_revisions;std::map<U32,Pending> pending;MotionToasts toasts;std::map<U32,MachineIntent> toast_intents;std::vector<Modal> modals;std::set<U32> retired,retired_plugins;JsonValue machine,settings,network,live;
+struct Model {/** Package default frame (CoreStart); a screen may name another or opt out with `none`. */std::optional<ContentPath> default_frame;std::optional<ContextHold> context_hold;std::set<I32> touch_contacts;std::optional<I32> consumed_touch;std::optional<FavoriteConfiguration> favorites;std::optional<GestureConfiguration> gesture_configuration;std::optional<GestureNavigation> gesture_navigation;U32 session_id=1;std::uint64_t timer_serial=0,next_request=1,next_instance=1,revision=0,last_time=0,generation=0,session_revision=0,machine_revision=0,host_revision=0;std::vector<ScreenSession> stack;std::optional<Candidate> candidate;Object session;std::map<U32,Object> plugin_state;std::map<U32,std::uint64_t> plugin_state_revisions;std::map<U32,Pending> pending;MotionToasts toasts;std::map<U32,MachineIntent> toast_intents;std::vector<Modal> modals;std::set<U32> retired,retired_plugins;// Event roots are immutable until replaced, including during failed transactions.
+ using Root=std::shared_ptr<const JsonValue>;
+ Root machine=std::make_shared<const JsonValue>(),settings=machine,network=machine,live=machine;
+ std::vector<Rect> toast_ink;
+ bool alarm_active=false,alarm_confirming=false; int alarm_focus=0,alarm_pressed=-1; std::uint64_t alarm_confirm_until=0; std::string alarm_reason,alarm_state; std::vector<std::pair<std::string,std::string>> alarm_identity; std::optional<I32> alarm_pointer; int alarm_home_stage=0; std::uint64_t alarm_home_deadline=0,alarm_home_since=0; bool alarm_home_idle=false; std::vector<std::pair<std::string,std::string>> home_axes; bool home_select=false; int home_focus=0,home_pressed=-1; std::optional<I32> home_pointer;
  bool controller_required=false,controller_connected=false;
  bool deferred_entry_lifecycle=false;
  std::uint64_t connection_epoch=0;
@@ -101,14 +121,20 @@ bool has_change_triggers(const NodeDefinition& node){
  for(const auto& child:node.children)if(has_change_triggers(child))return true;
  return false;
 }
+bool watches_changes(const ScreenSession& screen){
+ if(screen.checked_triggers.lock()!=screen.definition){
+  const auto& d=*screen.definition;
+  screen.has_triggers=!d.on_change.empty()||has_change_triggers(d.root);
+  for(const auto& variant:d.variants)if(has_change_triggers(variant.root)){screen.has_triggers=true;break;}
+  screen.checked_triggers=screen.definition;
+ }
+ return screen.has_triggers;
+}
 bool idle_tick(const Model& model,const RuntimeConfig& config){
- if(model.context_hold||model.candidate||!model.pending.empty())return false;
+ if(model.alarm_confirming||model.toasts.active()||model.context_hold||model.candidate||!model.pending.empty())return false;
  if(model.stack.empty())return true;
  const auto& screen=model.stack.back();
- if(!screen.timers.empty()||animation_fps(screen,config.limits)>0||!screen.definition->on_change.empty())return false;
- if(has_change_triggers(screen.definition->root))return false;
- for(const auto& variant:screen.definition->variants)if(has_change_triggers(variant.root))return false;
- return true;
+ return screen.timers.empty()&&animation_fps(screen,config.limits)==0&&!watches_changes(screen);
 }
 /** The theme tokens `screen` draws with: the base theme, then the package themes its definition names. */
 std::shared_ptr<const ThemeTokens> resolved_theme_of(const RuntimeConfig& config,const ScreenSession& screen,std::map<std::string,std::shared_ptr<const ThemeTokens>>& memo){
@@ -144,7 +170,7 @@ public:
   for(auto& edit:screen.text_edits){edit.second.composition.clear();edit.second.is_composing=false;}
  }
  /** True when the screen has no `requires`, or the expression is known and true against the live machine facts. */
- bool requires_met(const ScreenSession& s,const ScreenDefinition& d){if(!d.requires_)return true;auto parsed=parse_binding(*d.requires_,config_.limits);if(!parsed.ok)return false;BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities,{}};auto value=evaluate_binding(parsed.value,snapshot,config_.limits);const auto* flag=std::get_if<bool>(&value.value.data);return value.known&&flag&&*flag;}
+ bool requires_met(const ScreenSession& s,const ScreenDefinition& d){if(!d.requires_)return true;auto parsed=parse_binding(*d.requires_,config_.limits);if(!parsed.ok)return false;BindingSnapshot snapshot{s.state,m_.session,*m_.machine,config_.capabilities,{}};auto value=evaluate_binding(parsed.value,snapshot,config_.limits);const auto* flag=std::get_if<bool>(&value.value.data);return value.known&&flag&&*flag;}
  /** Swap the capability placeholder in or out of one screen; true when its definition changed. */
  bool apply_requires(ScreenSession& s){const auto real=s.authored?s.authored:s.definition;if(!real->requires_)return false;const bool met=requires_met(s,*real);if(met&&s.authored){s.definition=s.authored;s.authored.reset();s.cache={};s.scene.reset();return true;}if(!met&&!s.authored){s.authored=s.definition;s.definition=capability_placeholder_screen();s.cache={};s.scene.reset();return true;}return false;}
  void sync_connection_recovery() {
@@ -221,7 +247,7 @@ public:
  Result<RequestKey> allocate(){if(m_.next_request>4294967295ULL)return Result<RequestKey>::failure(sc_error("request_exhausted","Core request IDs exhausted"));return Result<RequestKey>::success({m_.session_id,U32(m_.next_request++)});}
  Result<RequestKey> next_key(Pending::Kind kind,std::optional<std::string> node={}){if(m_.pending.size()>=(config_.limits.max_pending_effects>4?(config_.limits.max_pending_effects-4)/2:0))return Result<RequestKey>::failure(sc_error("limit_exceeded","Pending capacity exceeded"));auto s=current();if(!s)return Result<RequestKey>::failure(sc_error("invalid_content","No action owner"));auto key=allocate();if(!key.ok)return key;Pending pending{key.value,kind,s->id,node,now_,std::nullopt,std::nullopt,std::nullopt,std::nullopt};if(node){auto draft=s->drafts.find(*node);if(draft!=s->drafts.end())pending.draft_value=draft->second;auto edit=s->text_edits.find(*node);if(edit!=s->text_edits.end())pending.edit_value=edit->second.draft;}m_.pending.emplace(key.value.request_id,std::move(pending));return key;}
  void cancel_owner(U32 owner,bool keep_plugin=false,bool suspending=false){for(auto i=m_.pending.begin();i!=m_.pending.end();){if(i->second.owner==owner&&!session_delivery(i->second.machine_delivery)&&!(suspending&&i->second.machine_delivery==MachineDelivery::status_refresh)&&!(keep_plugin&&i->second.kind==Pending::Kind::plugin)){effects.emplace_back(Cancel{i->second.key});if(i->second.kind==Pending::Kind::dialog)effects.emplace_back(RequestCompleted{i->second.key,Result<JsonValue>::failure(sc_error("canceled","Dialog owner left the visible screen"))});i=m_.pending.erase(i);}else ++i;}m_.modals.erase(std::remove_if(m_.modals.begin(),m_.modals.end(),[&](const Modal& d){return d.owner==owner;}),m_.modals.end());}
- Result<void> setting_write(const std::string& key,const JsonValue& value){JsonValue next=with_setting(m_.settings,key,value);auto r=validate_json(next,config_.limits);if(!r.ok)return r;m_.settings=std::move(next);m_.host_revision++;for(auto& s:m_.stack)s.cache.invalidate({"settings"});mark(Invalidation::scene);effects.emplace_back(SettingWrite{key,value});return Result<void>::success();}
+ Result<void> setting_write(const std::string& key,const JsonValue& value){JsonValue next=with_setting(*m_.settings,key,value);auto r=validate_json(next,config_.limits);if(!r.ok)return r;m_.settings=std::make_shared<const JsonValue>(std::move(next));m_.host_revision++;for(auto& s:m_.stack)s.cache.invalidate({"settings"});mark(Invalidation::scene);effects.emplace_back(SettingWrite{key,value});return Result<void>::success();}
  Result<void> state_write(Action::Scope scope,const std::string& key,const JsonValue& value){auto s=current();if(!s)return Result<void>::failure(sc_error("invalid_content","No screen state owner"));auto& store=scope==Action::Scope::screen?s->state:m_.session;auto& revision=scope==Action::Scope::screen?s->state_revision:m_.session_revision;auto previous=revision;auto r=set_state(store,revision,key,value,config_.limits);if(!r.ok)return r;if(previous!=revision){std::string path=(scope==Action::Scope::screen?"screen.":"session.")+key;if(scope==Action::Scope::screen)s->cache.invalidate({path});else for(auto& instance:m_.stack)instance.cache.invalidate({path});mark(Invalidation::scene);}return Result<void>::success();}
  Result<void> close_dialog(const std::string& id,const std::optional<JsonValue>& result){if(m_.modals.empty()||m_.modals.back().dialog.id!=id)return Result<void>::failure(sc_error("invalid_dialog_result","Not the current owned modal"));auto modal=m_.modals.back();if(action_plugin_scope_&&modal.plugin_session_id!=action_plugin_scope_)return Result<void>::failure(sc_error("permission_denied","Foreign plugin modal scope"));auto s=current();if(!s||modal.owner!=s->id)return Result<void>::failure(sc_error("permission_denied","Foreign modal owner"));if(!result&&!modal.dialog.cancelable)return Result<void>::failure(sc_error("invalid_dialog_result","Dialog cannot be canceled"));if(result){auto valid=validate_json(*result,config_.limits);if(!valid.ok)return valid;std::string choice;const JsonValue* input=nullptr;if(auto text=std::get_if<std::string>(&result->data))choice=*text;else if(auto o=object(*result)){choice=string(field(*o,"choice"));input=field(*o,"value");}bool found=false;for(const auto& c:modal.dialog.choices)if(c.id==choice)found=true;if(!found)return Result<void>::failure(sc_error("invalid_dialog_result","Unknown choice"));if(modal.dialog.input){const auto& schema=*modal.dialog.input;if(schema.kind==DialogInput::Kind::text){auto text=input?std::get_if<std::string>(&input->data):nullptr;std::size_t count=0;if(text)for(auto c:*text)if((static_cast<unsigned char>(c)&0xc0)!=0x80)count++;if(!text||count>schema.max_length.value_or(config_.limits.max_string_bytes))return Result<void>::failure(sc_error("invalid_dialog_result","Text input violates schema"));}else{auto n=input?std::get_if<double>(&input->data):nullptr;if(!n||*n<schema.min.value_or(-16777216)||*n>schema.max.value_or(16777216))return Result<void>::failure(sc_error("invalid_dialog_result","Number input violates schema"));}}}m_.modals.pop_back();m_.pending.erase(modal.key.request_id);effects.emplace_back(RequestCompleted{modal.key,Result<JsonValue>::success(result.value_or(JsonValue()))});mark(Invalidation::scene);return Result<void>::success();}
  Result<void> lifecycle(ScreenSession& screen,bool entering){bool previous=transitioning_;transitioning_=true;auto list=entering?screen.definition->on_enter:screen.definition->on_leave;auto r=run_actions(list);transitioning_=previous;return r;}
@@ -230,12 +256,22 @@ public:
   return definitions_->peek_source_sha256(candidate.interface_id,candidate.path);
  }
  Result<void> navigate(const ContentPath& target,Action::NavigationMode mode,const std::map<std::string,std::string>& arguments={}){if(m_.candidate)return Result<void>::failure(sc_error("navigation_busy","A content load is pending"));if(std::size_t(mode)>1)return Result<void>::failure(sc_error("invalid_content","Invalid navigation mode"));auto p=normalize_content_path(target);if(!p.ok)return Result<void>::failure(p.error);if(mode==Action::NavigationMode::push&&m_.stack.size()>=config_.limits.max_navigation_depth)return Result<void>::failure(sc_error("limit_exceeded","Navigation stack full"));auto key=allocate();if(!key.ok)return Result<void>::failure(key.error);m_.candidate=Candidate{key.value,p.value,mode,m_.interface_id.value_or(""),now_,nullptr,ContentPath(),{},false,std::nullopt,std::nullopt,std::nullopt,std::nullopt};m_.candidate->arguments=arguments;if(current())m_.candidate->owner_plugin_session_id=current()->plugin_session_id;effects.emplace_back(ReadContent{key.value,p.value,config_.limits.max_document_bytes,m_.candidate->interface_id,arguments,cached_source(*m_.candidate)});return Result<void>::success();}
- Result<void> back(){if(!m_.modals.empty())return m_.modals.back().dialog.cancelable?close_dialog(m_.modals.back().dialog.id,{}):Result<void>::failure(sc_error("permission_denied","Modal captures Back"));if(m_.candidate){effects.emplace_back(Cancel{m_.candidate->key});fail_candidate(sc_error("canceled","Pending navigation canceled by Back"));return Result<void>::success();}if(m_.stack.size()<2)return Result<void>::failure(sc_error("at_root","No previous screen"));auto old=current();const bool passive=old->passive_context;auto r=passive?Result<void>::success():lifecycle(*old,false);if(!r.ok)return r;cancel_owner(old->id);m_.stack.pop_back();auto restored=current();restored->lifecycle=ScreenLifecycle::visible;remember_navigation(*restored);restored->input.capture.reset();restored->input.pressed_id.reset();restored->input.repeat_gate.reset();if(!passive)r=lifecycle(*restored,true);mark(Invalidation::scene);return r;}
+ Result<void> back(){if(!m_.modals.empty())return m_.modals.back().dialog.cancelable?close_dialog(m_.modals.back().dialog.id,{}):Result<void>::failure(sc_error("permission_denied","Modal captures Back"));if(m_.candidate){effects.emplace_back(Cancel{m_.candidate->key});fail_candidate(sc_error("canceled","Pending navigation canceled by Back"));return Result<void>::success();}if(m_.stack.size()<2)return Result<void>::failure(sc_error("at_root","No previous screen"));auto old=current();const bool passive=old->passive_context;auto r=passive?Result<void>::success():lifecycle(*old,false);if(!r.ok)return r;cancel_owner(old->id);m_.stack.pop_back();auto restored=current();restored->lifecycle=ScreenLifecycle::visible;remember_navigation(*restored);restored->input.capture.reset();restored->input.pressed_id.reset();restored->input.repeat_gate.reset();take_return_focus(*restored);if(!passive)r=lifecycle(*restored,true);mark(Invalidation::scene);return r;}
+ /** A completed choice may name, in session.return_focus, the control the operator needs next; otherwise Back keeps the opener. */
+ void take_return_focus(ScreenSession& restored){
+  const auto wanted=m_.session.find("return_focus");
+  if(wanted==m_.session.end())return;
+  const auto* id=std::get_if<std::string>(&wanted->second.data);
+  if(!id||id->empty())return;
+  restored.input.focus_id=*id;
+  restored.reveal_id=*id;
+  state_write(Action::Scope::session,"return_focus",JsonValue(""));
+ }
  struct EventEnv{std::optional<JsonValue> pointer;std::map<std::string,double> locals;};std::optional<EventEnv> event_env_;
  /** Event-time expression evaluation (pointer, delta and normal lookups); unknown or invalid expressions skip the action with a diagnostic. */
- std::optional<JsonValue> evaluated(const std::string& text,ScreenSession& s,std::vector<CoreEffect>& out_effects){BoundValue bound;auto parsed=parse_binding(text,config_.limits,BindingScope::event);if(!parsed.ok){bound.known=false;bound.reason=parsed.error;}else{BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s.parameters,s.page};EvalContext context;context.theme=&config_.theme;if(event_env_){context.locals=&event_env_->locals;if(event_env_->pointer)context.pointer=&*event_env_->pointer;}bound=evaluate_binding(parsed.value,snapshot,config_.limits,context);}if(bound.known)return bound.value;auto error=bound.reason;error.message="Action skipped: "+error.message;out_effects.emplace_back(Diagnostic{error});return std::nullopt;}
+ std::optional<JsonValue> evaluated(const std::string& text,ScreenSession& s,std::vector<CoreEffect>& out_effects){BoundValue bound;auto parsed=parse_binding(text,config_.limits,BindingScope::event);if(!parsed.ok){bound.known=false;bound.reason=parsed.error;}else{BindingSnapshot snapshot{s.state,m_.session,*m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},*m_.settings,*m_.network,*m_.live,s.parameters,s.page};EvalContext context;context.theme=&config_.theme;if(event_env_){context.locals=&event_env_->locals;if(event_env_->pointer)context.pointer=&*event_env_->pointer;}bound=evaluate_binding(parsed.value,snapshot,config_.limits,context);}if(bound.known)return bound.value;auto error=bound.reason;error.message="Action skipped: "+error.message;out_effects.emplace_back(Diagnostic{error});return std::nullopt;}
  /** Action `if` guard (section 10.5): runs only when the event-scope expression is known boolean true; false, unknown or invalid skips silently. */
- bool guard_true(const std::string& text,ScreenSession& s){auto parsed=parse_binding(text,config_.limits,BindingScope::event);if(!parsed.ok)return false;BindingSnapshot snapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s.parameters,s.page};EvalContext context;context.theme=&config_.theme;if(event_env_){context.locals=&event_env_->locals;if(event_env_->pointer)context.pointer=&*event_env_->pointer;}auto bound=evaluate_binding(parsed.value,snapshot,config_.limits,context);return bound.known&&std::holds_alternative<bool>(bound.value.data)&&std::get<bool>(bound.value.data);}
+ bool guard_true(const std::string& text,ScreenSession& s){auto parsed=parse_binding(text,config_.limits,BindingScope::event);if(!parsed.ok)return false;BindingSnapshot snapshot{s.state,m_.session,*m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},*m_.settings,*m_.network,*m_.live,s.parameters,s.page};EvalContext context;context.theme=&config_.theme;if(event_env_){context.locals=&event_env_->locals;if(event_env_->pointer)context.pointer=&*event_env_->pointer;}auto bound=evaluate_binding(parsed.value,snapshot,config_.limits,context);return bound.known&&std::holds_alternative<bool>(bound.value.data)&&std::get<bool>(bound.value.data);}
  Result<void> run_actions(const std::vector<Action>& list,std::optional<std::string> node={},std::optional<U32> activation_owner={}){if(connection_blocked())return Result<void>::success();for(const auto& a:list){if(++actions_>config_.limits.max_actions_per_dispatch)return Result<void>::failure(sc_error("limit_exceeded","Action chain budget exceeded"));auto s=current();if(!s)return Result<void>::failure(sc_error("invalid_content","No action screen"));using K=Action::Kind;if((s->plugin_session_id||action_plugin_scope_)&&(a.kind==K::invoke_entry||a.kind==K::gesture||a.kind==K::machine_request||a.kind==K::run_plugin||a.kind==K::play_sound||a.kind==K::set_state||a.kind==K::set_setting||a.kind==K::start_timer||a.kind==K::cancel_timer))return Result<void>::failure(sc_error("permission_denied","Plugin-owned views must use authorized service operations for state, settings, machine, sound and plugin execution"));
  if(a.condition&&!guard_true(*a.condition,*s))continue;
  if(menu_home_transition_&&(a.kind==K::machine_request||a.kind==K::run_plugin))
@@ -302,7 +338,9 @@ public:
   if((intent.kind==MachineIntent::Kind::job_pause||intent.kind==MachineIntent::Kind::job_resume)&&
      s->definition->state_defaults.count("playback_delivery"))
    machine_delivery=MachineDelivery::playback;
-  if(intent.kind==MachineIntent::Kind::refresh_status&&s->definition->state_defaults.count("status_refresh_delivery"))
+  // Asking which axes are referenced is a refresh the operator waits for as well.
+  const bool refreshes=intent.kind==MachineIntent::Kind::refresh_status||(intent.kind==MachineIntent::Kind::query&&intent.query_kind=="homing");
+  if(refreshes&&s->definition->state_defaults.count("status_refresh_delivery"))
    machine_delivery=MachineDelivery::status_refresh;
   if(activation_owner==s->id){
    const auto delivery=authored_session_delivery(intent);
@@ -532,7 +570,7 @@ public:
    return run_actions(decoded.value,s->input.focus_id);
   }
   if(action.kind==K::brightness_presets){
-   const auto settings=object(m_.settings);const auto display_value=settings?field(*settings,"display"):nullptr;const auto display=display_value?object(*display_value):nullptr;
+   const auto settings=object(*m_.settings);const auto display_value=settings?field(*settings,"display"):nullptr;const auto display=display_value?object(*display_value):nullptr;
    const auto brightness=display?field(*display,"brightness"):nullptr;std::size_t index=0;
    if(brightness)for(std::size_t i=0;i<action.values.size();++i)if(*brightness==JsonValue(action.values[i])){index=(i+1)%action.values.size();break;}
    return setting_write("display.brightness",JsonValue(action.values[index]));
@@ -721,14 +759,34 @@ public:
   auto bounded=preflight_machine(e.snapshot,config_.limits);
   if(!bounded.ok)return bounded;
   const bool connected=e.snapshot.connection_state==MachineSnapshot::ConnectionState::connected;
-  if(m_.controller_connected&&!connected)++m_.connection_epoch;
+  if(m_.home_select&&(!connected||e.snapshot.machine_state!="Idle")){m_.home_select=false;m_.home_pointer.reset();mark(Invalidation::scene);}
+  if(m_.alarm_home_stage>=2&&(now_>m_.alarm_home_deadline||!connected||(m_.alarm_home_idle&&e.snapshot.machine_state!="Idle")))m_.alarm_home_stage=0;
+  if(connected && (e.snapshot.machine_state=="Alarm" || e.snapshot.machine_state.rfind("Alarm:",0)==0)){
+   std::vector<std::pair<std::string,std::string>> identity;for(const auto& item:e.snapshot.alarms)identity.emplace_back(item.code,item.message);
+   if(!m_.alarm_active||m_.alarm_state!=e.snapshot.machine_state||m_.alarm_identity!=identity){m_.alarm_confirming=false;m_.alarm_home_stage=0;m_.alarm_pressed=-1;m_.alarm_pointer.reset();}
+   m_.alarm_state=e.snapshot.machine_state;m_.alarm_identity=std::move(identity);
+   if(!m_.alarm_active){m_.alarm_confirming=false;m_.alarm_focus=0;m_.alarm_pressed=-1;m_.context_hold.reset();m_.touch_contacts.clear();m_.consumed_touch.reset();for(auto& screen:m_.stack)reset_pointer_state(screen);}
+   m_.alarm_active=true;
+   const auto reason=e.snapshot.alarms.empty()?std::string():e.snapshot.alarms.back().message;
+   if(reason!=m_.alarm_reason)m_.alarm_confirming=false;
+   m_.alarm_reason=reason;
+  }else if(connected && e.snapshot.machine_state!="unknown" && !e.snapshot.machine_state.empty()){
+   if(e.snapshot.machine_state!="Idle"||now_>m_.alarm_home_deadline)m_.alarm_home_stage=0;
+   else if(m_.alarm_home_stage>=2&&e.snapshot.timestamp>m_.alarm_home_since){m_.alarm_home_idle=true;m_.home_axes.clear();if(e.snapshot.configured_axes)for(const auto& item:*e.snapshot.configured_axes)if(item.first.size()==1&&std::string("XYZABC").find(item.first)!=std::string::npos&&!item.second.empty())m_.home_axes.push_back(item);}
+   m_.alarm_active=false;m_.alarm_confirming=false;m_.alarm_pressed=-1;m_.alarm_pointer.reset();m_.alarm_reason.clear();m_.alarm_state.clear();m_.alarm_identity.clear();
+  }
+  if(m_.controller_connected&&!connected){m_.alarm_home_stage=0;++m_.connection_epoch;if(m_.alarm_active){m_.alarm_focus=1;m_.alarm_confirming=false;m_.alarm_pressed=-1;m_.alarm_pointer.reset();}}
   auto value=machine_json(e.snapshot);
   std::get<Object>(value.data)["connection_epoch"]=double(m_.connection_epoch);
   auto valid=validate_json(value,config_.limits);
   if(!valid.ok)return valid;
-  m_.machine=std::move(value);
+  m_.machine=std::make_shared<const JsonValue>(std::move(value));
   m_.controller_connected=connected;
   ++m_.machine_revision;
+  if(connected&&e.snapshot.machine_state=="Idle"&&m_.alarm_home_stage==3&&m_.alarm_home_idle&&now_<=m_.alarm_home_deadline){
+   m_.alarm_home_stage=0;
+   m_.home_select=true;m_.home_focus=0;m_.home_pressed=-1;m_.home_pointer.reset();mark(Invalidation::scene);
+  }
   for(auto& screen:m_.stack)screen.cache.invalidate({"machine"});
   for(auto& screen:m_.stack)if(apply_requires(screen))mark(Invalidation::scene);
   if(m_.connection_recovery)m_.connection_recovery->cache.invalidate({"machine"});
@@ -738,7 +796,7 @@ public:
    return lifecycle(*current(),true);
   }
  }
- else if constexpr(std::is_same_v<E,HostRootChanged>){JsonValue* root=e.root=="settings"?&m_.settings:e.root=="network"?&m_.network:e.root=="live"?&m_.live:nullptr;if(!root)return Result<void>::failure(sc_error("invalid_content","Unknown host root"));auto r=validate_json(e.value,config_.limits);if(!r.ok)return r;if(!std::holds_alternative<Object>(e.value.data))return Result<void>::failure(sc_error("invalid_content","Host root must be an object"));*root=e.value;m_.host_revision++;for(auto& s:m_.stack)s.cache.invalidate({e.root});mark(Invalidation::scene);for(const auto& refusal:e.rejected)diag(sc_error("setting_rejected",refusal.key+": "+refusal.message));}
+ else if constexpr(std::is_same_v<E,HostRootChanged>){Model::Root* root=e.root=="settings"?&m_.settings:e.root=="network"?&m_.network:e.root=="live"?&m_.live:nullptr;if(!root)return Result<void>::failure(sc_error("invalid_content","Unknown host root"));auto r=validate_json(e.value,config_.limits);if(!r.ok)return r;if(!std::holds_alternative<Object>(e.value.data))return Result<void>::failure(sc_error("invalid_content","Host root must be an object"));*root=std::make_shared<const JsonValue>(e.value);m_.host_revision++;for(auto& s:m_.stack)s.cache.invalidate({e.root});mark(Invalidation::scene);for(const auto& refusal:e.rejected)diag(sc_error("setting_rejected",refusal.key+": "+refusal.message));}
  else if constexpr(std::is_same_v<E,MeasurementsChanged>){if(!valid_time(e.generation)||e.generation<m_.generation)return Result<void>::failure(sc_error("invalid_content","Measurement generation regressed"));m_.generation=e.generation;if(text_memo_)text_memo_->clear();mark(Invalidation::scene);}
  else if constexpr(std::is_same_v<E,CoreMachineCompleted>){
   if(m_.connection_attempt&&*m_.connection_attempt==e.key){
@@ -753,6 +811,10 @@ public:
    return Result<void>::success();
   }
   auto pending=m_.pending.find(e.key.request_id);
+  if(pending!=m_.pending.end()&&pending->second.key==e.key&&pending->second.node_id==std::optional<std::string>("~alarm.home_unlock")){if(m_.alarm_home_stage==2&&e.result.ok&&e.delivery_state==DeliveryState::acknowledged&&now_<=m_.alarm_home_deadline)m_.alarm_home_stage=3;else m_.alarm_home_stage=0;}
+  if(m_.alarm_home_stage==3&&m_.alarm_home_idle&&m_.controller_connected&&machine_text("machine_state")=="Idle"&&now_<=m_.alarm_home_deadline){m_.alarm_home_stage=0;m_.home_select=true;m_.home_focus=0;m_.home_pressed=-1;m_.home_pointer.reset();mark(Invalidation::scene);}
+  const bool refresh_after_unlock=pending!=m_.pending.end()&&pending->second.key==e.key&&pending->second.machine_intent==MachineIntent::Kind::unlock&&e.result.ok&&e.delivery_state==DeliveryState::acknowledged;
+  if(refresh_after_unlock&&m_.pending.size()+1<config_.limits.max_pending_effects){auto refresh_key=allocate();if(!refresh_key.ok)return Result<void>::failure(refresh_key.error);MachineIntent intent;intent.kind=MachineIntent::Kind::refresh_status;Pending refresh{refresh_key.value,Pending::Kind::machine,0,std::string("~alarm.refresh"),now_};refresh.machine_intent=intent.kind;m_.pending.emplace(refresh_key.value.request_id,std::move(refresh));Origin origin;origin.service=Origin::Service::core;origin.session_id=refresh_key.value.session_id;if(current())origin.screen_instance_id=current()->id;origin.node_id="~alarm.refresh";effects.emplace_back(MachineRequestEffect{refresh_key.value,std::move(intent),std::move(origin),false});}
   auto* active=current();
   if(pending!=m_.pending.end()&&pending->second.key==e.key){
    if(const auto it=m_.toast_intents.find(e.key.request_id);it!=m_.toast_intents.end()){m_.toasts.answered(it->second,e.result.ok,machine_number("timestamp"),now_);m_.toast_intents.erase(it);mark(Invalidation::interaction);}
@@ -809,9 +871,9 @@ public:
    for(const auto& button:configuration.bindings){if(std::size_t(button.first)>=std::size_t(PressButton::count))valid=false;for(const auto& binding:button.second)if(binding.first==PressGesture::single||std::size_t(binding.first)>std::size_t(PressGesture::triple)||!validate_gesture_action(binding.second))valid=false;}
    if(!valid)return Result<void>::failure(sc_error("invalid_content","Invalid gesture configuration"));
    m_.gesture_configuration=configuration;
-  }return connection_blocked()?Result<void>::success():gesture(e.action);
+  }return (connection_blocked()||m_.alarm_active)?Result<void>::success():gesture(e.action);
  }
- else if constexpr(std::is_same_v<E,CoreInput>){if(e.event.kind==InputEvent::Kind::pointer_down)m_.toasts.pointer(e.event.x,e.event.y);if(connection_blocked())return recover_connection(e.event);event_env_.reset();auto s=current();if(!s||!s->frame)return Result<void>::success();if(observe_context_touch(e.event,*s))return Result<void>::success();if(!m_.modals.empty())return e.event.kind==InputEvent::Kind::back||(e.event.kind==InputEvent::Kind::key&&e.event.key=="Escape"&&e.event.pressed&&!e.event.repeat)?back():Result<void>::success();if(e.event.kind==InputEvent::Kind::pointer_cancel)for(auto& item:s->text_edits){item.second.composition.clear();item.second.is_composing=false;}if(s->plugin_session_id)effects.emplace_back(CorePluginInput{*s->plugin_session_id,s->scene_revision.value_or(s->frame->revision),e.event});const auto previous_focus=s->input.focus_id;auto routed=route_input(e.event,s->input,*s->frame,*s->definitions,s->id,s->scene&&s->scene->frame==s->frame?&s->scene->geometry->scroll_metrics:nullptr,s->scroll);s->input=routed.state;mark(Invalidation::interaction);if(routed.state.focus_id&&(routed.explicit_focus||routed.state.focus_id!=previous_focus)&&e.event.kind!=InputEvent::Kind::pointer_down&&e.event.kind!=InputEvent::Kind::pointer_move&&e.event.kind!=InputEvent::Kind::pointer_up&&e.event.kind!=InputEvent::Kind::pointer_cancel)s->reveal_id=routed.state.focus_id;if(routed.scroll)s->follow_scroll=true;if(routed.back){auto id=s->input.focus_id;if(id){auto edit=s->text_edits.find(*id);if(edit!=s->text_edits.end()&&(edit->second.draft!=edit->second.committed||edit->second.is_composing||edit->second.rejected)){auto canceled=edit_text(edit->second,"cancel","",config_.limits.max_string_bytes,config_.limits.max_string_bytes);if(!canceled.ok)return Result<void>::failure(canceled.error);canceled.value.rejected.reset();edit->second=std::move(canceled.value);s->drafts.erase(*id);auto definition=s->definitions->find(*id);if(definition!=s->definitions->end()){auto authored=definition->second->events.find("cancel");if(authored!=definition->second->events.end()){auto actions=authored->second;return run_actions(actions,*id);}}return Result<void>::success();}}return back();}if(routed.pointer){const auto& p=*routed.pointer;auto n=s->definitions->find(p.node_id);EventEnv env;env.pointer=JsonValue(Object{{"x",p.x},{"y",p.y},{"u",p.u},{"v",p.v},{"dx",p.dx},{"dy",p.dy},{"pressed",p.pressed}});env.locals={{"w",p.width},{"h",p.height}};event_env_=std::move(env);if(n!=s->definitions->end()){const char* phase=p.phase==PointerRoute::Phase::press?"press":p.phase==PointerRoute::Phase::drag?"drag":"release";auto found=n->second->events.find(phase);std::vector<Action> list=found==n->second->events.end()?std::vector<Action>{}:found->second;std::string id=n->first;auto r=run_actions(list,id);event_env_.reset();if(!r.ok)return r;}else event_env_.reset();}
+ else if constexpr(std::is_same_v<E,CoreInput>){if(m_.home_select)return home_input(e.event);if(m_.alarm_active)return alarm_input(e.event);if(e.event.kind==InputEvent::Kind::pointer_down)m_.toasts.pointer(e.event.x,e.event.y);if(connection_blocked())return recover_connection(e.event);event_env_.reset();auto s=current();if(!s||!s->frame)return Result<void>::success();if(observe_context_touch(e.event,*s))return Result<void>::success();if(!m_.modals.empty())return e.event.kind==InputEvent::Kind::back||(e.event.kind==InputEvent::Kind::key&&e.event.key=="Escape"&&e.event.pressed&&!e.event.repeat)?back():Result<void>::success();if(e.event.kind==InputEvent::Kind::pointer_cancel)for(auto& item:s->text_edits){item.second.composition.clear();item.second.is_composing=false;}if(s->plugin_session_id)effects.emplace_back(CorePluginInput{*s->plugin_session_id,s->scene_revision.value_or(s->frame->revision),e.event});const auto previous_focus=s->input.focus_id;auto routed=route_input(e.event,s->input,*s->frame,*s->definitions,s->id,s->scene&&s->scene->frame==s->frame?&s->scene->geometry->scroll_metrics:nullptr,s->scroll,s->scene&&s->scene->frame==s->frame?&s->scene->geometry->focus_order:nullptr,s->scene&&s->scene->frame==s->frame?&s->scene->geometry->scroll_index:nullptr);s->input=routed.state;mark(Invalidation::interaction);if(routed.state.focus_id&&(routed.explicit_focus||routed.state.focus_id!=previous_focus)&&e.event.kind!=InputEvent::Kind::pointer_down&&e.event.kind!=InputEvent::Kind::pointer_move&&e.event.kind!=InputEvent::Kind::pointer_up&&e.event.kind!=InputEvent::Kind::pointer_cancel)s->reveal_id=routed.state.focus_id;if(routed.scroll)s->follow_scroll=true;if(routed.back){auto id=s->input.focus_id;if(id){auto edit=s->text_edits.find(*id);if(edit!=s->text_edits.end()&&(edit->second.draft!=edit->second.committed||edit->second.is_composing||edit->second.rejected)){auto canceled=edit_text(edit->second,"cancel","",config_.limits.max_string_bytes,config_.limits.max_string_bytes);if(!canceled.ok)return Result<void>::failure(canceled.error);canceled.value.rejected.reset();edit->second=std::move(canceled.value);s->drafts.erase(*id);auto definition=s->definitions->find(*id);if(definition!=s->definitions->end()){auto authored=definition->second->events.find("cancel");if(authored!=definition->second->events.end()){auto actions=authored->second;return run_actions(actions,*id);}}return Result<void>::success();}}return back();}if(routed.pointer){const auto& p=*routed.pointer;auto n=s->definitions->find(p.node_id);EventEnv env;env.pointer=JsonValue(Object{{"x",p.x},{"y",p.y},{"u",p.u},{"v",p.v},{"dx",p.dx},{"dy",p.dy},{"pressed",p.pressed}});env.locals={{"w",p.width},{"h",p.height}};event_env_=std::move(env);if(n!=s->definitions->end()){const char* phase=p.phase==PointerRoute::Phase::press?"press":p.phase==PointerRoute::Phase::drag?"drag":"release";auto found=n->second->events.find(phase);std::vector<Action> list=found==n->second->events.end()?std::vector<Action>{}:found->second;std::string id=n->first;auto r=run_actions(list,id);event_env_.reset();if(!r.ok)return r;}else event_env_.reset();}
  if(routed.surface_adjust){const auto& a=*routed.surface_adjust;auto n=s->definitions->find(a.first);double w=0,h=0;for(const auto& rendered:s->frame->nodes)if(rendered.id==a.first){w=rendered.bounds.width;h=rendered.bounds.height;}EventEnv env;env.locals={{"delta",a.second},{"w",w},{"h",h}};event_env_=std::move(env);if(n!=s->definitions->end()){auto found=n->second->events.find("adjust");std::vector<Action> list=found==n->second->events.end()?std::vector<Action>{}:found->second;std::string id=n->first;auto r=run_actions(list,id);event_env_.reset();if(!r.ok)return r;}else event_env_.reset();}
  // Publish the selected draft before authored change actions evaluate their bindings.
  if(routed.select){if(e.event.kind!=InputEvent::Kind::select_item)s->reveal_id=routed.select->first;s->drafts[routed.select->first]=JsonValue(routed.select->second);auto selected_draft=state_write(Action::Scope::screen,"draft_"+routed.select->first,JsonValue(routed.select->second));if(!selected_draft.ok)return selected_draft;
@@ -829,7 +891,17 @@ public:
   auto definition=s->definitions->find("gesture_help_entries");auto draft=s->drafts.find("gesture_help_entries");
   if(definition!=s->definitions->end()&&draft!=s->drafts.end())for(const auto& item:definition->second->widget->items)if(item.key==string(&draft->second)&&item.value){auto r=state_write(Action::Scope::session,"gesture_help_preview",*item.value);if(!r.ok)return r;break;}
  }
- if(routed.text){auto n=s->definitions->find(routed.text->first);if(n!=s->definitions->end()&&(n->second->kind==PrimitiveKind::text_input||n->second->kind==PrimitiveKind::number_input)){auto i=s->text_edits.find(n->first);TextDraft text;if(i!=s->text_edits.end())text=i->second;else{for(const auto& rendered:s->frame->nodes)if(rendered.id==n->first&&rendered.value&&!std::holds_alternative<std::nullptr_t>(rendered.value->data))text.committed=scalar_text(*rendered.value);text.draft=text.committed;}const auto& input=routed.text->second;std::string kind=input.kind==InputEvent::Kind::text&&input.edit_mode==InputEvent::EditMode::replace?"replace":input.kind==InputEvent::Kind::composition_start?"composition_start":input.kind==InputEvent::Kind::composition_update?"composition_update":input.kind==InputEvent::Kind::composition_end?(input.edit_mode==InputEvent::EditMode::replace?"composition_replace":"composition_end"):input.kind==InputEvent::Kind::key?"backspace":"append";auto r=edit_text(text,kind,input.text,n->second->widget->max_length.value_or(config_.limits.max_string_bytes),config_.limits.max_string_bytes);if(!r.ok)return Result<void>::failure(r.error);s->text_edits[n->first]=r.value;if(n->second->kind==PrimitiveKind::text_input)s->drafts[n->first]=JsonValue(r.value.draft);}}
+ if(routed.text){auto n=s->definitions->find(routed.text->first);if(n!=s->definitions->end()&&(n->second->kind==PrimitiveKind::text_input||n->second->kind==PrimitiveKind::number_input)){auto i=s->text_edits.find(n->first);TextDraft text;if(i!=s->text_edits.end())text=i->second;else{for(const auto& rendered:s->frame->nodes)if(rendered.id==n->first&&rendered.value&&!std::holds_alternative<std::nullptr_t>(rendered.value->data))text.committed=scalar_text(*rendered.value);text.draft=text.committed;}const auto& input=routed.text->second;std::string kind=input.kind==InputEvent::Kind::text&&input.edit_mode==InputEvent::EditMode::replace?"replace":input.kind==InputEvent::Kind::composition_start?"composition_start":input.kind==InputEvent::Kind::composition_update?"composition_update":input.kind==InputEvent::Kind::composition_end?(input.edit_mode==InputEvent::EditMode::replace?"composition_replace":"composition_end"):input.kind==InputEvent::Kind::key?"backspace":"append";auto r=edit_text(text,kind,input.text,n->second->widget->max_length.value_or(config_.limits.max_string_bytes),config_.limits.max_string_bytes);if(!r.ok)return Result<void>::failure(r.error);// Numeric fields can start with a displayed zero. Canonicalize only the
+ // integer prefix of an edit, before strict validation. Never rewrite a PIN,
+ // a text field, an exponent, fractional precision or an active composition.
+ if(n->second->kind==PrimitiveKind::number_input&&!r.value.is_composing){
+  auto& draft=r.value.draft;
+  const std::size_t start=!draft.empty()&&draft.front()=='-'?1:0;
+  auto first=start;
+  while(first+1<draft.size()&&draft[first]=='0'&&draft[first+1]>='0'&&draft[first+1]<='9')++first;
+  draft.erase(start,first-start);
+ }
+ s->text_edits[n->first]=r.value;if(n->second->kind==PrimitiveKind::text_input)s->drafts[n->first]=JsonValue(r.value.draft);}}
  if(routed.activate_id){auto n=s->definitions->find(*routed.activate_id);if(n!=s->definitions->end()){auto edit=s->text_edits.find(n->first);if(edit!=s->text_edits.end()&&edit->second.is_composing)return Result<void>::success();if(edit!=s->text_edits.end()&&n->second->kind==PrimitiveKind::number_input){auto numeric=commit_number(edit->second.draft,*n->second);if(!numeric.ok){edit->second.rejected=numeric.error.message;diag(numeric.error);return Result<void>::success();}s->drafts[n->first]=JsonValue(numeric.value);}if(n->second->kind==PrimitiveKind::toggle){JsonValue value=n->second->widget->value.value_or(JsonValue());for(const auto& rendered:s->frame->nodes)if(rendered.id==n->first&&rendered.value)value=*rendered.value;auto toggled=adjust_value(*n->second,value,1);if(!toggled.ok)return Result<void>::failure(toggled.error);s->drafts[n->first]=toggled.value;}auto draft=s->drafts.find(n->first);bool has_draft=draft!=s->drafts.end();if(has_draft){auto r=state_write(Action::Scope::screen,"draft_"+n->first,draft->second);if(!r.ok)return r;}U32 owner=s->id;std::string node_id=n->first;auto authored=n->second->events.find((routed.submit||n->second->kind==PrimitiveKind::list)&&n->second->events.count("submit")?"submit":has_draft?"change":"activate");std::vector<Action> action_list=authored==n->second->events.end()?std::vector<Action>{}:authored->second;if(n->second->kind==PrimitiveKind::canvas||n->second->kind==PrimitiveKind::svg){EventEnv env;double w=0,h=0;for(const auto& rendered:s->frame->nodes)if(rendered.id==node_id){w=rendered.bounds.width;h=rendered.bounds.height;}env.locals={{"w",w},{"h",h}};
   if(e.event.kind==InputEvent::Kind::pointer_up&&routed.pointer&&routed.pointer->node_id==node_id){
    const auto& pointer=*routed.pointer;
@@ -874,6 +946,7 @@ public:
  }}
  }
  else if constexpr(std::is_same_v<E,Tick>){
+  if(m_.alarm_confirming&&now_>=m_.alarm_confirm_until){m_.alarm_confirming=false;mark(Invalidation::interaction);}
   if(m_.context_hold&&m_.context_hold->due<=now_){
    const auto hold=*m_.context_hold;m_.context_hold.reset();
    auto screen=current();
@@ -892,11 +965,66 @@ public:
   if(auto top=current(); top&&!m_.shutdown&&!connection_blocked()){const double fps=animation_fps(*top,config_.limits);if(fps>0&&(!top->animate_at||now_-*top->animate_at>=frame_interval(fps)))mark(Invalidation::interaction);}}
  else if constexpr(std::is_same_v<E,Shutdown>){if(!m_.shutdown){if(m_.connection_attempt){effects.emplace_back(Cancel{*m_.connection_attempt});m_.connection_attempt.reset();}for(const auto& kv:m_.pending){effects.emplace_back(Cancel{kv.second.key});if(kv.second.kind==Pending::Kind::dialog)effects.emplace_back(RequestCompleted{kv.second.key,Result<JsonValue>::failure(sc_error("canceled","Runtime shut down during dialog"))});}if(m_.candidate){effects.emplace_back(Cancel{m_.candidate->key});fail_candidate(sc_error("canceled","Runtime shut down during navigation"));}for(auto& s:m_.stack)s.lifecycle=ScreenLifecycle::closing;m_.pending.clear();m_.modals.clear();m_.candidate.reset();m_.shutdown=true;}}
  return Result<void>::success();},event.data);}
+ std::vector<Rect> home_frame(RenderFrame& frame){
+  const double w=frame.viewport.width,h=frame.viewport.height,side=std::min(w,h)*0.7071067811865476;
+  const double pw=(frame.viewport.shape==Viewport::Shape::round?side:w)*0.9,ph=(frame.viewport.shape==Viewport::Shape::round?side:h)*0.9;
+  const Rect full{0,0,w,h},panel{(w-pw)/2,(h-ph)/2,pw,ph};
+  auto add=[&](std::string id,PrimitiveKind kind,Rect bounds,std::string text,std::string color){RenderNode n;n.id=std::move(id);n.kind=kind;n.bounds=bounds;n.clip=full;n.text=std::move(text);n.style.background=std::move(color);n.style.foreground="#ffffff";frame.nodes.push_back(std::move(n));};
+  add("~home.backdrop",PrimitiveKind::container,full,"","#1b2028");add("~home.panel",PrimitiveKind::container,panel,"","#303942");
+  const double pad=std::min(12.0,ph/16),header=ph*0.25;add("~home.title",PrimitiveKind::text,{panel.x+pad,panel.y+pad,pw-2*pad,header-pad},m_.home_axes.empty()?"No configured axes. Cancel to return.":"Select one axis to home. Check its travel is clear.","#303942");
+  const std::size_t count=m_.home_axes.size()+1,rows=(count+1)/2;const double bw=(pw-3*pad)/2,bh=std::max(0.0,(ph-header-(rows+1)*pad)/rows);std::vector<Rect> result;
+  for(std::size_t i=0;i<count;++i){Rect r{panel.x+pad+(i%2)*(bw+pad),panel.y+header+pad+(i/2)*(bh+pad),bw,bh};result.push_back(r);add(i==m_.home_axes.size()?"~home.cancel":"~home.axis."+m_.home_axes[i].first,PrimitiveKind::button,r,i==m_.home_axes.size()?"Cancel":"Home "+m_.home_axes[i].first,"#52677a");frame.nodes.back().interaction.focused=int(i)==m_.home_focus;}
+  frame.dirty_regions.clear();frame.dirty_regions.push_back(full);return result;
+ }
+ Result<void> home_input(const InputEvent& event){
+  RenderFrame frame;frame.viewport=config_.viewport;const auto boxes=home_frame(frame);using K=InputEvent::Kind;int action=-1;
+  auto hit=[&](){for(std::size_t i=0;i<boxes.size();++i){const auto& r=boxes[i];if(event.x>=r.x&&event.x<r.x+r.width&&event.y>=r.y&&event.y<r.y+r.height)return int(i);}return -1;};
+  if(event.kind==K::pointer_down&&!m_.home_pointer){m_.home_pressed=hit();if(m_.home_pressed>=0)m_.home_pointer=event.id;}
+  else if(event.kind==K::pointer_up&&m_.home_pointer&&*m_.home_pointer==event.id){if(hit()==m_.home_pressed)action=m_.home_pressed;m_.home_pointer.reset();m_.home_pressed=-1;}
+  else if(event.kind==K::pointer_cancel&&m_.home_pointer&&*m_.home_pointer==event.id){m_.home_pointer.reset();m_.home_pressed=-1;}
+  else if(event.kind==K::focus_next||event.kind==K::focus_previous||event.kind==K::focus_move){const int count=int(boxes.size());m_.home_focus=(m_.home_focus+(event.kind==K::focus_previous?count-1:1))%count;mark(Invalidation::interaction);}
+  else if(event.kind==K::back){m_.home_select=false;mark(Invalidation::scene);return Result<void>::success();}
+  else if(event.kind==K::activate||(event.kind==K::key&&event.pressed&&!event.repeat&&(event.key=="Enter"||event.key==" ")))action=m_.home_focus;
+  if(action<0)return Result<void>::success();if(std::size_t(action)>=m_.home_axes.size()){m_.home_select=false;mark(Invalidation::scene);return Result<void>::success();}
+  if(m_.pending.size()>=(config_.limits.max_pending_effects>4?(config_.limits.max_pending_effects-4)/2:0))return Result<void>::failure(sc_error("limit_exceeded","Pending capacity exceeded"));
+  auto key=allocate();if(!key.ok)return Result<void>::failure(key.error);MachineIntent intent;intent.kind=MachineIntent::Kind::home;intent.axes={m_.home_axes[action].second};Pending pending{key.value,Pending::Kind::machine,0,std::string("~home.axis"),now_};pending.machine_intent=intent.kind;m_.pending.emplace(key.value.request_id,std::move(pending));Origin origin;origin.service=Origin::Service::core;origin.session_id=key.value.session_id;if(current())origin.screen_instance_id=current()->id;origin.node_id="~home.axis";effects.emplace_back(MachineRequestEffect{key.value,std::move(intent),std::move(origin),true});m_.home_select=false;mark(Invalidation::scene);return Result<void>::success();
+ }
+ Result<void> alarm_input(const InputEvent& event){
+  using K=InputEvent::Kind;
+  RenderFrame frame;frame.viewport=config_.viewport;
+  const auto geometry=append_alarm_overlay(frame,m_.alarm_reason,m_.alarm_confirming);
+  const auto contains=[&](const Rect& r){return event.x>=r.x&&event.x<r.x+r.width&&event.y>=r.y&&event.y<r.y+r.height;};
+  int action=-1;
+  if(event.kind==K::pointer_down){if(!m_.alarm_pointer){m_.alarm_pressed=contains(geometry.unlock)?0:contains(geometry.home)?1:-1;if(m_.alarm_pressed>=0)m_.alarm_pointer=event.id;}}
+  else if(event.kind==K::pointer_cancel){if(m_.alarm_pointer&&*m_.alarm_pointer==event.id){m_.alarm_pressed=-1;m_.alarm_pointer.reset();}}
+  else if(event.kind==K::pointer_up){if(m_.alarm_pointer&&*m_.alarm_pointer==event.id){const int hit=contains(geometry.unlock)?0:contains(geometry.home)?1:-1;if(hit==m_.alarm_pressed)action=hit;m_.alarm_pressed=-1;m_.alarm_pointer.reset();}}
+  else if(event.kind==K::focus_next||event.kind==K::focus_previous||event.kind==K::focus_move){if(m_.controller_connected)m_.alarm_focus=1-m_.alarm_focus;mark(Invalidation::interaction);}
+  else if(event.kind==K::activate||(event.kind==K::key&&event.pressed&&!event.repeat&&(event.key=="Enter"||event.key==" ")))action=m_.alarm_focus;
+  else if(event.kind==K::back){m_.alarm_confirming=false;m_.alarm_home_stage=0;mark(Invalidation::interaction);}
+  if(action<0||(!m_.controller_connected&&action==0))return Result<void>::success();
+  if(action==1&&m_.controller_connected){if(m_.alarm_home_stage>=2)return Result<void>::success();if(m_.alarm_home_stage!=1||now_>m_.alarm_home_deadline){m_.alarm_home_stage=1;m_.alarm_home_deadline=now_+8000;m_.alarm_confirming=false;mark(Invalidation::interaction);return Result<void>::success();}}
+  if(action==0)m_.alarm_home_stage=0;
+  const std::string alarm_node=action==0?"~alarm.unlock":m_.controller_connected?"~alarm.home_unlock":"~alarm.reconnect";
+  for(const auto& entry:m_.pending)if(entry.second.kind==Pending::Kind::machine&&entry.second.node_id==alarm_node)return Result<void>::success();
+  if(action==0&&(!m_.alarm_confirming||now_>m_.alarm_confirm_until)){m_.alarm_confirming=true;m_.alarm_confirm_until=now_+8000;mark(Invalidation::interaction);return Result<void>::success();}
+  m_.alarm_confirming=false;mark(Invalidation::interaction);
+  if(m_.pending.size()>=(config_.limits.max_pending_effects>4?(config_.limits.max_pending_effects-4)/2:0))return Result<void>::failure(sc_error("limit_exceeded","Pending capacity exceeded"));
+  auto key=allocate();if(!key.ok)return Result<void>::failure(key.error);
+  if(action==1&&m_.controller_connected){m_.alarm_home_stage=2;m_.alarm_home_deadline=now_+30000;m_.alarm_home_since=std::uint64_t(machine_number("timestamp"));m_.alarm_home_idle=false;}
+  MachineIntent intent;intent.kind=m_.controller_connected?MachineIntent::Kind::unlock:MachineIntent::Kind::connect;
+  Pending pending{key.value,Pending::Kind::machine,0,alarm_node,now_};pending.machine_intent=intent.kind;
+  m_.pending.emplace(key.value.request_id,std::move(pending));
+  Origin origin;origin.service=Origin::Service::core;origin.session_id=key.value.session_id;
+  if(current())origin.screen_instance_id=current()->id;
+  origin.node_id=action==0?"~alarm.unlock":m_.controller_connected?"~alarm.home":"~alarm.reconnect";
+  effects.emplace_back(MachineRequestEffect{key.value,std::move(intent),std::move(origin),true});
+  return Result<void>::success();
+ }
  /** Fields of the machine snapshot the toasts follow. */
- const JsonValue* machine_field(const char* name)const{auto* o=std::get_if<Object>(&m_.machine.data);if(!o)return nullptr;auto i=o->find(name);return i==o->end()?nullptr:&i->second;}
+ const JsonValue* machine_field(const char* name)const{auto* o=std::get_if<Object>(&m_.machine->data);if(!o)return nullptr;auto i=o->find(name);return i==o->end()?nullptr:&i->second;}
  std::string machine_text(const char* name)const{auto* v=machine_field(name);auto* t=v?std::get_if<std::string>(&v->data):nullptr;return t?*t:std::string();}
  double machine_number(const char* name)const{auto* v=machine_field(name);auto* n=v?std::get_if<double>(&v->data):nullptr;return n?*n:0;}
- void settle_triggers(){auto s=current();if(!s||m_.shutdown||connection_blocked())return;auto error=settle_change_triggers(*s,config_,[&]{return BindingSnapshot{s->state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s->parameters,s->page};},[&](Action::Scope scope,const std::string& key,const JsonValue& value){return state_write(scope,key,value);},[&]{return ++actions_<=config_.limits.max_actions_per_dispatch;});if(error)diag(std::move(*error));}
+ void settle_triggers(){auto s=current();if(!s||m_.shutdown||connection_blocked()||!watches_changes(*s))return;auto error=settle_change_triggers(*s,config_,[&]{return BindingSnapshot{s->state,m_.session,*m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},*m_.settings,*m_.network,*m_.live,s->parameters,s->page};},[&](Action::Scope scope,const std::string& key,const JsonValue& value){return state_write(scope,key,value);},[&]{return ++actions_<=config_.limits.max_actions_per_dispatch;});if(error)diag(std::move(*error));}
  /** Resolves the screen's theme once; a theme or package change resets it (ThemeChanged, adoption). */
  void resolve_screen_theme(ScreenSession& s){
   if(!s.resolved_theme)s.resolved_theme=resolved_theme_of(config_,s,m_.resolved_themes);
@@ -907,19 +1035,25 @@ public:
   m_.revision++;
   std::set<std::string> busy;
   for(const auto& kv:m_.pending)if(kv.second.owner==s.id&&kv.second.node_id)busy.insert(*kv.second.node_id);
-  for(auto& instance:m_.stack)instance.cache.invalidate({"time"});
+  s.cache.invalidate({"time"});
   render_profile.mark("render_config");
   resolve_screen_theme(s);
   render_profile.mark("render_theme");
   const SceneEnvironment environment{config_,m_.revision,m_.generation,double(now_),m_.session_id,m_.session_revision,m_.machine_revision,m_.host_revision,busy,
-   [&]{return BindingSnapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live,s.parameters,s.page};},text_memo_,prelaid_};
+   [&]{return BindingSnapshot{s.state,m_.session,*m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},*m_.settings,*m_.network,*m_.live,s.parameters,s.page};},text_memo_,prelaid_};
   auto scene=produce_scene(s,environment,invalidation);
   render_profile.mark("render_scene");
   if(!scene.ok)return Result<void>::failure(scene.error);
   s.reveal_id.reset();s.follow_scroll=false;commit_scene(s,scene.value);
   if(animation_fps(s,config_.limits)>0)s.animate_at=now_;
   render_profile.mark("render_order");
-  if(m_.toasts.active()){RenderFrame shown=*s.frame;m_.toasts.append(shown,now_);effects.emplace_back(Render{std::move(shown)});}else effects.emplace_back(Render{*s.frame});
+  if(m_.home_select){RenderFrame shown=*s.frame;shown.nodes.clear();home_frame(shown);effects.emplace_back(Render{std::move(shown)});}
+  else if(m_.alarm_active){RenderFrame shown=*s.frame;shown.nodes.clear();append_alarm_overlay(shown,m_.alarm_reason,m_.alarm_confirming,m_.controller_connected,m_.alarm_focus,m_.alarm_home_stage==1);effects.emplace_back(Render{std::move(shown)});}
+  else if(m_.toasts.active()||!m_.toast_ink.empty()){
+   RenderFrame shown=*s.frame;
+   m_.toasts.append(shown,now_,m_.toast_ink,config_.limits.max_dirty_regions);
+   effects.emplace_back(Render{std::move(shown)});
+  }else effects.emplace_back(Render{s.frame});
   for(auto& e:scene.value.diagnostics)effects.emplace_back(Diagnostic{std::move(e)});
   render_profile.mark("render_effect");
   return Result<void>::success();
@@ -929,7 +1063,7 @@ public:
   auto* s=m_.connection_recovery?&*m_.connection_recovery:current();
   const bool needs_frame=invalidation!=Invalidation::none&&!m_.shutdown;
   if(needs_frame&&m_.revision>=9007199254740991ULL)return Result<void>::failure(sc_error("request_exhausted","Frame revision exhausted"));
-  if(needs_frame&&!s){RenderFrame empty;empty.revision=++m_.revision;empty.viewport=config_.viewport;empty.theme_tokens=std::make_shared<const ThemeTokens>(config_.theme);empty.dirty_regions.push_back({0,0,config_.viewport.width,config_.viewport.height});effects.emplace_back(Render{std::move(empty)});}
+  if(needs_frame&&!s){RenderFrame empty;empty.revision=++m_.revision;empty.viewport=config_.viewport;empty.theme_tokens=std::make_shared<const ThemeTokens>(config_.theme);empty.dirty_regions.push_back({0,0,config_.viewport.width,config_.viewport.height});if(m_.home_select)home_frame(empty);else if(m_.alarm_active)append_alarm_overlay(empty,m_.alarm_reason,m_.alarm_confirming,m_.controller_connected,m_.alarm_focus,m_.alarm_home_stage==1);effects.emplace_back(Render{std::move(empty)});}
   if(needs_frame&&s)return render_screen(*s);
   return Result<void>::success();
  }
@@ -961,12 +1095,12 @@ public:
   fresh.resolved_theme=resolved_theme_of(config_,fresh,model_.resolved_themes);
   const std::set<std::string> busy;const double now=double(model_.last_time);
   const SceneEnvironment environment{config_,model_.revision,model_.generation,now,model_.session_id,model_.session_revision,model_.machine_revision,model_.host_revision,busy,
-   [&]{return BindingSnapshot{fresh.state,model_.session,model_.machine,config_.capabilities,BindingClock{now,now/1000,double(model_.revision)},model_.settings,model_.network,model_.live};},&text_memo_,&prelaid_scenes_};
+   [&]{return BindingSnapshot{fresh.state,model_.session,*model_.machine,config_.capabilities,BindingClock{now,now/1000,double(model_.revision)},*model_.settings,*model_.network,*model_.live};},&text_memo_,&prelaid_scenes_};
   prelaid_scenes_.prepare(fresh,environment);
   return Result<void>::success();
  }
  DefinitionCacheStats definition_cache_stats()const override{return definitions_.stats();}
- RuntimeSnapshot get_snapshot()const override{RuntimeSnapshot s;s.session_id=model_.session_id;s.revision=model_.revision;s.interface_id=model_.interface_id;s.stack_depth=model_.stack.size();s.shutdown=model_.shutdown;s.pending_count=model_.pending.size()+(model_.candidate?1:0);s.last_error=model_.last_error;if(!model_.stack.empty()){const auto& top=model_.stack.back();if(!model_.shutdown&&!model_.connection_recovery){if(model_.context_hold)s.next_deadline_ms=model_.context_hold->due;for(const auto& t:top.timers)s.next_deadline_ms=s.next_deadline_ms?std::min(*s.next_deadline_ms,t.second.due_ms):t.second.due_ms;const double fps=animation_fps(top,config_.limits);if(fps>0){const std::uint64_t next=top.animate_at?*top.animate_at+frame_interval(fps):model_.last_time;s.next_deadline_ms=s.next_deadline_ms?std::min(*s.next_deadline_ms,next):next;}}s.screen_id=model_.connection_recovery?connection_recovery_id:top.definition->id;s.screen_path=top.path;if(!top.content_sha256.empty())s.screen_source_sha256=top.content_sha256;s.screen_instance_id=top.id;s.focus_id=top.input.focus_id;s.lifecycle=top.lifecycle;}else s.lifecycle=model_.candidate?ScreenLifecycle::loading:ScreenLifecycle::created;if(disposed_)s.lifecycle=ScreenLifecycle::disposed;return s;}
+ RuntimeSnapshot get_snapshot()const override{RuntimeSnapshot s;s.session_id=model_.session_id;s.revision=model_.revision;s.interface_id=model_.interface_id;s.stack_depth=model_.stack.size();s.shutdown=model_.shutdown;s.pending_count=model_.pending.size()+(model_.candidate?1:0);s.last_error=model_.last_error;if(model_.alarm_confirming)s.next_deadline_ms=model_.alarm_confirm_until;if(!model_.stack.empty()){const auto& top=model_.stack.back();if(!model_.shutdown&&!model_.connection_recovery){if(model_.context_hold)s.next_deadline_ms=model_.context_hold->due;if(auto due=model_.toasts.deadline(model_.last_time))s.next_deadline_ms=std::min(s.next_deadline_ms.value_or(*due),*due);for(const auto& t:top.timers)s.next_deadline_ms=s.next_deadline_ms?std::min(*s.next_deadline_ms,t.second.due_ms):t.second.due_ms;const double fps=animation_fps(top,config_.limits);if(fps>0){const std::uint64_t next=top.animate_at?*top.animate_at+frame_interval(fps):model_.last_time;s.next_deadline_ms=s.next_deadline_ms?std::min(*s.next_deadline_ms,next):next;}}s.screen_id=model_.connection_recovery?connection_recovery_id:top.definition->id;s.screen_path=top.path;if(!top.content_sha256.empty())s.screen_source_sha256=top.content_sha256;s.screen_instance_id=top.id;s.focus_id=top.input.focus_id;s.lifecycle=top.lifecycle;}else s.lifecycle=model_.candidate?ScreenLifecycle::loading:ScreenLifecycle::created;if(disposed_)s.lifecycle=ScreenLifecycle::disposed;return s;}
  void dispose()override{if(dispatching_)return;disposed_=true;model_.stack.clear();model_.connection_recovery.reset();model_.connection_attempt.reset();model_.pending.clear();model_.modals.clear();model_.plugin_state.clear();model_.plugin_state_revisions.clear();model_.candidate.reset();text_memo_.clear();prelaid_scenes_.clear();}
  Result<std::vector<CoreEffect>> dispatch(const CoreEvent& event)override{using Output=Result<std::vector<CoreEffect>>;if(disposed_)return Output::failure(sc_error("disposed","Runtime disposed"));if(dispatching_)return Output::failure(sc_error("reentrant_dispatch","Runtime dispatch is serial"));if(!valid_time(event.now_ms)||event.now_ms<model_.last_time)return Output::failure(sc_error("invalid_time","Core clock regressed"));if(model_.shutdown&&!std::holds_alternative<Shutdown>(event.data))return Output::failure(sc_error("shutdown","Runtime shutting down"));bool valid=true;std::visit([&](const auto& e){using E=std::decay_t<decltype(e)>;if constexpr(std::is_same_v<E,ContentLoaded>||std::is_same_v<E,ScreenReady>||std::is_same_v<E,ThemeReady>||std::is_same_v<E,ContentFailed>||std::is_same_v<E,CoreMachineCompleted>||std::is_same_v<E,CoreScreenEditCompleted>||std::is_same_v<E,PluginFinished>||std::is_same_v<E,CorePluginAction>||std::is_same_v<E,CorePluginStateRequest>||std::is_same_v<E,SoundCompleted>||std::is_same_v<E,DialogResult>||std::is_same_v<E,DialogFailed>)valid=valid_key(e.key);if constexpr(std::is_same_v<E,CoreNavigate>||std::is_same_v<E,PluginScene>)if(e.key)valid=valid_key(*e.key);if constexpr(std::is_same_v<E,CoreInput>)valid=valid_time(e.event.timestamp)&&e.event.timestamp<=event.now_ms&&std::isfinite(e.event.x)&&std::isfinite(e.event.y)&&std::isfinite(e.event.delta)&&std::isfinite(e.event.dx)&&std::isfinite(e.event.dy)&&std::abs(e.event.x)<=16777216&&std::abs(e.event.y)<=16777216&&std::abs(e.event.delta)<=16777216&&std::abs(e.event.dx)<=16777216&&std::abs(e.event.dy)<=16777216&&std::size_t(e.event.kind)<=std::size_t(InputEvent::Kind::focus_move)&&(e.event.kind!=InputEvent::Kind::focus_move||std::size_t(e.event.direction)<=std::size_t(InputEvent::Direction::right))&&std::size_t(e.event.source)<=std::size_t(InputEvent::Source::platform)&&std::size_t(e.event.edit_mode)<=std::size_t(InputEvent::EditMode::replace)&&e.event.text.size()<=config_.limits.max_string_bytes&&valid_utf8(e.event.text)&&e.event.node_id.size()<=config_.limits.max_string_bytes&&valid_utf8(e.event.node_id)&&e.event.item_key.size()<=config_.limits.max_string_bytes&&valid_utf8(e.event.item_key)&&e.event.key.size()<=config_.limits.max_string_bytes&&valid_utf8(e.event.key)&&e.event.modifiers.size()<=8&&std::all_of(e.event.modifiers.begin(),e.event.modifiers.end(),[](const std::string& m){return m=="shift"||m=="control"||m=="alt"||m=="meta";})&&((e.event.kind!=InputEvent::Kind::focus&&e.event.kind!=InputEvent::Kind::scroll&&e.event.kind!=InputEvent::Kind::select_item)||!e.event.node_id.empty())&&(e.event.kind!=InputEvent::Kind::select_item||!e.event.item_key.empty());},event.data);if(!valid)return Output::failure(sc_error("invalid_content","Invalid event envelope"));if(std::holds_alternative<Tick>(event.data)&&idle_tick(model_,config_)){model_.last_time=event.now_ms;return Output::success({});}dispatching_=true;struct Guard{bool& flag;~Guard(){flag=false;}}guard{dispatching_};DispatchProfile profile(std::holds_alternative<CoreInput>(event.data)||std::holds_alternative<ContentLoaded>(event.data)||std::holds_alternative<ScreenReady>(event.data));Model next=model_;profile.mark(0u);
  // Only configuration events can mutate configuration. Keep other transactions

@@ -352,7 +352,7 @@ MachineSnapshot machine_snapshot_value(const JsonValue& value) {
         MachineJobListing out;
         out.complete = bool_member(*listing, "complete");
         if (const auto* entries = array_of(member(*listing, "entries"))) {
-            for (const auto& entry : *entries) out.entries.push_back({string_member(entry, "path"), string_member(entry, "kind", "unknown"), bool_member(entry, "selectable")});
+            for (const auto& entry : *entries) out.entries.push_back({string_member(entry, "path"), string_member(entry, "kind", "unknown"), bool_member(entry, "selectable"), string_member(entry, "bytes")});
         }
         s.job_listing = std::move(out);
     } else {
@@ -797,7 +797,7 @@ Result<JsonValue> core_effect_json(const CoreEffect& effect) {
         put_optional(request, "cached_screen_source_sha256", read->cached_screen_source_sha256);
         return Result<JsonValue>::success(std::move(request));
     }
-    if (const auto* render = std::get_if<Render>(&effect)) return Result<JsonValue>::success(Object{{"kind", "render"}, {"frame", render_frame_json(render->frame)}});
+    if (const auto* render = std::get_if<Render>(&effect)) return Result<JsonValue>::success(Object{{"kind", "render"}, {"frame", render_frame_json(render->frame())}});
     if (const auto* diagnostic = std::get_if<Diagnostic>(&effect)) return Result<JsonValue>::success(Object{{"kind", "diagnostic"}, {"error", error_json(diagnostic->error)}});
     if (const auto* cancel = std::get_if<Cancel>(&effect)) return Result<JsonValue>::success(Object{{"kind", "cancel"}, {"key", request_key_json(cancel->key)}});
     if (const auto* write = std::get_if<SettingWrite>(&effect)) return Result<JsonValue>::success(Object{{"kind", "setting_write"}, {"key", write->key}, {"value", write->value}});

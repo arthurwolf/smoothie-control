@@ -4,17 +4,24 @@
 # example screen for all board targets. From the repository root:
 #   ni-build arm --root "$PWD" --include contracts --include native --include tools --include demos --include examples \
 #     --include packages/screen-compiler --include packages/core/generated --out OUT -- bash tools/screen-compiler/parity_job.sh
+# Optional argument: the Emscripten root, /data/emsdk when left out.
 # Output: screen-compiler-wasm-output/ (module and source hash), screen-compiler-output/ (CLI, logs),
 # parity-output/ (golden pack, both JSONL logs).
 set -euo pipefail
 [[ -n "${NI_BUILD_REMOTE_JOB:-}" ]] || { echo 'Remote whole-job execution required' >&2; exit 2; }
 root=$PWD; out=$root/parity-output; mkdir -p "$out"
-trap 'rm -rf "$root"/parity-tree.* "$out/golden-tree"' EXIT
+# The last test reads the new compiler module and golden pack at their committed paths. ni-build refuses a job that leaves
+# its sources changed, so the originals come back on exit; the new files are in the output folders.
+replaced=(packages/core/generated/screen_compiler.mjs packages/core/generated/screen_compiler.wasm
+          packages/screen-compiler/src/test/golden/home.round-360.scpk)
+originals=$(mktemp -d)
+cp --parents -p "${replaced[@]}" "$originals/"
+trap 'rm -rf "$root"/parity-tree.* "$out/golden-tree"; cp -rp "$originals/." "$root/"; rm -rf "$originals"' EXIT
 # ni-build redirects HOME into the job folder, so ni-vm's user-installed Bun needs its absolute path.
 bun=${BUN:-$(command -v bun || echo /home/arthur/.bun/bin/bun)}
 [[ -x $bun ]] || { echo "Bun not found: $bun" >&2; exit 2; }
 bash tools/screen-compiler/build.sh
-bash native/wasm/build_screen_compiler.sh
+bash native/wasm/build_screen_compiler.sh "${1:-/data/emsdk}"
 cp screen-compiler-wasm-output/screen_compiler.{mjs,wasm} packages/core/generated/
 cli=$root/screen-compiler-output/sc-compile
 

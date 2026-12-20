@@ -35,7 +35,7 @@ int run_change_trigger_cases(const std::string& root){
  auto send=[&](auto event){return required(runtime->dispatch(CoreEvent{++now,std::move(event)}));};
  auto read_effect=[&](const std::vector<CoreEffect>& effects){for(const auto& effect:effects)if(auto read=std::get_if<ReadContent>(&effect))return *read;throw std::runtime_error("Missing read");};
  auto load=[&](const std::string& content,const std::string& path){auto effects=runtime->get_snapshot().stack_depth?send(CoreNavigate{path}):send(CoreStart{"triggers",path});auto read=read_effect(effects);return send(ContentLoaded{read.key,read.path,Bytes(content.begin(),content.end())});};
- auto rendered_count=[&](const std::vector<CoreEffect>& effects){for(const auto& effect:effects)if(auto render=std::get_if<Render>(&effect))for(const auto& node:render->frame.nodes)if(node.id=="count")return node.value.value_or(JsonValue());return JsonValue();};
+ auto rendered_count=[&](const std::vector<CoreEffect>& effects){for(const auto& effect:effects)if(auto render=std::get_if<Render>(&effect))for(const auto& node:render->frame().nodes)if(node.id=="count")return node.value.value_or(JsonValue());return JsonValue();};
  const std::string owner=R"({"schema_version":"0.1","id":"owner","state_defaults":{"count":0},"on_change":[{"id":"watch","watch":"machine.connection_state","then":[{"kind":"set_state","scope":"screen","key":"count","value":{"expr":"screen.count+1"}}]}],"root":{"id":"root","kind":"container","children":[{"id":"count","kind":"value","bindings":{"value":"screen.count"}}]}})";
  load(owner,"owner.yaml");MachineSnapshot machine;machine.session_id=1;machine.connection_state=MachineSnapshot::ConnectionState::connected;check(rendered_count(send(CoreMachineSnapshot{machine}))==JsonValue(1),"runtime machine update");
  const std::string other=R"({"schema_version":"0.1","id":"other","root":{"id":"root","kind":"container"}})";load(other,"other.yaml");machine.connection_state=MachineSnapshot::ConnectionState::disconnected;send(CoreMachineSnapshot{machine});InputEvent input;input.kind=InputEvent::Kind::back;input.timestamp=now+1;check(rendered_count(send(CoreInput{input}))==JsonValue(2),"covered catchup");
@@ -58,7 +58,7 @@ int run_trigger_lifecycle_trace(const std::string& root){
   if(label.empty())return effects;
   const auto snapshot=runtime->get_snapshot();JsonValue count,total;Array diagnostics;std::size_t machine_effects=0;
   for(const auto& effect:effects){
-   if(auto render=std::get_if<Render>(&effect))for(const auto& node:render->frame.nodes){if(node.id=="count")count=node.value.value_or(JsonValue());if(node.id=="total")total=node.value.value_or(JsonValue());}
+   if(auto render=std::get_if<Render>(&effect))for(const auto& node:render->frame().nodes){if(node.id=="count")count=node.value.value_or(JsonValue());if(node.id=="total")total=node.value.value_or(JsonValue());}
    if(auto diagnostic=std::get_if<Diagnostic>(&effect))diagnostics.emplace_back(diagnostic->error.code);
    if(std::holds_alternative<MachineRequestEffect>(effect))machine_effects++;
   }

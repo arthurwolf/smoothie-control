@@ -2,7 +2,7 @@
 import { expect, it } from "bun:test";
 // Ours
 import { COMPONENT_REGISTRY, type CoreEffect, type MachineSnapshot, type RenderFrame } from "@smoothie-control/contracts";
-import { config, Driver, frame } from "./runtime_helpers";
+import { config, deliver_authored, Driver, frame, path_matches } from "./runtime_helpers";
 
 const cases = [
  ["printer", 360, 360, "round"], ["universal", 640, 172, "rect"],
@@ -11,7 +11,6 @@ const cases = [
 
 it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s)", async (family, width, height, shape) => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport: { ...config().viewport, width, height, shape } });
- const source = new URL(`../../../../examples/interface-sets/${family}/`, import.meta.url);
  const snapshot: MachineSnapshot = {
   session_id: 1, connection_state: "connected", machine_state: "Hold:0", timestamp: 1000,
   capabilities: { babystep: true, "babystep.during_job": true }, configured_axes: { Z: "lift" },
@@ -28,10 +27,9 @@ it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s
  /** Read the package route requested by normal navigation. */
  const load = async (effects: readonly CoreEffect[], path: string): Promise<RenderFrame> => {
   expect(effects.some(effect => effect.kind === "machine_request")).toBe(false);
-  const request = effects.find(effect => effect.kind === "read_content" && effect.path === path);
+  const request = effects.find(effect => effect.kind === "read_content" && path_matches(effect.path, path));
   if (!request || request.kind !== "read_content") throw new Error(`Missing request for ${path}`);
-  const bytes = new Uint8Array(await Bun.file(new URL(path, source)).arrayBuffer());
-  return frame(driver.send({ kind: "content_loaded", key: request.key, path, bytes }));
+  return frame(await deliver_authored(driver, request));
  };
 
  /** Focus and activate a visible panel control. */
@@ -49,7 +47,8 @@ it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s
   driver.send({ kind: "machine_snapshot", snapshot });
   const tune = await load(driver.send({ kind: "start", interface_id: family, entry_screen: "tune.yaml" }), "tune.yaml");
   const live_z = await load(activate(tune, "Live Z adjustment"), "babystep.yaml");
-  expect(live_z.nodes.some(node => node.text === "Reported Z: 12 mm")).toBe(true);
+  expect(live_z.nodes.some(node => node.text === "Reported Z: 12 mm" || node.text === "12 mm")).toBe(true);
+  expect(live_z.nodes.some(node => node.text === "Steps may not show here")).toBe(true);
   const effects = activate(live_z, "Z +0.01 mm");
   expect(effects.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
    .toEqual([{ kind: "set_babystep", axis: "lift", delta: 0.01 }]);
@@ -66,14 +65,13 @@ it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s
     code: "timeout", message: "Simulated loss of acknowledgement", retryable: true,
    } },
   });
-  expect(frame(settled).nodes.some(node => node.text === "Delivery unknown. Check controller before retrying.")).toBe(true);
+  expect(frame(settled).nodes.some(node => node.text === "Delivery not confirmed")).toBe(true);
   expect(frame(settled).nodes.find(node => node.a11y.label === "Z +0.01 mm")?.interaction.enabled).toBe(true);
 
   const unavailable: MachineSnapshot[] = [
    { ...snapshot, capabilities: { babystep: true } },
    { ...snapshot, timestamp: 0 },
    { ...snapshot, axes: {} },
-   { ...snapshot, machine_state: "Alarm" },
    { ...snapshot, connection_state: "disconnected" },
   ];
   for (const observed of unavailable) {
@@ -81,6 +79,10 @@ it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s
    expect(changed.some(effect => effect.kind === "machine_request")).toBe(false);
    expect(frame(changed).nodes.find(node => node.a11y.label === "Z +0.01 mm")?.interaction.enabled).toBe(false);
   }
+
+  const alarm = driver.send({ kind: "machine_snapshot", snapshot: { ...snapshot, machine_state: "Alarm" } });
+  expect(alarm.some(effect => effect.kind === "machine_request")).toBe(false);
+  expect(frame(alarm).nodes.some(node => node.id === "~alarm.backdrop")).toBe(true);
 
   const idle: MachineSnapshot = { ...snapshot, machine_state: "Idle", job: { state: "idle" }, capabilities: { z_offset: true } };
   driver.send({ kind: "machine_snapshot", snapshot: idle });
@@ -112,7 +114,7 @@ it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s
     code: "permission_denied", message: "Simulated denial", retryable: false,
    } },
   });
-  expect(frame(denied).nodes.some(node => node.text === "Request not sent.")).toBe(true);
+  expect(frame(denied).nodes.some(node => node.text === "Request not sent")).toBe(true);
   expect(frame(denied).nodes.find(node => node.a11y.label === "Apply home Z offset")?.interaction.enabled).toBe(true);
  } finally {
   driver.runtime.dispose();

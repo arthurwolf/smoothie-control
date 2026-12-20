@@ -2,11 +2,12 @@
 import { expect, it } from "bun:test";
 // Ours
 import { COMPONENT_REGISTRY, failure, type CoreEffect, type InputEvent, type MachineSnapshot, type RenderFrame } from "@smoothie-control/contracts";
-import { deliver_authored, deliver_bytes, config, Driver, frame, path_matches } from "./runtime_helpers";
+import { deliver_authored, deliver_bytes, config, Driver, frame, load_controller_screen, path_matches } from "./runtime_helpers";
 
 const cases = [
  [700, 300, "rect", false, "x"],
  [800, 480, "rect", true, "x"],
+ [900, 360, "rect", true, "linear"],
  [700, 300, "rect", false, "linear"],
  [800, 480, "rect", true, "linear"],
  [600, 450, "rect", true, "linear"],
@@ -40,10 +41,10 @@ it("uses the configured Z identifier in Reference axes and machine status", asyn
  };
  try {
   driver.send({ kind: "machine_snapshot", snapshot });
-  const homing = await load(driver.send({ kind: "start", interface_id: "printer", entry_screen: "homing.yaml" }));
+  const homing = frame(await load_controller_screen(driver, "printer", "homing.yaml", "shared/machine-v1/common/homing.yaml"));
   expect(homing.nodes.some(node => node.text === "Z referenced")).toBe(true);
-  const home = homing.nodes.find(node => node.a11y.label === "Home Z");
-  if (!home) throw new Error("Missing mapped Home Z control");
+  const home = homing.nodes.find(node => node.a11y.label === "Reference Z");
+  if (!home) throw new Error("Missing mapped Reference Z control");
   driver.send({ kind: "input", event: { kind: "focus", node_id: home.id, source: "button", timestamp: driver.now + 1, repeat: false } });
   const activated = driver.send({ kind: "input", event: { kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false } });
   expect(activated.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
@@ -52,7 +53,7 @@ it("uses the configured Z identifier in Reference axes and machine status", asyn
   if (!request) throw new Error("Missing homing request");
   const pending = frame(activated);
   expect(pending.nodes.some(node => node.text === "Request pending.")).toBe(true);
-  expect(pending.nodes.find(node => node.a11y.label === "Home Z")?.interaction.enabled).toBe(false);
+  expect(pending.nodes.find(node => node.a11y.label === "Reference Z")?.interaction.enabled).toBe(false);
   const status = await load(driver.send({ kind: "navigate", target: "status.yaml", mode: "replace" }));
   expect(status.nodes.some(node => node.text === "12 mm")).toBe(true);
   const reopened = await load(driver.send({ kind: "navigate", target: "homing.yaml", mode: "push" }));
@@ -61,12 +62,13 @@ it("uses the configured Z identifier in Reference axes and machine status", asyn
    kind: "machine_completed", key: request.key, delivery_state: "not_sent",
    result: failure("fixture_denied", "Simulated host denied homing"),
   }));
-  expect(denied.nodes.some(node => node.text === "Request not sent.")).toBe(true);
+  expect(denied.nodes.some(node => node.text === "Request not sent")).toBe(true);
   expect(denied.nodes.some(node => node.text === "Z referenced")).toBe(true);
-  expect(denied.nodes.find(node => node.a11y.label === "Home Z")?.interaction.enabled).toBe(true);
+  expect(denied.nodes.find(node => node.a11y.label === "Reference Z")?.interaction.enabled).toBe(true);
   driver.send({ kind: "input", event: { kind: "back", source: "button", timestamp: driver.now + 1, repeat: false } });
   const disconnected = frame(driver.send({ kind: "machine_snapshot",
    snapshot: { ...snapshot, connection_state: "disconnected", timestamp: 1001 } }));
+  expect(driver.runtime.get_snapshot().screen_id).toBe("system_connection_recovery");
   expect(disconnected.nodes.some(node => node.text === "12 mm")).toBe(false);
  } finally {
   driver.runtime.dispose();
@@ -99,7 +101,8 @@ it.each([
    return;
   }
   if (!check) throw new Error("Missing controller firmware check");
-  expect(opened.nodes.some(node => node.text === "XY map and rotary unavailable")).toBe(true);
+  expect(opened.nodes.some(node => node.text === "XY map or rotary available")).toBe(false);
+  expect(opened.nodes.some(node => node.text === "Unknown")).toBe(false);
   const focused = frame(driver.send({ kind: "input", event: {
    kind: "focus", node_id: check.id, source: "button", timestamp: driver.now + 1, repeat: false,
   } }));
@@ -128,7 +131,7 @@ it.each(cases.filter(([width]) => width !== 172))("Universal Large Move axes at 
  const z_id = x_id === "x" ? "z" : "lift";
  const snapshot: MachineSnapshot = {
   session_id: 1, connection_state: "connected", machine_state: "Idle", timestamp: 1000,
-  capabilities: { jog: true }, axes: { [x_id]: axis, y: axis, [z_id]: axis },
+  capabilities: { jog: true }, axes: { [x_id]: axis, y: { ...axis, value: -7 }, [z_id]: { ...axis, value: 0 } },
   ...(x_id === "x" ? {} : { configured_axes: { X: x_id, Y: "y", Z: z_id } }),
   configured_axis_limits: { [x_id]: { max_feed_rate: 120 }, [z_id]: { max_feed_rate: 30 } },
   outputs: {}, temperatures: {}, job: { state: "idle" }, alarms: [],
@@ -176,6 +179,18 @@ it.each(cases.filter(([width]) => width !== 172))("Universal Large Move axes at 
    if (!wheel) throw new Error("Missing XY wheel");
    expect(wheel.clip.width).toBe(wheel.bounds.width);
    expect(wheel.clip.height).toBe(wheel.bounds.height);
+   const vertical = motion.nodes.find(node => node.id === "motion_z_control");
+   if (!vertical) throw new Error("Missing vertical jog controls");
+   for (const [letter, reading] of [["x", "20 mm"], ["y", "-7 mm"], ["z", "0 mm"]] as const) {
+    const value = motion.nodes.find(node => node.id === `motion_position_${letter}`);
+    if (!value) throw new Error(`Missing position for ${letter}`);
+    expect(value.text).toBe(reading);
+    expect(value.bounds.x).toBeGreaterThanOrEqual(vertical.bounds.x + vertical.bounds.width);
+    expect(value.clip.width).toBeGreaterThan(0);
+    expect(value.clip.width).toBe(value.bounds.width);
+    expect(value.clip.height).toBe(value.bounds.height);
+   }
+   expect(motion.nodes.some(node => node.id === "motion_position_a")).toBe(false);
    const x = wheel.bounds.x + wheel.bounds.width * 0.73;
    const y = wheel.bounds.y + wheel.bounds.height * 0.5;
    const touch = (kind: "pointer_down" | "pointer_up") => driver.send({
@@ -250,6 +265,19 @@ it.each(cases.filter(([width]) => width !== 172))("Universal Large Move axes at 
    const paused_steps = paused.nodes.filter(node => /^Jog X [−+](0\.1|1|10) mm$/u.test(node.a11y.label ?? ""));
    expect(paused_steps).toHaveLength(6);
    expect(paused_steps.every(node => !node.interaction.enabled)).toBe(true);
+   // Opening an editor or replacing an old draft never authorizes motion.
+   const paused_editor = frame(activate(paused, "Exact"));
+   const preset_request = activate(paused_editor, "Draft preset");
+   const loaded_preset = await load(preset_request, "jog-axis.yaml");
+   expect([...preset_request, ...loaded_preset].some(effect => effect.kind === "machine_request")).toBe(false);
+   const preset = axisFrame(loaded_preset);
+   expect(preset.nodes.find(node => node.a11y.label === "X signed distance (mm)")?.value).toBe(0.1);
+   expect(preset.nodes.find(node => node.a11y.label === "Move by distance")?.interaction.enabled).toBe(false);
+   const idle = driver.send({ kind: "machine_snapshot", snapshot });
+   expect(idle.some(effect => effect.kind === "machine_request")).toBe(false);
+   const reviewed = activate(frame(idle), "Move by distance");
+   expect(reviewed.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
+    .toEqual([{ kind: "jog", axis: x_id, delta: 0.1, feed_rate: 120 }]);
   }
  } finally {
   driver.runtime.dispose();
@@ -488,7 +516,7 @@ it("uses configured speed limits in generated fine and coarse movement screens",
   const request = moved.find(effect => effect.kind === "machine_request");
   if (!request) throw new Error("Missing fine movement request");
   const completed = frame(driver.send({ kind: "machine_completed", key: request.key, delivery_state: "acknowledged", result: { ok: true, value: null } }));
-  const coarse = await load(activate(completed, "Switch to coarse"));
+  const coarse = await load(activate(completed, "Coarse · 1 mm"));
   const travel = activate(coarse, "X + 1 mm");
   expect(travel.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
    .toEqual([{ kind: "jog", axis: "x", delta: 1, feed_rate: 40 }]);

@@ -1,6 +1,7 @@
 #include "internal.hpp"
 #include "components.hpp"
 #include <fstream>
+#include <filesystem>
 #include <iostream>
 #include <stdexcept>
 using namespace smoothie_control;
@@ -30,7 +31,7 @@ int run_adaptive_variant_cases(const std::string& root){
  auto send=[&](auto event){return required(runtime->dispatch(CoreEvent{++now,std::move(event)}));};
  auto effects=send(CoreStart{"adaptive","machine.yaml"});ReadContent read;for(const auto& effect:effects)if(auto item=std::get_if<ReadContent>(&effect))read=*item;
  const std::string authored=R"JSON({"schema_version":"0.1","id":"machine","root":{"id":"root","kind":"container","children":[{"id":"value","kind":"value","bindings":{"value":"10"}}]},"variants":[{"when":"at(machine.capabilities, 'laser')","root":{"id":"root","kind":"container","children":[{"id":"value","kind":"value","bindings":{"value":"20"}}]}}]})JSON";
- auto rendered=[](const std::vector<CoreEffect>& values){for(const auto& effect:values)if(auto render=std::get_if<Render>(&effect))for(const auto& node:render->frame.nodes)if(node.id=="value")return node.value.value_or(JsonValue());return JsonValue();};
+ auto rendered=[](const std::vector<CoreEffect>& values){for(const auto& effect:values)if(auto render=std::get_if<Render>(&effect))for(const auto& node:render->frame().nodes)if(node.id=="value")return node.value.value_or(JsonValue());return JsonValue();};
  check(rendered(send(ContentLoaded{read.key,read.path,Bytes(authored.begin(),authored.end())}))==JsonValue(10),"runtime initial root");const auto instance=runtime->get_snapshot().screen_instance_id;
  MachineSnapshot machine;machine.session_id=1;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.capabilities={{"laser",true}};check(rendered(send(CoreMachineSnapshot{machine}))==JsonValue(20),"runtime machine switches root");machine.capabilities["laser"]=false;machine.timestamp=2;check(rendered(send(CoreMachineSnapshot{machine}))==JsonValue(10)&&runtime->get_snapshot().screen_instance_id==instance,"runtime machine restores without reload");
  ScreenSession screen;screen.definition=std::make_shared<const ScreenDefinition>(required(decode(R"JSON({"schema_version":"0.1","id":"retirement","state_defaults":{"version":0,"stale":0},"root":{"id":"root","kind":"container","children":[{"id":"owner","kind":"text","on_change":[{"id":"watch","watch":"screen.version","initial":true,"then":[{"kind":"set_state","scope":"screen","key":"version","value":1},{"kind":"set_state","scope":"screen","key":"stale","value":99}]}]},{"id":"queued","kind":"text","on_change":[{"id":"watch","watch":"screen.version","initial":true,"then":[{"kind":"set_state","scope":"screen","key":"stale","value":98}]}]}]},"variants":[{"when":"screen.version == 1","root":{"id":"root","kind":"container","children":[{"id":"owner","kind":"text","on_change":[{"id":"watch","watch":"screen.version","initial":true,"then":[]}]},{"id":"queued","kind":"text","on_change":[{"id":"watch","watch":"screen.version","initial":true,"then":[{"kind":"set_state","scope":"screen","key":"stale","value":7}]}]}]}}]})JSON")));
@@ -79,13 +80,28 @@ root:
 )YAML";
   const Bytes bytes(source.begin(),source.end());
   const auto screen=required(decode_screen_bytes(bytes,Limits{},"rail.yaml",nullptr));
+  const auto& footer=screen.root.children.back().children;
+  check(footer.size()==3&&footer[0].id=="back"&&footer[1].text=="Home"&&footer[2].id=="stop","bottom navigation order");
+  auto show=required(parse_binding(footer.back().visible_when.value(),config.limits));
+  BindingSnapshot live;
+  auto visible=[&](bool expected){
+   auto value=evaluate_binding(show,live,config.limits);
+   return value.known&&value.value==JsonValue(expected);
+  };
+  check(visible(true),"missing state exposes Stop");
+  for(const auto& job:{"idle","running","paused","starting","complete"}){
+   live.machine=Object{{"machine_state","Idle"},{"timestamp",1.0},{"connection_state","connected"},{"job",Object{{"state",job}}}};
+   check(visible(std::string(job)!="idle"&&std::string(job)!="complete"),"job activity overrides idle motion");
+  }
+  live.machine=Object{{"machine_state","Jog"},{"timestamp",1.0},{"connection_state","connected"}};
+  check(visible(true),"jogging exposes Stop");
   Viewport short_panel;short_panel.width=480;short_panel.height=220;short_panel.shape=Viewport::Shape::rect;
   const auto short_index=select_screen_variant(screen,short_panel,BindingSnapshot{},Limits{});
   check(short_index>0,"short rail selected at 480 x 220");
   if(short_index){
    const auto& rail=screen.variants[short_index-1].root.children.back();
    const auto& control=rail.children.back();
-   check(rail.children.size()==3&&control.id=="stop"&&control.text_rotation==-90&&
+   check(rail.children.size()==3&&control.id=="stop"&&control.visible_when==footer.back().visible_when&&control.text_rotation==-90&&
          control.events.at("activate").front().target=="stop.yaml"&&control.enabled_when=="screen.authorized",
          "rail keeps original Stop identity, action and guard");
    check(rail.children[1].events.at("activate").front().target=="home.yaml",
@@ -100,5 +116,31 @@ root:
   check(decode(R"JSON({"schema_version":"0.1","id":"rotation","root":{"id":"button","kind":"button","text":"Home","text_rotation":-90}})JSON").ok,
         "authored button supports rotation");
  }
+ // Inspect the materialized tree, including generated rails, for every packaged layout.
+ std::size_t pages=0,layouts=0;
+ for(const auto* folder:{"examples/interface-sets","examples/shared-screens","demos/3d-printer"}){
+  for(const auto& file:std::filesystem::recursive_directory_iterator(root+"/"+folder)){
+   if(file.path().extension()!=".yaml")continue;
+   std::ifstream input(file.path());std::string text{std::istreambuf_iterator<char>(input),{}};
+   if(text.find("smoothie-control:short-display-rail")==std::string::npos)continue;
+   auto result=decode_screen_bytes(Bytes(text.begin(),text.end()),Limits{},file.path().filename().string(),&generated_component_registry());
+   if(!result.ok){std::cerr<<file.path()<<": "<<result.error.message<<"\n";check(false,"navigation decode");continue;}
+   ++pages;
+   auto inspect=[&](const NodeDefinition& tree){
+    auto count=[](const auto& self,const NodeDefinition& node)->int{
+     const auto& row=node.children;
+     int bars=row.size()==3&&row[0].text=="Back"&&row[1].text=="Home"&&row[2].text=="Stop"&&row[2].visible_when.has_value();
+     for(const auto& child:row)bars+=self(self,child);
+     return bars;
+    };
+    if(count(count,tree)!=1){std::cerr<<file.path()<<" "<<tree.id<<"\n";check(false,"one adaptive navigation bar");}
+    ++layouts;
+   };
+   inspect(result.value.root);
+   for(const auto& variant:result.value.variants)inspect(variant.root);
+  }
+ }
+ check(pages>0&&layouts>pages,"packaged navigation coverage");
+ std::cout<<"Operator navigation: "<<pages<<" screens, "<<layouts<<" layouts\n";
  std::cout<<"Native adaptive variants: "<<(checks-failures)<<" passed, "<<failures<<" failed\n";return failures;
 }

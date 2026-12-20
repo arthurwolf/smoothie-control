@@ -54,6 +54,9 @@ bool same_viewport(const Viewport& a,const Viewport& b){return a.pixels_per_mm==
 namespace {
 bool same_rect(const Rect& a,const Rect& b){return a.x==b.x&&a.y==b.y&&a.width==b.width&&a.height==b.height;}
 bool same_node(const RenderNode& a,const RenderNode& b){
+ if(a.text_wrap!=b.text_wrap||a.text_overflow!=b.text_overflow||a.text_align!=b.text_align||
+    a.text_max_lines!=b.text_max_lines||a.text_rotation!=b.text_rotation||a.icon_stack!=b.icon_stack||
+    a.inset.left!=b.inset.left||a.inset.right!=b.inset.right||a.inset.top!=b.inset.top||a.inset.bottom!=b.inset.bottom)return false;
  if(a.font_size!=b.font_size||a.id!=b.id||a.kind!=b.kind||!same_rect(a.bounds,b.bounds)||!same_rect(a.clip,b.clip)||bool(a.label_box)!=bool(b.label_box)||(a.label_box&&!same_rect(*a.label_box,*b.label_box))||bool(a.icon_box)!=bool(b.icon_box)||(a.icon_box&&!same_rect(*a.icon_box,*b.icon_box))||bool(a.shadow_clip)!=bool(b.shadow_clip)||(a.shadow_clip&&!same_rect(*a.shadow_clip,*b.shadow_clip))||a.text!=b.text||a.value!=b.value||a.list_keys!=b.list_keys||a.selected_key!=b.selected_key||a.min!=b.min||a.max!=b.max||a.step!=b.step||a.max_length!=b.max_length||a.placeholder!=b.placeholder||a.secret!=b.secret||a.charset!=b.charset)return false;
  const auto& x=a.style;const auto& y=b.style;
  if(x.foreground!=y.foreground||x.background!=y.background||x.border_color!=y.border_color||x.text_role!=y.text_role||x.border_width!=y.border_width||x.radius!=y.radius||x.opacity!=y.opacity||!same_edges(x.edges,y.edges)||!same_shadows(x.shadows,y.shadows)||x.backdrop_blur!=y.backdrop_blur||!same_shadows(x.text_shadows,y.text_shadows)||!same_brackets(x.brackets,y.brackets))return false;
@@ -67,41 +70,54 @@ bool same_node(const RenderNode& a,const RenderNode& b){
  return true;
 }
 }
-std::vector<Rect> dirty_regions(const RenderFrame* previous,const RenderFrame& next,const Limits& limits){
- const std::vector<Rect> full{{0,0,next.viewport.width,next.viewport.height}};
- if(!previous||!same_viewport(previous->viewport,next.viewport)||bool(previous->theme_tokens)!=bool(next.theme_tokens))return full;
- if(previous->theme_tokens&&!same_theme_tokens(*previous->theme_tokens,*next.theme_tokens))return full;
- std::map<std::string,const RenderNode*> old;for(const auto& node:previous->nodes)old.emplace(node.id,&node);
- // Inserted/removed decorations only damage their bounds. Retained nodes
- // changing relative paint order can change overlap, even when counts differ.
- std::optional<std::size_t> last_position;
- for(const auto& node:next.nodes){auto entry=old.find(node.id);if(entry==old.end())continue;const auto position=std::size_t(entry->second-previous->nodes.data());if(last_position&&position<*last_position)return full;last_position=position;}
+namespace {
+// The common case is stable paint order. Only allocate an index for insertions,
+// removals and reorders. A restamp has already identified changed content.
+std::vector<Rect> compare_nodes(const RenderFrame& before,const RenderFrame& after,const Limits& limits,
+                                std::size_t start,const std::vector<std::size_t>& touched){
+ auto full=[&]{return std::vector<Rect>{{0,0,after.viewport.width,after.viewport.height}};};
  std::vector<Rect> dirty;
- for(const auto& node:next.nodes){auto entry=old.find(node.id);if(entry==old.end())dirty.push_back(paint_area(node));else{if(!same_node(*entry->second,node)){dirty.push_back(paint_area(*entry->second));dirty.push_back(paint_area(node));}old.erase(entry);}if(dirty.size()>limits.max_dirty_regions)return full;}
- // Removed nodes are reported in previous-frame order (the reference iterates a Map in insertion order).
- for(const auto& node:previous->nodes){auto entry=old.find(node.id);if(entry==old.end())continue;dirty.push_back(paint_area(*entry->second));}
- if(dirty.size()>limits.max_dirty_regions)return full;
+ auto add=[&](const RenderNode& node){
+  const auto box=paint_area(node);
+  for(const auto& r:dirty)if(same_rect(r,box))return;
+  if(dirty.size()<=limits.max_dirty_regions)dirty.push_back(box);
+ };
+ auto compare=[&](const RenderNode& a,const RenderNode& b){if(!same_node(a,b)){add(a);add(b);}};
+ for(auto index:touched)compare(before.nodes[index],after.nodes[index]);
+ const auto& a=before.nodes;
+ const auto& b=after.nodes;
+ std::size_t i=start;
+ while(i<a.size()&&i<b.size()&&a[i].id==b[i].id){
+  compare(a[i],b[i]);
+  if(dirty.size()>limits.max_dirty_regions)return full();
+  ++i;
+ }
+ if(i<a.size()||i<b.size()){
+  std::map<std::string,std::size_t> old;
+  for(auto j=i;j<a.size();++j)old.emplace(a[j].id,j);
+  auto next=i;
+  for(auto j=i;j<b.size();++j){
+   auto found=old.find(b[j].id);
+   if(found==old.end()){add(b[j]);continue;}
+   if(found->second<next)return full();
+   next=found->second+1;
+   compare(a[found->second],b[j]);
+   old.erase(found);
+  }
+  for(auto j=i;j<a.size();++j)if(old.count(a[j].id))add(a[j]);
+ }
+ if(dirty.size()>limits.max_dirty_regions)return full();
  return dirty;
 }
-
+}
+std::vector<Rect> dirty_regions(const RenderFrame* previous,const RenderFrame& next,const Limits& limits){
+ if(!previous||!same_viewport(previous->viewport,next.viewport)||
+    (previous->theme_tokens!=next.theme_tokens&&(!previous->theme_tokens||!next.theme_tokens||
+     !same_theme_tokens(*previous->theme_tokens,*next.theme_tokens))))
+  return {{0,0,next.viewport.width,next.viewport.height}};
+ return compare_nodes(*previous,next,limits,0,{});
+}
 std::vector<Rect> restamp_dirty_regions(const RenderFrame& previous,const RenderFrame& next,std::size_t content_count,const std::vector<std::size_t>& touched,const Limits& limits){
- // Preconditions (guaranteed by equal SceneInputs): same viewport and theme, content nodes aligned by index, unique node ids.
- const std::vector<Rect> full{{0,0,next.viewport.width,next.viewport.height}};
- std::vector<Rect> dirty;
- for(const auto index:touched){const auto& before=previous.nodes[index];const auto& after=next.nodes[index];if(!same_node(before,after)){dirty.push_back(paint_area(before));dirty.push_back(paint_area(after));}}
- // Decorations carry no stable index: match them by id, like dirty_regions does for every node.
- std::map<std::string,std::size_t> old_position;
- for(std::size_t i=content_count;i<previous.nodes.size();i++)old_position.emplace(previous.nodes[i].id,i);
- std::optional<std::size_t> last_position;
- for(std::size_t i=content_count;i<next.nodes.size();i++){auto entry=old_position.find(next.nodes[i].id);if(entry==old_position.end())continue;if(last_position&&entry->second<*last_position)return full;last_position=entry->second;}
- for(std::size_t i=content_count;i<next.nodes.size();i++){
-  const auto& node=next.nodes[i];auto entry=old_position.find(node.id);
-  if(entry==old_position.end()){dirty.push_back(paint_area(node));continue;}
-  const auto& before=previous.nodes[entry->second];if(!same_node(before,node)){dirty.push_back(paint_area(before));dirty.push_back(paint_area(node));}
-  old_position.erase(entry);}
- // Removed decorations are reported in previous-frame order.
- for(std::size_t i=content_count;i<previous.nodes.size();i++)if(old_position.count(previous.nodes[i].id))dirty.push_back(paint_area(previous.nodes[i]));
- if(dirty.size()>limits.max_dirty_regions)return full;
- return dirty;
+ return compare_nodes(previous,next,limits,content_count,touched);
 }
 }

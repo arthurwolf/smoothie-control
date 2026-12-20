@@ -191,6 +191,7 @@ class RuntimeHarness {
         config.viewport.width = width;
         config.viewport.height = height;
         config.theme = require(decode_theme(encode(file_text(root + "/themes/light.yaml")), config.limits));
+        config.registry = &generated_component_registry();
         config.definition_cache = cache_limits;
         runtime = require(create_runtime(config));
     }
@@ -268,7 +269,7 @@ void cache_does_not_change_observable_behaviour(const std::string &root) {
         const Render *render = find_effect<Render>(effects);
         check(render != nullptr, "No render after navigation");
         std::vector<std::string> ids;
-        for (const auto &node : render->frame.nodes)
+        for (const auto &node : render->frame().nodes)
             ids.push_back(node.id);
         return std::make_pair(ids, harness.runtime->get_snapshot().screen_id);
     };
@@ -281,12 +282,13 @@ void narrow_demo_home_buttons_remain_readable(const std::string &root) {
     RuntimeHarness harness(root, {}, 172, 640);
     auto effects = harness.load(file_text(root + "/demos/3d-printer/home.yaml"), "home.yaml");
     const auto *render = find_effect<Render>(effects);
+    if (!render) if (auto d = find_effect<Diagnostic>(effects)) throw std::runtime_error(d->error.code + ": " + d->error.message);
     check(render != nullptr, "Narrow demo home did not render");
     for (const auto *label : {"Print", "Prepare", "Tune", "Settings"}) {
-        const auto node = std::find_if(render->frame.nodes.begin(), render->frame.nodes.end(), [&](const RenderNode &item) {
+        const auto node = std::find_if(render->frame().nodes.begin(), render->frame().nodes.end(), [&](const RenderNode &item) {
             return item.kind == PrimitiveKind::button && item.text && *item.text == label;
         });
-        check(node != render->frame.nodes.end(), std::string("Missing home action ") + label);
+        check(node != render->frame().nodes.end(), std::string("Missing home action ") + label);
         check(node->bounds.width >= 120, std::string("Home action too narrow for icon and label: ") + label);
         check(node->clip.width >= node->bounds.width && node->clip.height >= node->bounds.height,
               std::string("Home action clipped: ") + label);

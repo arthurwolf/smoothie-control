@@ -146,7 +146,7 @@ describe("screens adapt to the number of devices", () => {
    const axes = Object.fromEntries(names.map(name => [name, { value: 0, unit: "mm", validity: "known", observed_at: 1 }]));
    const { nodes } = await open("homing", [], { cnc: true }, {}, set, "idle", axes);
    const labels = nodes.map(node => (node as unknown as { text?: string }).text ?? "");
-   expect(labels.filter(label => /^Home [XYZABC]$/.test(label))).toEqual(names.map(name => `Home ${name.toUpperCase()}`));
+   expect(labels.filter(label => /^Reference [XYZABC]$/.test(label))).toEqual(names.map(name => `Reference ${name.toUpperCase()}`));
   }
  });
 });

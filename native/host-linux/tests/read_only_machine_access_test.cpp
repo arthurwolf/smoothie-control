@@ -161,7 +161,7 @@ int main() {
         allowed(Kind::query, screen, {7, "wrong-grant"}))
         return EXIT_FAILURE;
 
-    for (Kind mutation : {Kind::console_command, Kind::jog, Kind::home,
+    for (Kind mutation : {Kind::console_command, Kind::unlock, Kind::jog, Kind::home,
                           Kind::set_output, Kind::job_start, Kind::job_resume,
                           Kind::job_cancel, Kind::stop}) {
         if (allowed(mutation, screen, grant) || allowed(mutation, platform, grant))

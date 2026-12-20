@@ -35,9 +35,15 @@ it('requests slot selection and an inert tester through settings effects without
  expect([...selected,...tested].some(effect=>effect.kind==='machine_request'||effect.kind==='read_content')).toBe(false);
 });
 
-it('disables editing when device preference storage is unavailable',async()=>{
- const {effects}=await open_settings(false);const nodes=frame(effects).nodes;
- for(const id of ['gesture_settings_slots','gesture_settings_actions','gesture_settings_long','gesture_settings_gap','gesture_settings_test'])expect(nodes.find(node=>node.id===id)?.interaction.enabled).toBe(false);
+it('hides unavailable editors even with a retained destination and keeps independent settings accessible',async()=>{
+ const {effects}=await open_settings(false,{kind:'open_screen',path:'screens/job.yaml'});
+ const nodes=frame(effects).nodes;
+ for(const id of ['slots','actions','long','gap','test','path','destinations']){
+  expect(nodes.some(node=>node.id==='gesture_settings_'+id)).toBe(false);
+ }
+ for(const id of ['inputs','favorites','reduced_motion','close']){
+  expect(nodes.some(node=>node.id==='gesture_settings_'+id)).toBe(true);
+ }
 });
 
 it('shows only parameters belonging to the selected device action',async()=>{

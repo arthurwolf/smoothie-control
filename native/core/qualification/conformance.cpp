@@ -30,7 +30,7 @@ Result<JsonValue> run_settings_flow(const std::string& input,const std::string& 
  auto send=[&](auto event){now+=1;return runtime->dispatch(CoreEvent{now,std::move(event)});};
  auto absorb=[&](const std::vector<CoreEffect>& effects,JsonValue::Array& projected){
   for(const auto& effect:effects){
-   if(const auto* render=std::get_if<Render>(&effect)){texts.clear();unknown.clear();for(const auto& node:render->frame.nodes){texts[node.id]=node.text?JsonValue(*node.text):JsonValue();if(node.interaction.unknown)unknown.emplace_back(node.id);}}
+   if(const auto* render=std::get_if<Render>(&effect)){texts.clear();unknown.clear();for(const auto& node:render->frame().nodes){texts[node.id]=node.text?JsonValue(*node.text):JsonValue();if(node.interaction.unknown)unknown.emplace_back(node.id);}}
    else if(const auto* write=std::get_if<SettingWrite>(&effect))projected.emplace_back(JsonValue::Object{{"kind","setting_write"},{"key",write->key},{"value",write->value}});
    else if(const auto* diagnostic=std::get_if<Diagnostic>(&effect))projected.emplace_back(JsonValue::Object{{"kind","diagnostic"},{"code",diagnostic->error.code},{"message",diagnostic->error.message}});
   }

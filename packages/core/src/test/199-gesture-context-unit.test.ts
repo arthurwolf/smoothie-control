@@ -172,8 +172,11 @@ it('keeps an uncommitted value and focus when returning from screen-wide Machine
  expect(opened.some(effect=>effect.kind==='machine_request')).toBe(false);
  const updated=driver.send({kind:'machine_snapshot',snapshot:{session_id:1,connection_state:'connected',machine_state:'Alarm',timestamp:driver.now,
   capabilities:{},axes:{},outputs:{},temperatures:{},job:{state:'running',path:'test.nc'},alarms:[{code:'A',message:'Fixture alarm'}]}});
- expect(frame(updated).nodes.find(node=>node.id==='machine_status_alarm')?.text).toBe('Fixture alarm');
- expect(frame(updated).nodes.find(node=>node.id==='machine_status_job')?.text).toBe('Job: test.nc');
+ expect(frame(updated).nodes.some(node=>node.id==='~alarm.panel')).toBe(true);
+ const cleared=driver.send({kind:'machine_snapshot',snapshot:{session_id:1,connection_state:'connected',machine_state:'Idle',timestamp:driver.now,
+  capabilities:{},axes:{},outputs:{},temperatures:{},job:{state:'running',path:'test.nc'},alarms:[{code:'A',message:'Fixture alarm'}]}});
+ expect(frame(cleared).nodes.find(node=>node.id==='machine_status_alarm')?.text).toBe('Fixture alarm');
+ expect(frame(cleared).nodes.find(node=>node.id==='machine_status_job')?.text).toBe('Job: test.nc');
  const restored=driver.send({kind:'input',event:{kind:'back',source:'button',timestamp:driver.now+1,repeat:false}});
  expect(frame(restored).nodes.find(node=>node.id==='amount')?.value).toBe(8);
  expect(driver.runtime.get_snapshot().focus_id).toBe('amount');

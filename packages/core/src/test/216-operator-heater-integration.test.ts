@@ -68,14 +68,14 @@ it.each(cases)("%s opens mapped bed presets from %s at %s (%i × %i, %s, extrude
   const request = effects.find(effect => effect.kind === "machine_request");
   if (!request) throw new Error("Missing heater preset request");
   const pending = frame(effects);
-  expect(pending.nodes.some(node => node.text === "Setpoint request pending.")).toBe(true);
+  expect(pending.nodes.some(node => node.text === "Setpoint · sending")).toBe(true);
   expect(pending.nodes.find(node => node.a11y.label === "60 °C")?.interaction.enabled).toBe(false);
   expect(pending.nodes.find(node => node.a11y.label === "Off")?.interaction.enabled).toBe(true);
   const denied = frame(driver.send({
    kind: "machine_completed", key: request.key, delivery_state: "not_sent",
    result: failure("fixture_denied", "Simulated host denied the heater preset"),
   }));
-  expect(denied.nodes.some(node => node.text === "Setpoint request not sent.")).toBe(true);
+  expect(denied.nodes.some(node => node.text === "Setpoint request not sent")).toBe(true);
   expect(denied.nodes.some(node => node.text === "55 °C")).toBe(true);
   expect(denied.nodes.find(node => node.a11y.label === "60 °C")?.interaction.enabled).toBe(true);
 

@@ -1,11 +1,12 @@
 #include "internal.hpp"
+#include <set>
 namespace smoothie_control::detail {
 namespace {
 template<std::size_t N,class E>const char* enum_name(const char* const (&names)[N],E value){return std::size_t(value)<N?names[std::size_t(value)]:"__invalid_enum";}
 JsonValue length_json(const Length& l){if(l.kind==Length::Kind::fixed)return JsonValue(l.value);if(l.kind==Length::Kind::percent)return JsonValue(Object{{"percent",l.value}});return JsonValue("auto");}
 JsonValue layout_json(const LayoutDefinition& l){Object o{{"direction",l.direction==LayoutDefinition::Direction::row?"row":"column"},{"width",length_json(l.width)},{"height",length_json(l.height)},{"basis",length_json(l.basis)},{"grow",l.grow},{"shrink",l.shrink},{"min_width",l.min_width_percent?JsonValue(Object{{"percent",*l.min_width_percent}}):JsonValue(l.min_width)},{"min_height",l.min_height_percent?JsonValue(Object{{"percent",*l.min_height_percent}}):JsonValue(l.min_height)},{"gap",l.gap_token.empty()?JsonValue(l.gap):JsonValue(l.gap_token)},{"align",l.align==LayoutDefinition::Align::start?"start":l.align==LayoutDefinition::Align::center?"center":l.align==LayoutDefinition::Align::end?"end":"stretch"},{"justify",l.justify==LayoutDefinition::Justify::center?"center":l.justify==LayoutDefinition::Justify::end?"end":l.justify==LayoutDefinition::Justify::space_between?"space_between":"start"},{"wrap",l.wrap},{"overflow",l.overflow==LayoutDefinition::Overflow::scroll?"scroll":"clip"},{"outer_circle",l.outer_circle}};if(!l.padding_token.empty())o["padding"]=l.padding_token;else if(l.padding_set||l.padding.top!=0||l.padding.right!=0||l.padding.bottom!=0||l.padding.left!=0)o["padding"]=Object{{"top",l.padding.top},{"right",l.padding.right},{"bottom",l.padding.bottom},{"left",l.padding.left}};if(l.max_width_percent)o["max_width"]=Object{{"percent",*l.max_width_percent}};else if(l.max_width)o["max_width"]=*l.max_width;if(l.max_height_percent)o["max_height"]=Object{{"percent",*l.max_height_percent}};else if(l.max_height)o["max_height"]=*l.max_height;if(l.aspect_ratio)o["aspect_ratio"]=*l.aspect_ratio;if(!l.margin_token.empty())o["margin"]=l.margin_token;else if(l.margin.top!=0||l.margin.right!=0||l.margin.bottom!=0||l.margin.left!=0)o["margin"]=Object{{"top",l.margin.top},{"right",l.margin.right},{"bottom",l.margin.bottom},{"left",l.margin.left}};if(l.focus_order)o["focus_order"]=*l.focus_order;if(l.position==LayoutDefinition::Position::absolute)o["position"]="absolute";if(l.z!=0)o["z"]=l.z;if(l.overlay)o["overlay"]=true;for(auto pair:{std::pair<const char*,const std::optional<Inset>*>{"top",&l.top},{"right",&l.right},{"bottom",&l.bottom},{"left",&l.left}})if(*pair.second)o[pair.first]=(*pair.second)->is_percent?JsonValue(Object{{"percent",(*pair.second)->value}}):JsonValue((*pair.second)->value);return JsonValue(std::move(o));}
 JsonValue dialog_json(const DialogDefinition& d){Array choices;for(const auto& c:d.choices)choices.emplace_back(Object{{"id",c.id},{"label",c.label}});Object o{{"id",d.id},{"text",d.text},{"cancelable",d.cancelable},{"choices",std::move(choices)}};if(d.input){Object i{{"kind",d.input->kind==DialogInput::Kind::text?"text":"number"}};if(d.input->max_length)i["max_length"]=double(*d.input->max_length);if(d.input->min)i["min"]=*d.input->min;if(d.input->max)i["max"]=*d.input->max;o["input"]=std::move(i);}return JsonValue(std::move(o));}
-JsonValue intent_json(const MachineIntent& i){using K=MachineIntent::Kind;const char* names[]={"connect","disconnect","refresh_status","query","home","jog","set_output","job_list","job_select","job_start","job_pause","job_resume","job_cancel","stop","console_command","set_override","set_babystep","set_z_offset","set_tool","set_work_offset","move_absolute_xy"};Object o{{"kind",enum_name(names,i.kind)}};if(i.kind==K::query)o["query_kind"]=i.query_kind;else if(i.kind==K::home){Array axes;for(const auto& a:i.axes)axes.emplace_back(a);o["axes"]=std::move(axes);}else if(i.kind==K::jog){o["axis"]=i.axis;o["delta"]=i.delta;o["feed_rate"]=i.feed_rate;}else if(i.kind==K::set_output){o["output_id"]=i.output_id;o["value"]=i.value;o["unit"]=i.unit;}else if(i.kind==K::job_select||((i.kind==K::job_start||i.kind==K::job_cancel)&&!i.path.empty()))o["path"]=i.path;else if(i.kind==K::console_command)o["text"]=i.text;else if(i.kind==K::set_override){o["target"]=i.target;o["percent"]=i.percent;}else if(i.kind==K::set_babystep){o["axis"]=i.axis;o["delta"]=i.delta;}else if(i.kind==K::set_z_offset)o["value"]=i.value;else if(i.kind==K::set_tool)o["tool"]=i.tool;else if(i.kind==K::set_work_offset){o["index"]=i.index;if(i.zero_axes_present||!i.zero_axes.empty()){Array axes;for(const auto& a:i.zero_axes)axes.emplace_back(a);o["zero_axes"]=std::move(axes);}}if(i.kind==K::move_absolute_xy){
+JsonValue intent_json(const MachineIntent& i){using K=MachineIntent::Kind;const char* names[]={"connect","disconnect","refresh_status","query","home","jog","set_output","job_list","job_select","job_start","job_pause","job_resume","job_cancel","stop","console_command","set_override","set_babystep","set_z_offset","set_tool","set_work_offset","move_absolute_xy","unlock"};Object o{{"kind",enum_name(names,i.kind)}};if(i.kind==K::query)o["query_kind"]=i.query_kind;else if(i.kind==K::home){Array axes;for(const auto& a:i.axes)axes.emplace_back(a);o["axes"]=std::move(axes);}else if(i.kind==K::jog){o["axis"]=i.axis;o["delta"]=i.delta;o["feed_rate"]=i.feed_rate;}else if(i.kind==K::set_output){o["output_id"]=i.output_id;o["value"]=i.value;o["unit"]=i.unit;}else if(i.kind==K::job_select||((i.kind==K::job_list||i.kind==K::job_start||i.kind==K::job_cancel)&&!i.path.empty()))o["path"]=i.path;else if(i.kind==K::console_command)o["text"]=i.text;else if(i.kind==K::set_override){o["target"]=i.target;o["percent"]=i.percent;}else if(i.kind==K::set_babystep){o["axis"]=i.axis;o["delta"]=i.delta;}else if(i.kind==K::set_z_offset)o["value"]=i.value;else if(i.kind==K::set_tool)o["tool"]=i.tool;else if(i.kind==K::set_work_offset){o["index"]=i.index;if(i.zero_axes_present||!i.zero_axes.empty()){Array axes;for(const auto& a:i.zero_axes)axes.emplace_back(a);o["zero_axes"]=std::move(axes);}}if(i.kind==K::move_absolute_xy){
  o["feed_rate"]=i.feed_rate;
  if(const auto& t=i.absolute_target)
   o["absolute_target"]=Object{{"x",t->x},{"y",t->y},{"origin_x",t->origin_x},{"origin_y",t->origin_y},
@@ -192,14 +193,51 @@ JsonValue machine_json(const MachineSnapshot& s){const char* connections[]={"dis
  if(!axis_slots.empty())result["axis_slots"]=std::move(axis_slots);
  if(s.job_listing){
   auto listing=std::get<Object>(job_listing_json(*s.job_listing).data);
-  Array items;
-  Object selectable;
+  // Keep the command key intact. Suppress the folder only when it is
+  // identical for the entire listing, including non-selectable entries.
+  Array items,sizes,more,select_actions,play_actions;
+  Object selectable,folders,details;
+  std::string folder;
   for(const auto& entry:s.job_listing->entries){
-   auto [flag,inserted]=selectable.emplace(entry.path,entry.selectable);
-   if(!inserted){flag->second=false;continue;}
-   items.emplace_back(Object{{"key",entry.path},{"text",entry.path}});
+   const auto parent=entry.path.substr(0,entry.path.rfind('/')+1);
+   if(entry.kind=="directory"&&!entry.path.empty()&&entry.path.back()=='/')continue;
+   if(selectable.empty())folder=parent;
+   else if(folder!=parent)folder.clear();
+   auto [flag,inserted]=selectable.emplace(entry.path,entry.selectable&&entry.kind!="directory");
+   if(!inserted)flag->second=false;
   }
+  std::set<std::string> seen;
+  for(const auto& entry:s.job_listing->entries){
+   if(!seen.insert(entry.path).second)continue;
+   const bool directory=entry.kind=="directory";
+   sizes.emplace_back(Object{{"key",entry.path},{"text",directory?"—":entry.bytes.empty()?"—":entry.bytes+" B"}});
+   more.emplace_back(Object{{"key",entry.path},{"text",directory?"—":"…"}});
+   if(entry.kind=="directory"&&!entry.path.empty()&&entry.path.back()=='/'){
+    folders[entry.path]=true;
+    items.emplace_back(Object{{"key",entry.path},{"text","‹  Back"}});
+    select_actions.emplace_back(Object{{"key",entry.path},{"text","—"}});
+    play_actions.emplace_back(Object{{"key",entry.path},{"text","—"}});
+    continue;
+   }
+   const bool allowed=std::get<bool>(selectable.at(entry.path).data);
+   const auto name=entry.path.substr(folder.size());
+   if(directory)folders[entry.path]=true;
+   const auto size=entry.bytes.empty()?std::string{}:"   "+entry.bytes+" B";
+   details[entry.path]=entry.path+(directory?"":size);
+   items.emplace_back(Object{{"key",entry.path},{"text",directory?"›  "+name+"/":(name.empty()?entry.path:name)}});
+   select_actions.emplace_back(Object{{"key",entry.path},{"text",!allowed?"—":
+       s.job.path&&*s.job.path==entry.path&&s.job.state=="selected"?"●":"✓"}});
+   play_actions.emplace_back(Object{{"key",entry.path},{"text",allowed?"▶":"—"}});
+  }
+  listing["sizes"]=std::move(sizes);
+  listing["more"]=std::move(more);
+  listing["count"]=double(selectable.size());
+  listing["folders"]=std::move(folders);
+  listing["details"]=std::move(details);
+  listing["folder"]=folder;
   listing["items"]=std::move(items);
+  listing["select_actions"]=std::move(select_actions);
+  listing["play_actions"]=std::move(play_actions);
   listing["selectable"]=std::move(selectable);
   result["job_listing"]=std::move(listing);
  }

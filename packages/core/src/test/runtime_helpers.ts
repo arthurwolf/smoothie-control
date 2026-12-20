@@ -66,14 +66,18 @@ export async function load_authored_screen(driver:Driver,request:Extract<CoreEff
 }
 /** Open an authored route through a controller-required package entry. */
 export async function load_controller_screen(driver:Driver,interface_id:string,path:string,expected_redirect:string) {
+ return load_authored_screen(driver,request_controller_screen(driver,interface_id,path),expected_redirect);
+}
+/** Open a home that requires a controller, like every family home, then request one screen from it. */
+export function request_controller_screen(driver:Driver,interface_id:string,path:string):Extract<CoreEffect,{kind:"read_content"}> {
  const entry=driver.send({kind:"start",interface_id,entry_screen:"entry.yaml"})
   .find(effect=>effect.kind==="read_content");
  if(!entry)throw new Error("Missing controller interface entry request");
  const definition=screen("controller-entry",[],{extensions:{"smoothie:requires-controller":true}});
  driver.send({kind:"content_loaded",key:entry.key,path:entry.path,bytes:encode(JSON.stringify(definition))});
  const request=driver.send({kind:"navigate",target:path,mode:"push"}).find(effect=>effect.kind==="read_content");
- if(!request)throw new Error("Missing authored controller screen request");
- return load_authored_screen(driver,request,expected_redirect);
+ if(request?.kind!=="read_content")throw new Error("Missing authored controller screen request");
+ return request;
 }
 /** Drive only public events with an explicit monotonic fake clock. */
 export class Driver {

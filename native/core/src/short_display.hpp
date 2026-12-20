@@ -102,6 +102,8 @@ inline NodeDefinition transform(NodeDefinition content, const ScreenDefinition& 
     header.layout.padding = {0, 8, 0, 8};
     auto title = std::find_if(header.children.rbegin(), header.children.rend(),
                               [](const auto& item) { return item.kind == PrimitiveKind::text; });
+    // A 172 pixel rail holds about eighteen letters: prefer the authored short name over an ellipsis.
+    if (title->short_text && !title->bindings.count("text")) title->text = title->short_text;
     title->layout = {};
     title->layout.basis = Length::fixed(0);
     title->layout.grow = 1;

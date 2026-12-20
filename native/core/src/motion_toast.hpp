@@ -78,30 +78,91 @@ public:
  bool active()const{return !entries_.empty();}
  bool fading(std::uint64_t now)const{for(const auto& e:entries_)if(e.finished&&now-*e.finished<kFadeMs)return true;return false;}
  void clear(){entries_.clear();}
+ std::optional<std::uint64_t> deadline(std::uint64_t now)const{
+  std::optional<std::uint64_t> next;
+  for(const auto& e:entries_){
+   auto due=e.started+kStaleMs;
+   if(e.finished)due=std::min(*e.finished+kFadeMs,now+16);
+   else if(e.answered&&!e.motion)due=std::min(due,e.answered_at+kLingerMs);
+   next=std::min(next.value_or(due),due);
+  }
+  return next;
+ }
+ // Ink belongs to the displayed frame, not the hit-test scene. Retain it through the last removal.
+ void append(RenderFrame& frame,std::uint64_t now,std::vector<Rect>& previous,std::size_t limit)const{
+  const auto first=frame.nodes.size();
+  append(frame,now);
+  auto damage=[&](const Rect& box){
+   for(const auto& r:frame.dirty_regions)if(r.x==box.x&&r.y==box.y&&r.width==box.width&&r.height==box.height)return;
+   if(frame.dirty_regions.size()<=limit)frame.dirty_regions.push_back(box);
+  };
+  for(const auto& box:previous)damage(box);
+  previous.clear();
+  for(auto i=first;i<frame.nodes.size();i+=2){
+   previous.push_back(frame.nodes[i].bounds);
+   damage(previous.back());
+  }
+  if(frame.dirty_regions.size()>limit)frame.dirty_regions={{0,0,frame.viewport.width,frame.viewport.height}};
+ }
  /** Appends the toasts to a frame: stacked at the corner farthest from the last press. */
  void append(RenderFrame& frame,std::uint64_t now)const{
   if(entries_.empty()||!frame.theme_tokens)return;
   const auto& theme=*frame.theme_tokens;const auto& vp=frame.viewport;
   const double margin=8,gap=4,height=30;
   const bool right=!seen_||px_<vp.width/2,bottom=!seen_||py_<vp.height/2;   // farthest corner: opposite the press
-  double y=bottom?vp.height-margin-height:margin;
+  const double left=vp.safe_insets.left+margin,top=vp.safe_insets.top+margin;
+  const double end=vp.width-vp.safe_insets.right-margin,base=vp.height-vp.safe_insets.bottom-margin;
+  if(end<=left||base-top<height)return;
   std::size_t index=0;
   for(const auto& e:entries_){
-   const double width=std::min(vp.width-2*margin,double(e.label.size())*9+28);
-   const double x=right?vp.width-margin-width:margin;
+   const double width=std::min(end-left,double(e.label.size())*9+28);
    double fade=1.0;if(e.finished)fade=1.0-double(now-*e.finished)/double(kFadeMs);
    if(fade<=0)continue;const double box_opacity=kBoxOpacity*fade,text_opacity=kTextOpacity*fade;
-   const Rect box{x,y,width,height};
+   // Work only with painted positions. A footer or rail can be on any side,
+   // translated, or authored by a custom package. Never paint over a control.
+   const auto placement=free_slot(frame,{left,top,end-left,base-top},width,height,gap,right,bottom);
+   if(!placement)continue;
+   const Rect box=*placement;
    RenderNode pill;pill.id="~toast."+std::to_string(index)+".box";pill.kind=PrimitiveKind::container;pill.bounds=box;pill.clip=box;pill.decoration=true;
    pill.interaction.enabled=false;pill.style.background=pick(theme,{"surface_raised","surface","background"},"#2b2b2b");pill.style.border_color=pick(theme,{"accent","primary"},"#4c9be8");pill.style.border_width=1;pill.style.radius=height/2;pill.style.opacity=box_opacity;
-   RenderNode label;label.id="~toast."+std::to_string(index)+".text";label.kind=PrimitiveKind::text;label.bounds=box;label.clip=box;label.decoration=true;label.text=e.label;
+   RenderNode label;label.id="~toast."+std::to_string(index)+".text";label.kind=PrimitiveKind::text;label.bounds=box;label.clip=box;label.decoration=true;label.text=e.label;label.text_align="center";
    label.interaction.enabled=false;label.style.foreground=pick(theme,{"foreground","on_surface"},"#ffffff");label.style.text_role="body";label.style.opacity=text_opacity;
    frame.nodes.push_back(std::move(pill));frame.nodes.push_back(std::move(label));
-   y+=bottom?-(height+gap):(height+gap);index++;
+   index++;
   }
-  frame.dirty_regions.clear();frame.dirty_regions.push_back({0,0,vp.width,vp.height});
+
  }
 private:
+ /** Search horizontal bands from the far corner. Keep the whole pill inside the display chord. */
+ static std::optional<Rect> free_slot(const RenderFrame& frame,const Rect& area,double width,double height,double gap,bool right,bool bottom){
+  const auto& vp=frame.viewport;
+  const auto radius=std::min(vp.width,vp.height)*.5;
+  for(double offset=0;offset+height<=area.height;offset+=height+gap){
+   const double y=area.y+(bottom?area.height-offset-height:offset);
+   double first=area.x,last=area.x+area.width;
+   if(vp.shape==Viewport::Shape::round){
+    const auto dy=std::max(std::abs(y-vp.height*.5),std::abs(y+height-vp.height*.5));
+    const auto chord=std::sqrt(std::max(0.,radius*radius-dy*dy));
+    first=std::max(first,vp.width*.5-chord);
+    last=std::min(last,vp.width*.5+chord);
+   }
+   while(last-first>=width){
+    const double x=right?last-width:first;
+    bool blocked=false;
+    for(const auto& node:frame.nodes){
+     if(node.kind==PrimitiveKind::text||node.kind==PrimitiveKind::image)continue;
+     if(node.kind==PrimitiveKind::container&&node.id.rfind("~toast.",0)!=0&&!node.interactive)continue;
+     const auto& b=node.bounds;
+     if(b.width<=0||b.height<=0||x>=b.x+b.width||x+width<=b.x||y>=b.y+b.height||y+height<=b.y)continue;
+     if(right)last=b.x-gap;else first=b.x+b.width+gap;
+     blocked=true;
+     break;
+    }
+    if(!blocked)return Rect{x,y,width,height};
+   }
+  }
+  return std::nullopt;
+ }
  std::vector<Entry> entries_;double px_=0,py_=0;bool seen_=false;
  static std::string pick(const ThemeTokens& theme,std::initializer_list<const char*> names,const char* fallback){for(const char* name:names)if(auto c=theme_color(theme,name))return *c;return fallback;}
  static bool rotary(const std::string& axis){return axis=="a"||axis=="b"||axis=="c"||axis=="A"||axis=="B"||axis=="C";}

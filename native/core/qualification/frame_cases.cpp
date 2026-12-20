@@ -13,6 +13,11 @@ const char* kBody="root:\n  id: root\n  kind: container\n";
 int run_frame_cases(){
  int failed=0,passed=0;
  auto check=[&](bool ok,const char* name){if(ok)++passed;else{++failed;std::cerr<<"FAIL frame: "<<name<<"\n";}};
+ for(const auto* id:{"~alarm.backdrop","~alarm.panel","~alarm.title","~alarm.reason","~alarm.unlock","~alarm.home","~home.backdrop","~home.panel","~home.title","~home.cancel","~home.axis.X","~home.axis.anything"}){
+  const auto screen=std::string(R"({"schema_version":"0.1","id":"test","root":{"kind":"container","id":")")+id+R"("}})";
+  const auto decoded=decode_screen(text(screen),Limits{});
+  check(!decoded.ok&&decoded.error.code=="invalid_content","system_overlay_id_rejected");
+ }
  const std::string base=std::string("schema_version: \"0.1\"\nid: jog\ntitle: Jog axis\n");
  {auto r=decode_screen(text(base+"icon: icons/arrows-move.png\n"+kBody),Limits{});
   check(r.ok&&r.value.icon&&*r.value.icon=="icons/arrows-move.png","icon_decodes");}

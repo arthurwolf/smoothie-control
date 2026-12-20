@@ -44,7 +44,7 @@ it.each(cases)("%s at %i × %i keeps the reviewed path and blocks a second Cance
    kind: "machine_completed", key: request.key, delivery_state: "outcome_unknown",
    result: { ok: false, error: { code: "timeout", message: "Synthetic acknowledgement loss", retryable: false } },
   }));
-  expect(uncertain.nodes.some(node => node.text?.includes("Cancellation outcome unknown"))).toBe(true);
+  expect(uncertain.nodes.some(node => node.text?.includes("Cancel not confirmed"))).toBe(true);
   expect(uncertain.nodes.find(node => node.id === cancel.id)?.interaction.enabled).toBe(false);
   const repeated = driver.send({ kind: "input", event: { kind: "activate", timestamp: driver.now + 1, source: "button", repeat: false } });
   expect(repeated.some(effect => effect.kind === "machine_request")).toBe(false);

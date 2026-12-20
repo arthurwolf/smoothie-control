@@ -104,7 +104,8 @@ it.each(cases)("%s %s at %i px reports %s delivery", async (family, route, _widt
   driver.send({ kind: "machine_snapshot", snapshot });
   const initial = frame(await load_controller_screen(driver, family, entry_path(family, route), shared_playback));
   if (route === "run-printer.yaml" && observed === "running") {
-   expect(initial.nodes.some(node => node.text?.includes("Check extrusion, adhesion and clearance."))).toBe(true);
+   expect(initial.nodes.some(node => node.text === "Layer")).toBe(true);
+   expect(initial.nodes.some(node => node.text === snapshot.job.path)).toBe(true);
   }
   const control = initial.nodes.find(node => node.a11y.label === action && node.interaction.enabled);
   if (!control) throw new Error(`Missing enabled ${action} action`);
@@ -116,23 +117,23 @@ it.each(cases)("%s %s at %i px reports %s delivery", async (family, route, _widt
    return { effects, key: requests[0]!.key };
   };
   const first = submit();
-  expect_visible_feedback(frame(first.effects), `${action} request pending.`);
+  expect_visible_feedback(frame(first.effects), `${action} · sending`);
   const denied = frame(driver.send({
    kind: "machine_completed", key: first.key, delivery_state: "not_sent",
    result: { ok: false, error: { code: "permission_denied", message: "Synthetic refusal", retryable: false } },
   }));
-  expect_visible_feedback(denied, `${action} was not sent.`);
+  expect_visible_feedback(denied, `${action} not sent`);
   const second = submit();
   const uncertain = frame(driver.send({
    kind: "machine_completed", key: second.key, delivery_state: "outcome_unknown",
    result: { ok: false, error: { code: "timeout", message: "Synthetic reply loss", retryable: false } },
   }));
-  expect_visible_feedback(uncertain, `${action} outcome unknown. Check job state.`);
+  expect_visible_feedback(uncertain, `${action} not confirmed`);
   const third = submit();
   const accepted = frame(driver.send({
    kind: "machine_completed", key: third.key, delivery_state: "acknowledged", result: { ok: true, value: null },
   }));
-  expect_visible_feedback(accepted, `${action} acknowledged. Check job state.`);
+  expect_visible_feedback(accepted, `${action} requested · awaiting confirmation`);
   expect(accepted.nodes.some(node => node.text?.toLowerCase() === observed)).toBe(true);
   const offline = driver.send({ kind: "machine_snapshot", snapshot: {
    ...snapshot, connection_state: "disconnected", machine_state: "unknown",
@@ -144,7 +145,7 @@ it.each(cases)("%s %s at %i px reports %s delivery", async (family, route, _widt
    const effects = driver.send({ kind: "machine_snapshot", snapshot: { ...snapshot, timestamp: 0 } });
    expect(effects.some(effect => effect.kind === "machine_request")).toBe(false);
    const unavailable = frame(effects);
-   const heading = unavailable.nodes.find(node => node.text === "Job state unknown");
+   const heading = unavailable.nodes.find(node => node.text === "Waiting for job status");
    if (!heading) throw new Error("Missing the unavailable job heading");
    let revealed = unavailable;
    if (heading.clip.height < heading.bounds.height) {
@@ -156,7 +157,7 @@ it.each(cases)("%s %s at %i px reports %s delivery", async (family, route, _widt
     expect(scrolled.some(effect => effect.kind === "machine_request")).toBe(false);
     revealed = frame(scrolled);
    }
-   expect_visible_feedback(revealed, "Job state unknown");
+   expect_visible_feedback(revealed, "Waiting for job status");
    expect(unavailable.nodes.some(node => node.kind === "button" &&
     node.a11y.label === "Refresh observations" && node.interaction.enabled)).toBe(true);
    expect(unavailable.nodes.some(node => node.kind === "button" &&
@@ -169,7 +170,7 @@ it.each(cases)("%s %s at %i px reports %s delivery", async (family, route, _widt
  }
 });
 
-it("keeps a job observation refresh pending until its matching result permits retry", async () => {
+it.each(["Back", "Return to job"])("keeps refresh pending through recovery and %s until retry is permitted", async (exit) => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button" });
  const unknown: MachineSnapshot = {
   session_id: 1, connection_state: "connected", machine_state: "Unknown", timestamp: 1000,
@@ -193,7 +194,7 @@ it("keeps a job observation refresh pending until its matching result permits re
   const first = submit();
   expect(input({ kind: "activate" }).some(effect => effect.kind === "machine_request")).toBe(false);
   expect_visible_feedback(frame(first.effects), "Checking job state…");
-  const guidance = frame(first.effects).nodes.find(node => node.a11y.label === "Recovery guidance");
+  const guidance = frame(first.effects).nodes.find(node => node.a11y.label === "Job recovery");
   if (!guidance) throw new Error("Missing recovery guidance");
   input({ kind: "focus", node_id: guidance.id });
   const guide_read = input({ kind: "activate" }).find(effect => effect.kind === "read_content");
@@ -209,14 +210,14 @@ it("keeps a job observation refresh pending until its matching result permits re
   });
   const visible = refusal.some(effect => effect.kind === "render") ? frame(refusal) : guide;
   expect(visible.screen_instance_id).toBe(guide.screen_instance_id);
-  expect(visible.nodes.some(node => node.text === "Refresh not sent. Retry when ready.")).toBe(false);
-  const back = visible.nodes.find(node => node.a11y.label === "Back");
-  if (!back) throw new Error("Missing recovery guide Back action");
+  expect(visible.nodes.some(node => node.text === "Refresh not sent")).toBe(false);
+  const back = visible.nodes.find(node => node.text === exit && node.kind === "button");
+  if (!back) throw new Error(`Missing recovery guide action ${exit}`);
   input({ kind: "focus", node_id: back.id });
   const denied = frame(input({ kind: "activate" }));
   expect(denied.screen_instance_id).toBe(initial.screen_instance_id);
   expect(denied.focus_id).toBe(guidance.id);
-  expect_visible_feedback(denied, "Refresh not sent. Retry when ready.");
+  expect_visible_feedback(denied, "Refresh not sent");
   const retry = submit();
   expect(retry.key).not.toEqual(first.key);
   const offline = frame(driver.send({ kind: "machine_snapshot", snapshot: { ...unknown, connection_state: "disconnected" } }));
@@ -225,11 +226,11 @@ it("keeps a job observation refresh pending until its matching result permits re
   });
   const disconnected = acknowledged.some(effect => effect.kind === "render") ? frame(acknowledged) : offline;
   expect(disconnected.nodes.some(node => node.a11y.label === "Retry connection")).toBe(true);
-  expect(disconnected.nodes.some(node => node.text === "No selected job")).toBe(false);
+  expect(disconnected.nodes.some(node => node.text === "No job running")).toBe(false);
   const idle = frame(driver.send({ kind: "machine_snapshot", snapshot: {
    ...unknown, timestamp: 1001, machine_state: "Idle", job: { state: "idle" },
   } }));
-  expect(idle.nodes.some(node => node.text === "No selected job")).toBe(true);
+  expect(idle.nodes.some(node => node.text === "No job running")).toBe(true);
  } finally {
   driver.runtime.dispose();
  }

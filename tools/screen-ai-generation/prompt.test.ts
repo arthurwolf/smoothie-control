@@ -15,10 +15,10 @@ test('escapes request data without changing the trusted prompt boundaries', () =
 test('supplies versioned authoring context for mentioned library components', () => {
     const prompt = build_screen_edit_prompt({
         authoring_version: '0.1', scope: 'all_versions', parameters: { axis: 'Z' },
-        source: 'root:\n  kind: axis_position', instruction: 'Keep the row. Add a badge.',
+        source: 'root:\n  kind: temperature_view', instruction: 'Keep the row. Add a badge.',
     });
     expect(prompt).toMatch(/<registry-sha256>[a-f0-9]{64}<\/registry-sha256>/);
-    expect(prompt).toContain('"kind":"axis_position"');
+    expect(prompt).toContain('"kind":"temperature_view"');
     expect(prompt).toContain('"kind":"badge"');
     expect(prompt).not.toContain('"kind":"babystep_control"');
     expect(prompt).toContain("parameters.axis == 'Y' ? machine.axes.y.value");

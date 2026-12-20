@@ -11,7 +11,7 @@ Bytes encode(const std::string& text){return {text.begin(),text.end()};}
 std::string file_text(const std::string& path){std::ifstream input(path);check(bool(input),"Missing fixture "+path);return {std::istreambuf_iterator<char>(input),{}};}
 template<class T>T require(Result<T> value){if(!value.ok)throw std::runtime_error(value.error.code+": "+value.error.message);return std::move(value.value);}
 template<class E,class V>const E* find_effect(const V& effects){for(const auto& effect:effects)if(auto found=std::get_if<E>(&effect))return found;return nullptr;}
-template<class E,class V>const E& require_effect(const V& effects){const auto* found=find_effect<E>(effects);if(!found)throw std::runtime_error("Missing expected effect");return *found;}
+template<class E,class V>const E& require_effect(const V& effects){const auto* found=find_effect<E>(effects);if(!found){if(auto d=find_effect<Diagnostic>(effects))throw std::runtime_error(d->error.code+": "+d->error.message);throw std::runtime_error("Missing expected effect");}return *found;}
 const RenderNode& find_node(const RenderFrame& frame,const std::string& id){for(const auto& node:frame.nodes)if(node.id==id)return node;throw std::runtime_error("Missing rendered node "+id);}
 struct Port final:MeasurementPort {
  Result<TextMetrics> measure_text(const TextMeasureRequest& request)override{return Result<TextMetrics>::success({double(request.text.size()*8),16,12});}
@@ -31,6 +31,139 @@ const std::string other=R"({"schema_version":"0.1","id":"other","root":{"id":"ro
 }
 int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  auto test=[&](const std::string& name,const std::function<void()>& body){try{body();++passed;}catch(const std::exception& error){++failed;std::cerr<<"FAIL native runtime "<<name<<": "<<error.what()<<"\n";}};
+ test("global alarm latches and controls machine actions",[&]{
+  Driver driver(root);driver.load(counter);
+  MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";machine.alarms.push_back({"limit","Limit switch"});
+  auto effects=driver.send(CoreMachineSnapshot{machine});
+  check(find_node(require_effect<Render>(effects).frame(),"~alarm.reason").text->find("Limit switch")!=std::string::npos,"Alarm reason missing");
+  effects=driver.input(InputEvent::Kind::activate);
+  check(!find_effect<MachineRequestEffect>(effects),"First unlock activation skipped confirmation");
+  check(find_node(require_effect<Render>(effects).frame(),"~alarm.unlock").text=="Confirm unlock","Unlock confirmation missing");
+  effects=driver.input(InputEvent::Kind::activate);
+  const auto& unlock=require_effect<MachineRequestEffect>(effects);
+  check(unlock.intent.kind==MachineIntent::Kind::unlock&&unlock.direct_activation,"Unlock did not request confirmed M999");
+  machine.machine_state="unknown";effects=driver.send(CoreMachineSnapshot{machine});
+  find_node(require_effect<Render>(effects).frame(),"~alarm.panel");
+  driver.input(InputEvent::Kind::focus_next);effects=driver.input(InputEvent::Kind::activate);
+  check(!find_effect<MachineRequestEffect>(effects),"Home skipped confirmation");
+  machine.connection_state=MachineSnapshot::ConnectionState::disconnected;effects=driver.send(CoreMachineSnapshot{machine});
+  find_node(require_effect<Render>(effects).frame(),"~alarm.panel");
+  check(require_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)).intent.kind==MachineIntent::Kind::connect,"Disconnected alarm did not offer reconnection");
+  machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Idle";effects=driver.send(CoreMachineSnapshot{machine});
+  const auto& frame=require_effect<Render>(effects).frame();
+  for(const auto& node:frame.nodes)check(node.id!="~alarm.panel","Idle did not clear alarm");
+  effects=driver.input(InputEvent::Kind::activate);
+  check(find_node(require_effect<Render>(effects).frame(),"readout").value==JsonValue(3),"Underlying input did not resume after clearance");
+ });
+ test("global alarm blocks underlying input and survives navigation",[&]{
+  Driver driver(root);driver.load(counter);
+  MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";
+  driver.send(CoreMachineSnapshot{machine});
+  driver.input(InputEvent::Kind::back);
+  auto effects=driver.load(other,"other.yaml");
+  find_node(require_effect<Render>(effects).frame(),"~alarm.panel");
+  machine.machine_state="Idle";driver.send(CoreMachineSnapshot{machine});
+  driver.input(InputEvent::Kind::back);
+  const auto& frame=require_effect<Render>(driver.input(InputEvent::Kind::focus_next)).frame();
+  check(find_node(frame,"readout").value==JsonValue(1),"Underlying counter changed while alarm was active");
+ });
+ test("global alarm renders before a screen is loaded",[&]{
+  Driver driver(root);MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";
+  auto effects=driver.send(CoreMachineSnapshot{machine});find_node(require_effect<Render>(effects).frame(),"~alarm.panel");
+  check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),"No-screen alarm skipped confirmation");
+  effects=driver.input(InputEvent::Kind::activate);const auto& request=require_effect<MachineRequestEffect>(effects);
+  check(request.intent.kind==MachineIntent::Kind::unlock&&request.direct_activation,"No-screen confirmed unlock did not issue M999");
+ });
+ test("alarm substate focus and confirmation timeout",[&]{
+  Driver driver(root);driver.load(counter);
+  MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm:1";
+  auto effects=driver.send(CoreMachineSnapshot{machine});
+  const auto& initial=require_effect<Render>(effects).frame();
+  check(find_node(initial,"~alarm.unlock").interaction.focused&&!find_node(initial,"~alarm.home").interaction.focused,"Unlock was not initially focused");
+  effects=driver.input(InputEvent::Kind::focus_next);const auto& moved=require_effect<Render>(effects).frame();
+  check(!find_node(moved,"~alarm.unlock").interaction.focused&&find_node(moved,"~alarm.home").interaction.focused,"Home focus was not rendered");
+  driver.input(InputEvent::Kind::focus_previous);
+  check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),"Unlock skipped confirmation");
+  driver.send(Tick{},8001);
+  effects=driver.input(InputEvent::Kind::activate);
+  check(!find_effect<MachineRequestEffect>(effects),"Expired confirmation issued unlock");
+  check(find_node(require_effect<Render>(effects).frame(),"~alarm.unlock").text=="Confirm unlock","Expired confirmation did not restart");
+  effects=driver.input(InputEvent::Kind::activate);
+  check(require_effect<MachineRequestEffect>(effects).intent.kind==MachineIntent::Kind::unlock,"Renewed confirmation did not issue unlock");
+ });
+ test("changed alarm reason requires fresh unlock confirmation",[&]{
+  Driver driver(root);driver.load(counter);
+  MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";machine.alarms.push_back({"limit","Limit switch"});
+  driver.send(CoreMachineSnapshot{machine});
+  check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),"First unlock activation skipped confirmation");
+  machine.alarms.back()={"door","Door open"};auto effects=driver.send(CoreMachineSnapshot{machine});
+  const auto& changed=require_effect<Render>(effects).frame();
+  check(find_node(changed,"~alarm.reason").text->find("Door open")!=std::string::npos,"Changed alarm reason missing");
+  check(find_node(changed,"~alarm.unlock").text=="Unlock","Changed reason retained confirmation");
+  effects=driver.input(InputEvent::Kind::activate);
+  check(!find_effect<MachineRequestEffect>(effects),"Changed reason accepted stale confirmation");
+  effects=driver.input(InputEvent::Kind::activate);
+  const auto& request=require_effect<MachineRequestEffect>(effects);
+  check(request.intent.kind==MachineIntent::Kind::unlock,"Fresh confirmation did not unlock");
+ });
+ test("new alarm without details does not reuse cleared reason",[&]{
+  Driver driver(root);driver.load(counter);
+  MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";machine.alarms.push_back({"limit","Limit switch"});
+  auto effects=driver.send(CoreMachineSnapshot{machine});
+  check(find_node(require_effect<Render>(effects).frame(),"~alarm.reason").text->find("Limit switch")!=std::string::npos,"Initial alarm reason missing");
+  machine.machine_state="Idle";driver.send(CoreMachineSnapshot{machine});
+  machine.machine_state="Alarm";machine.alarms.clear();effects=driver.send(CoreMachineSnapshot{machine});
+  auto verify=[&](const std::vector<CoreEffect>& rendered){const auto& text=find_node(require_effect<Render>(rendered).frame(),"~alarm.reason").text;check(text&&text->find("machine is halted")!=std::string::npos&&text->find("Limit switch")==std::string::npos,"New alarm reused a cleared reason");};
+  verify(effects);
+  machine.machine_state="unknown";verify(driver.send(CoreMachineSnapshot{machine}));
+  machine.connection_state=MachineSnapshot::ConnectionState::disconnected;verify(driver.send(CoreMachineSnapshot{machine}));
+ });
+ test("alarm identity pointer custody and pending commands",[&]{
+  Driver driver(root);driver.load(counter);MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm:1";machine.alarms={{"a","first"},{"b","last"}};
+  auto effects=driver.send(CoreMachineSnapshot{machine});const auto& alarm_frame=require_effect<Render>(effects).frame();
+  for(const auto& node:alarm_frame.nodes)check(node.id.rfind("~alarm.",0)==0,"Alarm frame leaked underlying nodes");
+  auto button=find_node(alarm_frame,"~alarm.unlock").bounds;
+  auto pointer=[&](InputEvent::Kind kind,int id){InputEvent event;event.kind=kind;event.id=id;event.x=button.x+button.width/2;event.y=button.y+button.height/2;event.timestamp=driver.now+1;return driver.send(CoreInput{event});};
+  pointer(InputEvent::Kind::pointer_down,1);effects=pointer(InputEvent::Kind::pointer_up,2);check(!find_effect<Render>(effects),"Different pointer released alarm press");
+  machine.alarms.front().code="changed";driver.send(CoreMachineSnapshot{machine});effects=pointer(InputEvent::Kind::pointer_up,1);check(!find_effect<MachineRequestEffect>(effects),"Alarm change retained pointer press");
+  driver.input(InputEvent::Kind::activate);machine.alarms.front().message="changed";driver.send(CoreMachineSnapshot{machine});effects=driver.input(InputEvent::Kind::activate);check(!find_effect<MachineRequestEffect>(effects),"Alarm list change retained confirmation");
+  effects=driver.input(InputEvent::Kind::activate);check(find_effect<MachineRequestEffect>(effects),"Fresh confirmation did not submit unlock");
+  driver.input(InputEvent::Kind::activate);effects=driver.input(InputEvent::Kind::activate);check(!find_effect<MachineRequestEffect>(effects),"Duplicate unlock submitted while pending");
+  machine.machine_state="Idle";effects=driver.send(CoreMachineSnapshot{machine});find_node(require_effect<Render>(effects).frame(),"readout");
+ });
+ test("confirmed alarm home offers system axis selection after acknowledged unlock and Idle",[&]{
+  Driver driver(root);driver.load(counter);MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";machine.alarms={{"limit","Limit"}};
+  driver.send(CoreMachineSnapshot{machine});driver.input(InputEvent::Kind::focus_next);
+  auto effects=driver.input(InputEvent::Kind::activate);check(!find_effect<MachineRequestEffect>(effects),"Home confirmation issued command");
+  effects=driver.input(InputEvent::Kind::activate);const auto key=require_effect<MachineRequestEffect>(effects).key;check(require_effect<MachineRequestEffect>(effects).intent.kind==MachineIntent::Kind::unlock,"Home did not unlock");
+  machine.machine_state="unknown";driver.send(CoreMachineSnapshot{machine});
+  effects=driver.send(CoreMachineCompleted{key,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+  check(require_effect<MachineRequestEffect>(effects).intent.kind==MachineIntent::Kind::refresh_status,"Acknowledged unlock did not request fresh status");
+  machine.machine_state="Idle";machine.timestamp=1;machine.configured_axes=std::map<std::string,std::string>{{"X","x"}};effects=driver.send(CoreMachineSnapshot{machine});
+  check(!find_effect<MachineRequestEffect>(effects),"Home sequence automatically moved machine");find_node(require_effect<Render>(effects).frame(),"~home.axis.X");
+  effects=driver.input(InputEvent::Kind::activate);const auto& home=require_effect<MachineRequestEffect>(effects);check(home.intent.kind==MachineIntent::Kind::home&&home.intent.axes==std::vector<std::string>{"x"},"Selected axis did not issue Home");
+ });
+ test("alarm Home accepts fresh Idle before unlock acknowledgement",[&]{
+  Driver driver(root);driver.load(counter);MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";machine.timestamp=100;driver.send(CoreMachineSnapshot{machine});driver.input(InputEvent::Kind::focus_next);driver.input(InputEvent::Kind::activate);const auto key=require_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)).key;
+  machine.machine_state="Idle";machine.configured_axes=std::map<std::string,std::string>{{"X","x"}};auto effects=driver.send(CoreMachineSnapshot{machine});for(const auto& node:require_effect<Render>(effects).frame().nodes)check(node.id!="~home.axis.X","Stale Idle opened selector");
+  machine.timestamp=101;effects=driver.send(CoreMachineSnapshot{machine});for(const auto& node:require_effect<Render>(effects).frame().nodes)check(node.id!="~home.axis.X","Idle without acknowledgement opened selector");
+  effects=driver.send(CoreMachineCompleted{key,Result<JsonValue>::success({}),DeliveryState::acknowledged});find_node(require_effect<Render>(effects).frame(),"~home.axis.X");
+ });
+ test("alarm Home cancels if fresh Idle changes before acknowledgement",[&]{
+  Driver driver(root);driver.load(counter);MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";machine.timestamp=100;driver.send(CoreMachineSnapshot{machine});driver.input(InputEvent::Kind::focus_next);driver.input(InputEvent::Kind::activate);const auto key=require_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)).key;
+  machine.machine_state="Idle";machine.timestamp=101;driver.send(CoreMachineSnapshot{machine});machine.machine_state="Run";machine.timestamp=102;driver.send(CoreMachineSnapshot{machine});auto effects=driver.send(CoreMachineCompleted{key,Result<JsonValue>::success({}),DeliveryState::acknowledged});if(const auto* render=find_effect<Render>(effects))for(const auto& node:render->frame().nodes)check(node.id.rfind("~home.",0)!=0,"Changed state opened selector");
+ });
+ test("system axis selection cancel restores original screen",[&]{
+  Driver driver(root);driver.load(counter);MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";driver.send(CoreMachineSnapshot{machine});driver.input(InputEvent::Kind::focus_next);driver.input(InputEvent::Kind::activate);const auto key=require_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)).key;driver.send(CoreMachineCompleted{key,Result<JsonValue>::success({}),DeliveryState::acknowledged});machine.machine_state="Idle";machine.timestamp=1;machine.configured_axes=std::map<std::string,std::string>{{"X","x"}};driver.send(CoreMachineSnapshot{machine});auto effects=driver.input(InputEvent::Kind::back);check(!find_effect<MachineRequestEffect>(effects),"Cancel requested movement");find_node(require_effect<Render>(effects).frame(),"readout");check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("counter"),"Cancel did not restore original screen");
+ });
+ test("alarm home cancels on disconnect, changed alarm, or timeout",[&]{
+  for(int mode=0;mode<3;++mode){Driver driver(root);driver.load(counter);MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";machine.alarms={{"limit","Limit"}};driver.send(CoreMachineSnapshot{machine});driver.input(InputEvent::Kind::focus_next);driver.input(InputEvent::Kind::activate);auto effects=driver.input(InputEvent::Kind::activate);const auto key=require_effect<MachineRequestEffect>(effects).key;
+   if(mode==0){machine.connection_state=MachineSnapshot::ConnectionState::disconnected;driver.send(CoreMachineSnapshot{machine});machine.connection_state=MachineSnapshot::ConnectionState::connected;}
+   if(mode==1){machine.alarms[0].code="different";driver.send(CoreMachineSnapshot{machine});}
+   driver.send(CoreMachineCompleted{key,Result<JsonValue>::success({}),DeliveryState::acknowledged},mode==2?30001:1);
+   machine.machine_state="Idle";effects=driver.send(CoreMachineSnapshot{machine});check(!find_effect<ReadContent>(effects)&&!find_effect<MachineRequestEffect>(effects),"Canceled home sequence continued");
+  }
+ });
  test("argument-free shared relocation preserves interface and Back",[&]{
   const auto alias=R"({"schema_version":"0.1","id":"legacy","root":{"kind":"text","id":"fallback","text":"Update Smoothie Control to open this screen."},"extensions":{"smoothie-control:route-alias":{"kind":"navigate","target":"shared/machine-v1/preferences.yaml","arguments":{}}}})";
   const auto target=R"({"schema_version":"0.1","id":"shared-preferences","initial_focus":"local","root":{"kind":"button","id":"local","text":"Local callback","events":{"activate":[{"kind":"navigate","target":"stop.yaml"}]}}})";
@@ -88,6 +221,17 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   const auto activated=driver.input(InputEvent::Kind::activate);
   check(require_effect<MachineRequestEffect>(activated).direct_activation,"Button activation did not reach the machine effect");
  });
+ test("an axis reference query reports its progress like a status refresh",[&]{
+  const std::string screen=R"({"schema_version":"0.1","id":"reference","state_defaults":{"status_refresh_delivery":""},"initial_focus":"refresh","root":{"id":"root","kind":"container","children":[{"id":"label","kind":"text","bindings":{"text":"screen.status_refresh_delivery ?? \"\""}},{"id":"refresh","kind":"button","text":"Refresh","events":{"activate":[{"kind":"machine_request","intent":{"kind":"query","query_kind":"homing"}}]}}]}})";
+  Driver driver(root);
+  driver.load(screen);
+  const auto label=[](const std::vector<CoreEffect>& effects){return find_node(require_effect<Render>(effects).frame(),"label").text.value_or("");};
+  const auto asked=driver.input(InputEvent::Kind::activate);
+  const auto key=require_effect<MachineRequestEffect>(asked).key;
+  check(label(asked)=="pending","The reference query did not show that it is running");
+  const auto answered=driver.send(CoreMachineCompleted{key,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+  check(label(answered)=="acknowledged","The reference query kept showing that it is running");
+ });
  test("jog resolves its configured axis identifier on activation",[&]{
   const auto screen=R"({"schema_version":"0.1","id":"mapped_jog","initial_focus":"jog","root":{"id":"root","kind":"container","children":[{"id":"jog","kind":"button","text":"Jog X","events":{"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"machine.configured_axes.X"},"delta":0.1,"feed_rate":300}}]}}]}})";
   Driver driver(root);
@@ -129,7 +273,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(target&&target->x==12.5&&target->y==-4.25&&target->origin_x==-10&&target->origin_y==45.5&&
         target->session_id==305&&target->work_offset==3,"Activated request changed the target or its frame");
 
-  const auto delivery=[](const auto& effects){return find_node(require_effect<Render>(effects).frame,"delivery").text;};
+  const auto delivery=[](const auto& effects){return find_node(require_effect<Render>(effects).frame(),"delivery").text;};
   check(delivery(activated)==std::optional<std::string>("pending"),"Dispatch did not show pending delivery");
   check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),
         "An outstanding absolute move allowed duplicate submission");
@@ -156,7 +300,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   const auto screen=R"({"schema_version":"0.1","id":"map_tap","initial_focus":"map","root":{"id":"root","kind":"container","children":[{"id":"map","kind":"canvas","view_box":[0,0,100,100],"layout":{"width":100,"height":100},"events":{"activate":[{"kind":"machine_request","if":"(pointer.x ?? -1) >= 0","intent":{"kind":"move_absolute_xy","feed_rate":120,"absolute_target":{"x":{"expr":"pointer.x"},"y":{"expr":"pointer.y"},"origin_x":0,"origin_y":0,"session_id":1,"work_offset":1}}}]},"draw":[{"kind":"rect","x":0,"y":0,"width":100,"height":100,"fill":"raised"}]}]}})";
   Driver driver(root);
   const auto loaded=driver.load(screen);
-  const auto bounds=find_node(require_effect<Render>(loaded).frame,"map").bounds;
+  const auto bounds=find_node(require_effect<Render>(loaded).frame(),"map").bounds;
   using K=InputEvent::Kind;
   const auto touch=[&](K kind,double x,double y){
    InputEvent event;
@@ -183,7 +327,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  test("a screen requirement swaps in the capability placeholder and back",[&]{
   Driver driver(root,30000,320,240);
   const auto label=[](const auto& effects,const std::string& text){
-   const auto& nodes=require_effect<Render>(effects).frame.nodes;
+   const auto& nodes=require_effect<Render>(effects).frame().nodes;
    return std::find_if(nodes.begin(),nodes.end(),[&](const RenderNode& node){return node.text==text;})!=nodes.end();
   };
   driver.load(R"({"schema_version":"0.1","id":"needs_fan","requires":"machine.capabilities.fan == true","root":{"id":"root","kind":"container","children":[{"id":"real","kind":"text","text":"Fan control"}]}})","fan.yaml");
@@ -224,11 +368,11 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
    return driver.send(CoreMachineSnapshot{machine});
   };
   const auto label=[](const auto& effects,const std::string& text){
-   const auto& nodes=require_effect<Render>(effects).frame.nodes;
+   const auto& nodes=require_effect<Render>(effects).frame().nodes;
    return std::find_if(nodes.begin(),nodes.end(),[&](const RenderNode& node){return node.text==text;})!=nodes.end();
   };
   const auto remaining_path=[](const auto& effects)->const DrawPrimitive*{
-   const auto& map=find_node(require_effect<Render>(effects).frame,"absolute_work_area");
+   const auto& map=find_node(require_effect<Render>(effects).frame(),"absolute_work_area");
    const auto path=std::find_if(map.draw.begin(),map.draw.end(),[](const auto& item){
     return item.kind==DrawPrimitive::Kind::line&&item.points.size()==2&&
            item.points[0].x!=item.points[1].x&&item.points[0].y!=item.points[1].y;
@@ -249,13 +393,13 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   const auto preview=observe(10,20,1);
   check(label(preview,"Position preview only")&&!label(preview,"Arm tap move")&&!label(preview,"Go"),
         "Unsupported controller did not remain in preview");
-  const auto preview_map=find_node(require_effect<Render>(preview).frame,"absolute_work_area").bounds;
+  const auto preview_map=find_node(require_effect<Render>(preview).frame(),"absolute_work_area").bounds;
   const auto selected=tap(preview_map.x+preview_map.width/2,preview_map.y+preview_map.height/2);
   check(!find_effect<MachineRequestEffect>(selected),"Selecting a preview target submitted motion");
 
   machine.capabilities["move_absolute_xy"]=true;
   const auto ready=observe(10,20,2);
-  const auto& frame=require_effect<Render>(ready).frame;
+  const auto& frame=require_effect<Render>(ready).frame();
   const auto arm=std::find_if(frame.nodes.begin(),frame.nodes.end(),[](const auto& node){return node.text=="Arm tap move";});
   check(arm!=frame.nodes.end(),"Verified capability did not show an arm control");
   const auto armed=tap(arm->bounds.x+arm->bounds.width/2,arm->bounds.y+arm->bounds.height/2);
@@ -266,16 +410,16 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   const auto remapped=observe(10,20,3);
   check(!find_effect<MachineRequestEffect>(remapped)&&label(remapped,"Arm tap move"),
         "A changed profile axis kept the map armed");
-  const auto& remapped_frame=require_effect<Render>(remapped).frame;
+  const auto& remapped_frame=require_effect<Render>(remapped).frame();
   const auto remapped_map=find_node(remapped_frame,"absolute_work_area").bounds;
   const auto unarmed=tap(remapped_map.x+remapped_map.width/2,remapped_map.y+remapped_map.height/2);
   check(!find_effect<MachineRequestEffect>(unarmed),"The first tap after remapping issued a move");
-  const auto& remapped_controls=require_effect<Render>(unarmed).frame.nodes;
+  const auto& remapped_controls=require_effect<Render>(unarmed).frame().nodes;
   const auto rearm=std::find_if(remapped_controls.begin(),remapped_controls.end(),[](const auto& node){return node.text=="Arm tap move";});
   check(rearm!=remapped_controls.end(),"Remapped axes did not expose a new arm action");
   const auto rearmed=tap(rearm->bounds.x+rearm->bounds.width/2,rearm->bounds.y+rearm->bounds.height/2);
   check(!find_effect<MachineRequestEffect>(rearmed)&&label(rearmed,"Disarm tap move"),"Rearming sent a move");
-  const auto map=find_node(require_effect<Render>(rearmed).frame,"absolute_work_area").bounds;
+  const auto map=find_node(require_effect<Render>(rearmed).frame(),"absolute_work_area").bounds;
   const auto margin=tap(map.x+map.width*0.01,map.y+map.height/2);
   check(!find_effect<MachineRequestEffect>(margin)&&label(margin,"Disarm tap move"),
         "Tap outside the drawn work area issued a move or consumed the arm");
@@ -305,13 +449,13 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(label(arrived,"At requested position"),"New idle observation at the target did not establish arrival");
   check(!remaining_path(arrived),"The active path remained visible after arrival");
 
-  const auto& updated=require_effect<Render>(arrived).frame;
+  const auto& updated=require_effect<Render>(arrived).frame();
   const auto next_arm=std::find_if(updated.nodes.begin(),updated.nodes.end(),[](const auto& node){return node.text=="Arm tap move";});
   check(next_arm!=updated.nodes.end(),"Map did not disarm after one submission");
   const auto next_map=find_node(updated,"absolute_work_area").bounds;
   const auto second_target=tap(next_map.x+0.55*next_map.width,next_map.y+0.45*next_map.height);
   check(!find_effect<MachineRequestEffect>(second_target),"The first move left the map armed");
-  const auto& controls=require_effect<Render>(second_target).frame.nodes;
+  const auto& controls=require_effect<Render>(second_target).frame().nodes;
   const auto go=std::find_if(controls.begin(),controls.end(),[](const auto& node){return node.a11y.label=="Move to selected XY target";});
   check(go!=controls.end()&&go->interaction.enabled,"A selected target did not enable Move");
   const auto encoder=[&](InputEvent::Kind kind){
@@ -322,7 +466,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   bool focused=false;
   for(std::size_t step=0;step<controls.size()&&!focused;++step){
    const auto advanced=encoder(InputEvent::Kind::focus_next);
-   const auto& current=require_effect<Render>(advanced).frame;
+   const auto& current=require_effect<Render>(advanced).frame();
    focused=current.focus_id==go->id;
   }
   check(focused,"Encoder focus did not reach Move");
@@ -373,7 +517,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  test("authored navigation resolves arguments per screen instance and restores them on Back",[&]{
   const std::string axis=R"({"schema_version":"0.1","id":"axis","parameters":{"axis":{"values":["X","Y","Z"],"default":"Z"}},"initial_focus":"open_x","root":{"id":"root","kind":"container","children":[{"id":"axis","kind":"text","bindings":{"text":"parameters.axis"}},{"id":"open_x","kind":"button","text":"X axis","events":{"activate":[{"kind":"navigate","target":"axis.yaml","arguments":{"axis":"X"}}]}}]}})";
   Driver driver(root);
-  const auto display_axis=[](const auto& effects){return find_node(require_effect<Render>(effects).frame,"axis").text;};
+  const auto display_axis=[](const auto& effects){return find_node(require_effect<Render>(effects).frame(),"axis").text;};
   check(display_axis(driver.load(axis,"axis.yaml"))==std::optional<std::string>("Z"),"Default axis was not rendered");
   const auto pressed=driver.input(InputEvent::Kind::activate);
   const auto& read=require_effect<ReadContent>(pressed);
@@ -402,27 +546,27 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
         "Host must receive the origin's resolved axis and the literal mode");
   const auto destination=R"({"schema_version":"0.1","id":"destination","parameters":{"axis":{"values":["X","Z"],"default":"Z"},"mode":{"values":["fine","coarse"],"default":"coarse"}},"root":{"id":"root","kind":"container","children":[{"id":"axis","kind":"text","bindings":{"text":"parameters.axis"}},{"id":"mode","kind":"text","bindings":{"text":"parameters.mode"}}]}})";
   const auto activated=driver.send(ContentLoaded{read.key,read.path,encode(destination)});
-  const auto& frame=require_effect<Render>(activated).frame;
+  const auto& frame=require_effect<Render>(activated).frame();
   check(find_node(frame,"axis").text==std::optional<std::string>("X")&&
         find_node(frame,"mode").text==std::optional<std::string>("fine"),
         "Destination defaults replaced the originating axis or authored mode");
  });
  test("unlabeled secret input does not expose its value as an accessibility label",[&]{
   Driver driver(root);const auto effects=driver.load(R"({"schema_version":"0.1","id":"secrets","root":{"id":"root","kind":"container","children":[{"id":"secret","kind":"text_input","secret":true,"value":"sensitive-value"},{"id":"plain","kind":"text_input","value":"visible-value"}]}})");
-  const auto& frame=require_effect<Render>(effects).frame;
+  const auto& frame=require_effect<Render>(effects).frame();
   check(find_node(frame,"secret").a11y.label=="secret","Secret value was exposed in its label");
   check(find_node(frame,"plain").a11y.label=="visible-value","Non-secret fallback label changed");
  });
  test("authored SD selector reveals and selects the last installed interface",[&]{
   Driver driver(root,30000,172,640,true,false,256);Object entries;
-  for(int index=0;index<64;++index){const auto number=std::to_string(index);entries[number]=Object{{"id","revision-"+number},{"title","Interface "+number},{"description","Description "+number}};}
+  for(int index=0;index<64;++index){const auto number=std::to_string(index);entries[number]=Object{{"id","revision-"+number},{"title",index<2?std::string("Interface copy"):"Interface "+number},{"description","Description "+number}};}
   driver.send(HostRootChanged{"settings",Object{{"interfaces",Object{{"count",64},{"entries",entries}}}}, {}});
   auto effects=driver.load(file_text(root+"/examples/shared-screens/device-v1/responsive/interfaces.yaml"),"interfaces.yaml");
-  const auto& initial=require_effect<Render>(effects).frame;
+  const auto& initial=require_effect<Render>(effects).frame();
   check(find_node(initial,"shared_interface_installation_0").text==std::optional<std::string>("revision-0"),"Installation identity was not displayed");
   InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id="shared_interface_0";focus.timestamp=driver.now+1;driver.send(CoreInput{focus});
   for(int index=0;index<63;++index)effects=driver.input(InputEvent::Kind::focus_next);
-  const auto& frame=require_effect<Render>(effects).frame;
+  const auto& frame=require_effect<Render>(effects).frame();
   check(frame.focus_id==std::optional<std::string>("shared_interface_63"),"Last installation was not reached");
   const auto& last=find_node(frame,"shared_interface_63");
   check(last.bounds.height>0&&last.clip.height>=last.bounds.height,"Focused installation was not revealed");
@@ -434,24 +578,24 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   GestureAction action;action.kind=GestureAction::Kind::context_menu;
   auto effects=driver.send(CoreGesture{action,GestureConfiguration{}});auto read=require_effect<ReadContent>(effects);
   effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/context.yaml"))});
-  const auto& entries=find_node(require_effect<Render>(effects).frame,"context_entries").list_items;
+  const auto& entries=find_node(require_effect<Render>(effects).frame(),"context_entries").list_items;
   check(std::any_of(entries.begin(),entries.end(),[](const ListItem& item){return item.key=="reorder";}),"Sibling button menu omitted contextual Reorder");
   action.kind=GestureAction::Kind::reorder;action.reorder_operation=GestureAction::ReorderOperation::open;
   effects=driver.send(CoreGesture{action,GestureConfiguration{}});read=require_effect<ReadContent>(effects);
   effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/reorder.yaml"))});
-  const auto& rows=find_node(require_effect<Render>(effects).frame,"reorder_entries").list_items;
+  const auto& rows=find_node(require_effect<Render>(effects).frame(),"reorder_entries").list_items;
   check(rows.size()==2&&rows[0].key=="first"&&rows[1].key=="second","Reorder crossed a menu group boundary");
   InputEvent select;select.kind=InputEvent::Kind::select_item;select.node_id="reorder_entries";select.item_key="first";select.timestamp=driver.now+1;
   driver.send(CoreInput{select});
   effects=driver.input(InputEvent::Kind::focus_next);
-  const auto& highlight=find_node(require_effect<Render>(effects).frame,"reorder_entries");
+  const auto& highlight=find_node(require_effect<Render>(effects).frame(),"reorder_entries");
   check(highlight.selected_key==std::optional<std::string>("second")&&highlight.list_items.front().text.find("●")!=std::string::npos,
         "Moving the list focus changed the picked reorder entry");
   driver.input(InputEvent::Kind::activate);
   effects=driver.input(InputEvent::Kind::focus_next);
-  check(require_effect<Render>(effects).frame.focus_id==std::optional<std::string>("reorder_move_up"),"Move up was not reachable by focus");
+  check(require_effect<Render>(effects).frame().focus_id==std::optional<std::string>("reorder_move_up"),"Move up was not reachable by focus");
   effects=driver.input(InputEvent::Kind::activate);
-  check(find_node(require_effect<Render>(effects).frame,"reorder_entries").list_items.front().text.find("from 2")!=std::string::npos,"Reordering lost the original item position");
+  check(find_node(require_effect<Render>(effects).frame(),"reorder_entries").list_items.front().text.find("from 2")!=std::string::npos,"Reordering lost the original item position");
   action.reorder_operation=GestureAction::ReorderOperation::save;effects=driver.send(CoreGesture{action,GestureConfiguration{}});
   const auto& edit=require_effect<ScreenEdit>(effects);
   check(edit.path=="menu.yaml"&&edit.customization.node_id=="entries"&&edit.customization.change.ids==std::vector<std::string>({"second","first"}),"Reorder saved the wrong sibling collection");
@@ -477,7 +621,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
    if(const auto* diagnostic=find_effect<Diagnostic>(effects))throw std::runtime_error(diagnostic->error.message);
    const auto* render=find_effect<Render>(effects);
    check(render,"Missing list render for "+cursor+" / "+confirmed);
-   const auto& frame=render->frame;
+   const auto& frame=render->frame();
    check(find_node(frame,"programs").selected_key==cursor,"List cursor mismatch");
    check(find_node(frame,"confirmed").text==confirmed,"Confirmed file mismatch");
    check(!find_effect<MachineRequestEffect>(effects),"Browsing issued a machine request");
@@ -505,22 +649,22 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   Driver driver(root,30000,320,240,true,true);driver.load(other,"home.yaml");GestureAction help;help.kind=GestureAction::Kind::gesture_help;
   auto effects=driver.send(CoreGesture{help,GestureConfiguration{}});auto read=require_effect<ReadContent>(effects);
   effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/gesture-help.yaml"))});
-  const auto& items=find_node(require_effect<Render>(effects).frame,"gesture_help_entries").list_items;
+  const auto& items=find_node(require_effect<Render>(effects).frame(),"gesture_help_entries").list_items;
   check(items.size()==2&&items[1].text.find("History Back")!=std::string::npos,"Wheel help inferred a nonexistent Back button");
  });
  test("favorites validate and project through the authored template without early execution",[&]{
   const auto document=read_restricted_yaml(encode(R"({"version":1,"entries":[{"id":"prepare","label":"Preparation","action":{"kind":"open_screen","path":"prepare.yaml"}}]})"),Limits{});check(document.ok,"Favorite document invalid");auto favorites=decode_favorite_configuration(document.value);check(favorites.ok,"Favorite configuration invalid");
   Driver driver(root);driver.load(other,"origin.yaml");GestureAction action;action.kind=GestureAction::Kind::favorites;auto effects=driver.send(CoreGesture{action,{},favorites.value});auto read=require_effect<ReadContent>(effects);check(read.path=="shared/gestures-v1/favorites.yaml","Favorites bypassed authored template");
-  effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/favorites.yaml"))});const auto& nodes=require_effect<Render>(effects).frame.nodes;const auto list=std::find_if(nodes.begin(),nodes.end(),[](const auto& node){return node.kind==PrimitiveKind::list;});check(list!=nodes.end()&&list->list_items.size()==1,"Saved favorites missing");check(list->list_items[0].text=="Preparation","Saved favorite label lost");check(!find_effect<ReadContent>(effects),"Opening favorites activated an entry");
+  effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/favorites.yaml"))});const auto& nodes=require_effect<Render>(effects).frame().nodes;const auto list=std::find_if(nodes.begin(),nodes.end(),[](const auto& node){return node.kind==PrimitiveKind::list;});check(list!=nodes.end()&&list->list_items.size()==1,"Saved favorites missing");check(list->list_items[0].text=="Preparation","Saved favorite label lost");check(!find_effect<ReadContent>(effects),"Opening favorites activated an entry");
   InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id=list->id;focus.timestamp=driver.now+1;driver.send(CoreInput{focus});effects=driver.input(InputEvent::Kind::activate);check(require_effect<ReadContent>(effects).path=="prepare.yaml","Favorite shortcut not dispatched");
   favorites.value.entries.push_back(favorites.value.entries[0]);check(!validate_favorite_configuration(favorites.value),"Duplicate favorite ids accepted");
  });
  test("authored gesture help follows active binding selection without execution",[&]{
   Driver driver(root);driver.load(other,"home.yaml");GestureConfiguration configuration;configuration.timing={900,350};GestureAction home;home.kind=GestureAction::Kind::home;configuration.bindings[PressButton::enter][PressGesture::long_press]=home;GestureAction target;target.kind=GestureAction::Kind::open_screen;target.path="prepare.yaml";configuration.bindings[PressButton::next][PressGesture::double_click]=target;
   GestureAction help;help.kind=GestureAction::Kind::gesture_help;auto effects=driver.send(CoreGesture{help,configuration});auto read=require_effect<ReadContent>(effects);effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/gesture-help.yaml"))});
-  const auto& initial=require_effect<Render>(effects).frame;const auto& entries=find_node(initial,"gesture_help_entries");check(entries.list_items.size()==2,"Help list should render its authored window");check(entries.list_items.front().text.find("Home")!=std::string::npos,"Custom help binding absent");
+  const auto& initial=require_effect<Render>(effects).frame();const auto& entries=find_node(initial,"gesture_help_entries");check(entries.list_items.size()==2,"Help list should render its authored window");check(entries.list_items.front().text.find("Home")!=std::string::npos,"Custom help binding absent");
   InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id="gesture_help_entries";focus.timestamp=driver.now+1;driver.send(CoreInput{focus});
-  const RenderFrame* selected_frame=nullptr;for(int index=0;index<4;index++){InputEvent next;next.kind=InputEvent::Kind::focus_next;next.source=InputEvent::Source::encoder;next.timestamp=driver.now+1;effects=driver.send(CoreInput{next});selected_frame=&require_effect<Render>(effects).frame;}
+  const RenderFrame* selected_frame=nullptr;for(int index=0;index<4;index++){InputEvent next;next.kind=InputEvent::Kind::focus_next;next.source=InputEvent::Source::encoder;next.timestamp=driver.now+1;effects=driver.send(CoreInput{next});selected_frame=&require_effect<Render>(effects).frame();}
   const auto& selected_entries=find_node(*selected_frame,"gesture_help_entries");check(selected_entries.selected_key==std::optional<std::string>("next-double"),"Encoder did not browse to the offscreen help entry");const auto shortcut=std::find_if(selected_entries.list_items.begin(),selected_entries.list_items.end(),[](const auto& entry){return entry.key=="next-double";});check(shortcut!=selected_entries.list_items.end()&&shortcut->value.has_value(),"Shortcut illustration metadata absent");const auto metadata=object(*shortcut->value);check(metadata&&string(field(*metadata,"action_kind"))=="open_screen","Shortcut illustration lost action type");
   const auto caption=find_node(*selected_frame,"gesture_help_caption").text;check(caption&&caption->find("prepare.yaml")!=std::string::npos,"Help selection did not update preview");check(!find_effect<ReadContent>(effects),"Help selection executed navigation");check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("gesture_help"),"Help selection left screen");
  });
@@ -528,8 +672,8 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   const auto help_yaml=encode(file_text(root+"/examples/shared-screens/gestures-v1/gesture-help.yaml"));
   GestureConfiguration configuration;configuration.timing={900,350};GestureAction home;home.kind=GestureAction::Kind::home;configuration.bindings[PressButton::enter][PressGesture::long_press]=home;GestureAction target;target.kind=GestureAction::Kind::open_screen;target.path="prepare.yaml";configuration.bindings[PressButton::next][PressGesture::double_click]=target;
   for(bool motion:{true,false}){
-   Driver driver(root,30000,320,240,motion);driver.load(other,"home.yaml");GestureAction action;action.kind=GestureAction::Kind::gesture_help;auto effects=driver.send(CoreGesture{action,configuration});auto read=require_effect<ReadContent>(effects);effects=driver.send(ContentLoaded{read.key,read.path,help_yaml});const auto initial=find_node(require_effect<Render>(effects).frame,"gesture_help_demo").draw;
-   effects=driver.send(Tick{},450);const auto animated=find_node(require_effect<Render>(effects).frame,"gesture_help_demo").draw;const auto hold_bar=[](const auto& primitives){return std::find_if(primitives.begin(),primitives.end(),[](const DrawPrimitive& primitive){return primitive.kind==DrawPrimitive::Kind::rect;});};const auto before_bar=hold_bar(initial),after_bar=hold_bar(animated);check(before_bar!=initial.end()&&after_bar!=animated.end(),"Gesture help omitted its press-duration illustration");const bool changed=after_bar->width!=before_bar->width;check(motion?changed:!changed,motion?"Motion-enabled hold illustration did not animate (width "+std::to_string(before_bar->width)+" to "+std::to_string(after_bar->width)+")":"Reduced-motion hold illustration changed over time");check(driver.runtime->get_snapshot().next_deadline_ms.has_value(),"Open help did not schedule its animation frame");
+   Driver driver(root,30000,320,240,motion);driver.load(other,"home.yaml");GestureAction action;action.kind=GestureAction::Kind::gesture_help;auto effects=driver.send(CoreGesture{action,configuration});auto read=require_effect<ReadContent>(effects);effects=driver.send(ContentLoaded{read.key,read.path,help_yaml});const auto initial=find_node(require_effect<Render>(effects).frame(),"gesture_help_demo").draw;
+   effects=driver.send(Tick{},450);const auto animated=find_node(require_effect<Render>(effects).frame(),"gesture_help_demo").draw;const auto hold_bar=[](const auto& primitives){return std::find_if(primitives.begin(),primitives.end(),[](const DrawPrimitive& primitive){return primitive.kind==DrawPrimitive::Kind::rect;});};const auto before_bar=hold_bar(initial),after_bar=hold_bar(animated);check(before_bar!=initial.end()&&after_bar!=animated.end(),"Gesture help omitted its press-duration illustration");const bool changed=after_bar->width!=before_bar->width;check(motion?changed:!changed,motion?"Motion-enabled hold illustration did not animate (width "+std::to_string(before_bar->width)+" to "+std::to_string(after_bar->width)+")":"Reduced-motion hold illustration changed over time");check(driver.runtime->get_snapshot().next_deadline_ms.has_value(),"Open help did not schedule its animation frame");
    InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id="gesture_help_close";focus.timestamp=driver.now+1;driver.send(CoreInput{focus});effects=driver.input(InputEvent::Kind::activate);check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("other"),"Closing help did not restore the origin screen");check(!driver.runtime->get_snapshot().next_deadline_ms,"Closed help left an animation deadline armed");
   }
  });
@@ -537,9 +681,9 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   Driver driver(root);driver.load(R"({"schema_version":"0.1","id":"edit","initial_focus":"amount","root":{"id":"amount","kind":"number_input","value":5,"min":0,"max":20,"step":1,"a11y":{"label":"Travel","description":"Travel distance in mm"}}})","edit.yaml");
   GestureAction action;action.kind=GestureAction::Kind::context_menu;auto effects=driver.send(CoreGesture{action});const auto read=require_effect<ReadContent>(effects);check(read.path=="shared/gestures-v1/context.yaml","Context did not use authored shared template");
   effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/context.yaml"))});
-  check(find_node(require_effect<Render>(effects).frame,"context_title").text==std::optional<std::string>("Travel"),"Origin label lost");
-  bool reset=false;for(const auto& node:require_effect<Render>(effects).frame.nodes)for(const auto& item:node.list_items)if(item.key=="reset_default")reset=true;check(reset,"Input reset entry absent");
-  action.kind=GestureAction::Kind::reset_default;effects=driver.send(CoreGesture{action});check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("edit"),"Reset did not restore origin");check(driver.runtime->get_snapshot().focus_id==std::optional<std::string>("amount"),"Origin focus lost");check(find_node(require_effect<Render>(effects).frame,"amount").value==std::optional<JsonValue>(JsonValue(5.0)),"Origin default not restored");
+  check(find_node(require_effect<Render>(effects).frame(),"context_title").text==std::optional<std::string>("Travel"),"Origin label lost");
+  bool reset=false;for(const auto& node:require_effect<Render>(effects).frame().nodes)for(const auto& item:node.list_items)if(item.key=="reset_default")reset=true;check(reset,"Input reset entry absent");
+  action.kind=GestureAction::Kind::reset_default;effects=driver.send(CoreGesture{action});check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("edit"),"Reset did not restore origin");check(driver.runtime->get_snapshot().focus_id==std::optional<std::string>("amount"),"Origin focus lost");check(find_node(require_effect<Render>(effects).frame(),"amount").value==std::optional<JsonValue>(JsonValue(5.0)),"Origin default not restored");
  });
  test("screen context menu is shared and starts with Home and Machine status",[&]{
   Driver driver(root);driver.load(other,"interface/start.yaml");
@@ -549,10 +693,19 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(read.path=="shared/gestures-v1/screen-context.yaml","Wrong screen context destination");
   check(!find_effect<ReadContent>(driver.send(CoreGesture{action})),"Duplicate request started another content load");
   effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/screen-context.yaml"))});
-  const auto& rows=find_node(require_effect<Render>(effects).frame,"screen_context_entries").list_items;
+  const auto& rows=find_node(require_effect<Render>(effects).frame(),"screen_context_entries").list_items;
   check(rows.size()==2&&rows[0].key=="home"&&rows[1].key=="machine_status","Unexpected screen context row order");
   driver.input(InputEvent::Kind::back);
   check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("other"),"Back did not restore screen context origin");
+ });
+ test("screen context remains passive on short displays",[&]{
+  Driver driver(root,30000,200,170);driver.load(other,"interface/start.yaml");
+  GestureAction action;action.kind=GestureAction::Kind::screen_context_menu;
+  const auto read=require_effect<ReadContent>(driver.send(CoreGesture{action}));
+  const auto effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/screen-context.yaml"))});
+  find_node(require_effect<Render>(effects).frame(),"screen_context_entries");
+  check(!find_effect<MachineRequestEffect>(effects),"Passive context issued a machine request");
+  driver.input(InputEvent::Kind::back);check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("other"),"Closing context did not restore origin");
  });
  test("the AI edit row emits the originating source identity and resolved arguments",[&]{
   Driver driver(root,30000,320,240,true,false,4096,true);
@@ -563,7 +716,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   const auto opening=driver.send(CoreGesture{action});
   const auto& read=require_effect<ReadContent>(opening);
   const auto menu=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/screen-context.yaml"))});
-  const auto& entries=find_node(require_effect<Render>(menu).frame,"screen_context_entries").list_items;
+  const auto& entries=find_node(require_effect<Render>(menu).frame(),"screen_context_entries").list_items;
   check(entries.size()==3&&entries[2].key=="ai_edit","AI edit row missing or out of order");
   InputEvent select;select.kind=InputEvent::Kind::select_item;select.node_id="screen_context_entries";select.item_key="ai_edit";select.timestamp=driver.now+1;
   const auto selected=driver.send(CoreInput{select});
@@ -579,7 +732,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(bindings!=std::string::npos,"Missing context menu list fixture");
   small_menu_source.insert(bindings,"      window_size: 2\n");
   const auto physical_menu=driver.send(ContentLoaded{physical_read.key,physical_read.path,encode(small_menu_source)});
-  const auto& initial=find_node(require_effect<Render>(physical_menu).frame,"screen_context_entries");
+  const auto& initial=find_node(require_effect<Render>(physical_menu).frame(),"screen_context_entries");
   check(initial.list_keys.size()==2&&initial.list_keys.back()=="machine_status","AI edit row should start outside the list window");
   InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id="screen_context_entries";focus.timestamp=driver.now+1;
   driver.send(CoreInput{focus});
@@ -589,7 +742,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   for(const auto& expected:expected_rows){
    const auto next=driver.input(InputEvent::Kind::focus_next);
    check(!find_effect<ReadContent>(next)&&!find_effect<OpenScreenAiEditor>(next),"Moving the context cursor invoked a row");
-   const auto& list=find_node(require_effect<Render>(next).frame,"screen_context_entries");
+   const auto& list=find_node(require_effect<Render>(next).frame(),"screen_context_entries");
    check(list.selected_key==expected,"Next did not select the expected context row");
    check(std::find(list.list_keys.begin(),list.list_keys.end(),expected)!=list.list_keys.end(),"Next did not reveal the selected context row");
   }
@@ -689,7 +842,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   GestureAction action;action.kind=GestureAction::Kind::screen_context_menu;
   auto read=require_effect<ReadContent>(driver.send(CoreGesture{action}));
   auto effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/screen-context.yaml"))});
-  const auto& rows=find_node(require_effect<Render>(effects).frame,"screen_context_entries").list_items;
+  const auto& rows=find_node(require_effect<Render>(effects).frame(),"screen_context_entries").list_items;
   check(rows.size()==3&&rows[2].key=="shortcut"&&rows[2].text=="Details","Screen shortcut missing");
   auto select=[&](const std::string& key){
    InputEvent event;event.kind=InputEvent::Kind::select_item;event.node_id="screen_context_entries";event.item_key=key;event.timestamp=driver.now+1;
@@ -705,7 +858,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("screen_context"),"Failed shortcut dismissed menu");
   read=select("machine_status");
   effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/machine-status.yaml"))});
-  check(find_node(require_effect<Render>(effects).frame,"machine_status_alarm").text==std::optional<std::string>("Alarm status unavailable"),"Missing machine snapshot misrepresented alarms");
+  check(find_node(require_effect<Render>(effects).frame(),"machine_status_alarm").text==std::optional<std::string>("Alarm status unavailable"),"Missing machine snapshot misrepresented alarms");
   check(!find_effect<MachineRequestEffect>(effects),"Status issued a machine request");
   driver.input(InputEvent::Kind::back);
   check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("origin")&&driver.runtime->get_snapshot().focus_id==std::optional<std::string>("amount"),"Status Back did not restore origin and focus");
@@ -720,12 +873,12 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  });
  test("configured list entries share rendering and key selection",[&]{
   Driver driver(root);auto effects=driver.load(R"({"schema_version":"0.1","id":"favorites","initial_focus":"entries","session_defaults":{"entries":[{"key":"home","text":"Home","value":{"kind":"home"}},{"key":"help","text":"Special presses","value":{"kind":"gesture_help"}}]},"root":{"id":"entries","kind":"list","layout":{"width":200,"height":100},"bindings":{"items":"session.entries"}}})");
-  check(find_node(require_effect<Render>(effects).frame,"entries").list_items.size()==2,"Configured entries did not render");
-  GestureAction action;action.kind=GestureAction::Kind::last;effects=driver.send(CoreGesture{action});check(find_node(require_effect<Render>(effects).frame,"entries").selected_key==std::optional<std::string>("help"),"Key selection used stale authored entries");
+  check(find_node(require_effect<Render>(effects).frame(),"entries").list_items.size()==2,"Configured entries did not render");
+  GestureAction action;action.kind=GestureAction::Kind::last;effects=driver.send(CoreGesture{action});check(find_node(require_effect<Render>(effects).frame(),"entries").selected_key==std::optional<std::string>("help"),"Key selection used stale authored entries");
  });
  test("invalid configured entries clear and disable the list",[&]{
   Driver driver(root);auto effects=driver.load(R"({"schema_version":"0.1","id":"bad","session_defaults":{"entries":[{"key":"duplicate","text":"A"},{"key":"duplicate","text":"B"}]},"root":{"id":"entries","kind":"list","layout":{"width":200,"height":100},"items":[{"key":"stale","text":"Stale"}],"bindings":{"items":"session.entries"}}})");
-  const auto& list=find_node(require_effect<Render>(effects).frame,"entries");check(list.list_items.empty()&&!list.interaction.enabled&&list.interaction.unknown,"Invalid configured entries retained actionable data");
+  const auto& list=find_node(require_effect<Render>(effects).frame(),"entries");check(list.list_items.empty()&&!list.interaction.enabled&&list.interaction.unknown,"Invalid configured entries retained actionable data");
  });
  test("authored gesture actions use the same dispatcher and reject malformed parameters",[&]{
   Driver driver(root);driver.load(other,"interface/start.yaml");driver.load(R"({"schema_version":"0.1","id":"context","initial_focus":"home","root":{"id":"home","kind":"button","text":"Home","events":{"activate":[{"kind":"gesture","action":{"kind":"home"}}]}}})","custom-context.yaml");
@@ -742,8 +895,8 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  });
  test("gesture first and last select inside focused list and root Back is unavailable",[&]{
   Driver driver(root);driver.load(R"({"schema_version":"0.1","id":"list","initial_focus":"choices","root":{"id":"choices","kind":"list","layout":{"width":200,"height":100},"items":[{"key":"a","text":"A"},{"key":"b","text":"B"}]}})");
-  GestureAction action;action.kind=GestureAction::Kind::last;auto effects=driver.send(CoreGesture{action});check(find_node(require_effect<Render>(effects).frame,"choices").selected_key==std::optional<std::string>("b"),"Last moved outside list");
-  action.kind=GestureAction::Kind::first;effects=driver.send(CoreGesture{action});check(find_node(require_effect<Render>(effects).frame,"choices").selected_key==std::optional<std::string>("a"),"First moved outside list");
+  GestureAction action;action.kind=GestureAction::Kind::last;auto effects=driver.send(CoreGesture{action});check(find_node(require_effect<Render>(effects).frame(),"choices").selected_key==std::optional<std::string>("b"),"Last moved outside list");
+  action.kind=GestureAction::Kind::first;effects=driver.send(CoreGesture{action});check(find_node(require_effect<Render>(effects).frame(),"choices").selected_key==std::optional<std::string>("a"),"First moved outside list");
   action.kind=GestureAction::Kind::history_back;check(require_effect<Diagnostic>(driver.send(CoreGesture{action})).error.code=="action_unavailable","Root Back was not unavailable");
  });
  test("gesture home and previous-screen alternate ordinary screens",[&]{
@@ -774,8 +927,8 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   Driver merged(root);merged.load(authored,"screens/tuning.yaml");auto merge_effects=merged.send(CoreGesture{action});const auto merge_request=require_effect<ScreenEdit>(merge_effects);ScreenEditCommit merged_commit{"other-interface","screens/tuning.yaml",{},false};auto merge_rejected=merged.runtime->dispatch(CoreEvent{merged.now+1,CoreScreenEditCompleted{merge_request.key,Result<ScreenEditCommit>::success(merged_commit)}});check(!merge_rejected.ok&&merge_rejected.error.code=="stale_completion"&&merged.runtime->get_snapshot().interface_id==std::optional<std::string>("fixture-revision"),"Unchanged edit naming another interface was accepted");
   Driver moved(root);moved.load(authored,"screens/tuning.yaml");auto moved_effects=moved.send(CoreGesture{action});const auto moved_request=require_effect<ScreenEdit>(moved_effects);ScreenEditCommit moved_commit{"fixture-revision","screens/other.yaml",encode("step: 5"),true};auto rejected=moved.runtime->dispatch(CoreEvent{moved.now+1,CoreScreenEditCompleted{moved_request.key,Result<ScreenEditCommit>::success(moved_commit)}});check(!rejected.ok&&rejected.error.code=="stale_completion"&&moved.runtime->get_snapshot().interface_id==std::optional<std::string>("fixture-revision"),"Edit commit for another path was accepted");
  });
- test("theme change refreshes current and suspended screen themes",[&]{Driver driver(root);driver.load(counter);driver.load(other,"other.yaml");auto theme=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),Limits{}));theme.colors["accent"]="#123456";auto changed=driver.send(ThemeChanged{theme});check(require_effect<Render>(changed).frame.theme_tokens->colors.at("accent")=="#123456","Current theme stale");auto restored=driver.input(InputEvent::Kind::back);check(require_effect<Render>(restored).frame.theme_tokens->colors.at("accent")=="#123456","Suspended theme stale");auto focused=driver.input(InputEvent::Kind::focus_next);check(require_effect<Render>(focused).frame.theme_tokens->colors.at("accent")=="#123456","Input lost updated theme");});
- test("push/back preserves instance and state",[&]{Driver driver(root);auto first=driver.load(counter);auto instance=require_effect<Render>(first).frame.screen_instance_id;auto changed=driver.input(InputEvent::Kind::activate);check(find_node(require_effect<Render>(changed).frame,"readout").value==std::optional<JsonValue>(3),"State action not rendered");driver.load(other,"other.yaml");auto effects=driver.input(InputEvent::Kind::back);const auto& restored=require_effect<Render>(effects).frame;check(restored.screen_instance_id==instance,"Back replaced owner");check(find_node(restored,"readout").value==std::optional<JsonValue>(3),"Back lost state");});
+ test("theme change refreshes current and suspended screen themes",[&]{Driver driver(root);driver.load(counter);driver.load(other,"other.yaml");auto theme=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),Limits{}));theme.colors["accent"]="#123456";auto changed=driver.send(ThemeChanged{theme});check(require_effect<Render>(changed).frame().theme_tokens->colors.at("accent")=="#123456","Current theme stale");auto restored=driver.input(InputEvent::Kind::back);check(require_effect<Render>(restored).frame().theme_tokens->colors.at("accent")=="#123456","Suspended theme stale");auto focused=driver.input(InputEvent::Kind::focus_next);check(require_effect<Render>(focused).frame().theme_tokens->colors.at("accent")=="#123456","Input lost updated theme");});
+ test("push/back preserves instance and state",[&]{Driver driver(root);auto first=driver.load(counter);auto instance=require_effect<Render>(first).frame().screen_instance_id;auto changed=driver.input(InputEvent::Kind::activate);check(find_node(require_effect<Render>(changed).frame(),"readout").value==std::optional<JsonValue>(3),"State action not rendered");driver.load(other,"other.yaml");auto effects=driver.input(InputEvent::Kind::back);const auto& restored=require_effect<Render>(effects).frame();check(restored.screen_instance_id==instance,"Back replaced owner");check(find_node(restored,"readout").value==std::optional<JsonValue>(3),"Back lost state");});
  test("failed load preserves owner and completes host key",[&]{Driver driver(root);driver.load(counter);auto before=driver.runtime->get_snapshot();auto reads=driver.send(CoreNavigate{"bad.yaml",Action::NavigationMode::replace,RequestKey{99,8}});auto read=require_effect<ReadContent>(reads);auto effects=driver.send(ContentLoaded{read.key,read.path,encode("schema_version: wrong")});auto after=driver.runtime->get_snapshot();check(before.screen_instance_id==after.screen_instance_id&&before.revision==after.revision&&after.pending_count==0,"Failed candidate changed committed model");auto completion=find_effect<RequestCompleted>(effects);check(completion&&completion->key==RequestKey{99,8}&&!completion->result.ok,"Missing host failure completion");});
  test("timeout cancels candidate and retains owner",[&]{Driver driver(root,5);driver.load(counter);auto owner=driver.runtime->get_snapshot().screen_instance_id;driver.send(CoreNavigate{"later.yaml",Action::NavigationMode::replace,RequestKey{77,1}});auto effects=driver.send(Tick{},5);check(find_effect<Cancel>(effects),"No cancellation");auto completion=find_effect<RequestCompleted>(effects);check(completion&&!completion->result.ok&&completion->result.error.code=="timeout","No timed-out host completion");check(driver.runtime->get_snapshot().screen_instance_id==owner,"Timeout lost owner");});
  test("recursive enter navigation cannot commit",[&]{Driver driver(root);driver.load(counter);auto owner=driver.runtime->get_snapshot().screen_instance_id;auto reads=driver.send(CoreNavigate{"recursive.yaml",Action::NavigationMode::replace});auto read=require_effect<ReadContent>(reads);const std::string recursive=R"({"schema_version":"0.1","id":"recursive","root":{"id":"root","kind":"container"},"on_enter":[{"kind":"set_state","scope":"session","key":"leak","value":9},{"kind":"navigate","target":"unexpected.yaml","mode":"push"}]})";auto effects=driver.send(ContentLoaded{read.key,read.path,encode(recursive)});check(driver.runtime->get_snapshot().screen_instance_id==owner,"Recursive candidate committed");check(!find_effect<ReadContent>(effects)&&find_effect<Diagnostic>(effects),"Unexpected lifecycle effects");});
@@ -784,8 +937,8 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  test("plugin ownership cannot authorize machine action",[&]{Driver driver(root);driver.load(counter);auto owner=driver.runtime->get_snapshot().screen_instance_id;auto guest=require(decode_screen(encode(R"({"schema_version":"0.1","id":"guest","initial_focus":"danger","root":{"id":"root","kind":"container","children":[{"id":"danger","kind":"button","text":"Request","events":{"activate":[{"kind":"machine_request","intent":{"kind":"stop"}}]}}]}})"),Limits{}));driver.send(PluginScene{5,guest,{},1});InputEvent event;event.kind=InputEvent::Kind::activate;event.timestamp=driver.now+1;auto result=driver.runtime->dispatch(CoreEvent{driver.now+1,CoreInput{event}});check(!result.ok&&result.error.code=="permission_denied","Guest action gained host authority");driver.send(PluginScopeRetired{5,"Fixture ended"});check(driver.runtime->get_snapshot().screen_instance_id==owner,"Plugin retirement lost parent");});
  test("plugin scenes accept newer action kinds and deny set_setting on activation",[&]{Driver driver(root);driver.load(counter);auto guest=require(decode_screen(encode(R"({"schema_version":"0.1","id":"guest","initial_focus":"b","root":{"id":"root","kind":"container","children":[{"id":"b","kind":"button","text":"Go","events":{"activate":[{"kind":"set_setting","key":"a","value":1}]}}]}})"),Limits{}));auto presented=driver.runtime->dispatch(CoreEvent{driver.now+1,PluginScene{5,guest,{},1}});check(presented.ok&&!driver.runtime->get_snapshot().last_error,"Plugin scene with set_setting was rejected by the typed preflight");driver.now+=1;InputEvent event;event.kind=InputEvent::Kind::activate;event.timestamp=driver.now+1;auto result=driver.runtime->dispatch(CoreEvent{driver.now+1,CoreInput{event}});check(!result.ok&&result.error.code=="permission_denied","Guest set_setting was not denied");});
  test("shutdown cancellation and disposal",[&]{Driver driver(root);driver.load(counter);driver.send(CoreNavigate{"pending.yaml"});auto effects=driver.send(Shutdown{});check(find_effect<Cancel>(effects),"Shutdown failed to cancel");check(driver.send(Shutdown{}).empty(),"Repeated shutdown emitted work");driver.runtime->dispose();check(!driver.runtime->dispatch(CoreEvent{driver.now+1,Tick{}}).ok,"Disposed core accepted work");});
- test("flex rounding source order",[&]{Driver driver(root,30000,100,40);auto effects=driver.load(R"({"schema_version":"0.1","id":"flex","root":{"id":"root","kind":"container","layout":{"direction":"row"},"children":[{"id":"a","kind":"button","layout":{"basis":0,"grow":1,"height":20}},{"id":"b","kind":"button","layout":{"basis":0,"grow":1,"height":20}},{"id":"c","kind":"button","layout":{"basis":0,"grow":1,"height":20}}]}})");const auto& frame=require_effect<Render>(effects).frame;check(find_node(frame,"a").bounds.width==33.34375&&find_node(frame,"b").bounds.width==33.328125&&find_node(frame,"c").bounds.width==33.328125,"Flex rounding differs from contract");});
- test("progress missing data stays unknown",[&]{Driver driver(root);auto effects=driver.load(R"({"schema_version":"0.1","id":"unknown","root":{"id":"root","kind":"container","children":[{"id":"progress","kind":"progress","bindings":{"value":"machine.missing"}}]}})");const auto& node=find_node(require_effect<Render>(effects).frame,"progress");check(node.value&&std::holds_alternative<std::nullptr_t>(node.value->data)&&node.interaction.unknown,"Unknown progress fabricated value");});
+ test("flex rounding source order",[&]{Driver driver(root,30000,100,40);auto effects=driver.load(R"({"schema_version":"0.1","id":"flex","root":{"id":"root","kind":"container","layout":{"direction":"row"},"children":[{"id":"a","kind":"button","layout":{"basis":0,"grow":1,"height":20}},{"id":"b","kind":"button","layout":{"basis":0,"grow":1,"height":20}},{"id":"c","kind":"button","layout":{"basis":0,"grow":1,"height":20}}]}})");const auto& frame=require_effect<Render>(effects).frame();check(find_node(frame,"a").bounds.width==33.34375&&find_node(frame,"b").bounds.width==33.328125&&find_node(frame,"c").bounds.width==33.328125,"Flex rounding differs from contract");});
+ test("progress missing data stays unknown",[&]{Driver driver(root);auto effects=driver.load(R"({"schema_version":"0.1","id":"unknown","root":{"id":"root","kind":"container","children":[{"id":"progress","kind":"progress","bindings":{"value":"machine.missing"}}]}})");const auto& node=find_node(require_effect<Render>(effects).frame(),"progress");check(node.value&&std::holds_alternative<std::nullptr_t>(node.value->data)&&node.interaction.unknown,"Unknown progress fabricated value");});
  test("round safe geometry and half-open hit bounds",[&]{Viewport viewport;viewport.width=100;viewport.height=100;viewport.shape=Viewport::Shape::round;auto safe=safe_rect(viewport);check(safe.x==14.640625&&safe.y==14.640625&&safe.width==70.703125&&safe.height==70.703125,"Wrong round safe rectangle");check(!contains(Rect{0,0,10,10},10,5)&&contains(Rect{0,0,10,10},9.99,5),"Hit edge not half-open");});
  test("invalid theme diagnoses and preserves committed frame",[&]{Driver driver(root);driver.load(counter);auto before=driver.runtime->get_snapshot();auto invalid=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),Limits{}));invalid.colors.clear();auto effects=driver.send(ThemeChanged{invalid});const auto* diagnostic=find_effect<Diagnostic>(effects);auto after=driver.runtime->get_snapshot();check(diagnostic&&diagnostic->error.code=="invalid_theme"&&!find_effect<Render>(effects)&&before.revision==after.revision&&before.screen_instance_id==after.screen_instance_id,"Theme fallback changed committed frame");});
  test("controls: unknown scheme and direction are rejected without changing the runtime",[&]{Driver driver(root);driver.load(counter);auto before=driver.runtime->get_snapshot();
@@ -795,9 +948,9 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(driver.runtime->get_snapshot().revision==before.revision,"Rejected controls events must not render");});
  test("controls: scroll-more indicators schedule the animation clock",[&]{Driver driver(root);driver.load(counter);check(!driver.runtime->get_snapshot().next_deadline_ms,"A static screen must not schedule animation ticks");
   auto effects=driver.load(R"({"schema_version":"0.1","id":"scroller","root":{"id":"root","kind":"container","layout":{"direction":"column","height":60,"overflow":"scroll"},"children":[{"id":"a","kind":"container","layout":{"height":50}},{"id":"b","kind":"container","layout":{"height":50}}]}})");
-  const auto& frame=require_effect<Render>(effects).frame;bool more=false;for(const auto& node:frame.nodes)if(node.decoration&&node.id=="~more.root.bottom")more=true;check(more,"A hidden bottom must show the scroll-more indicator");
+  const auto& frame=require_effect<Render>(effects).frame();bool more=false;for(const auto& node:frame.nodes)if(node.decoration&&node.id=="~more.root.bottom")more=true;check(more,"A hidden bottom must show the scroll-more indicator");
   auto deadline=driver.runtime->get_snapshot().next_deadline_ms;check(deadline&&*deadline==driver.now+100,"Animation deadline is one 10 fps frame interval after the last frame");
   check(!find_effect<Render>(driver.send(Tick{},50)),"A tick inside the frame interval must not render");check(find_effect<Render>(driver.send(Tick{},50)),"A tick at the frame interval must render");});
- test("viewport configuration commits across ordinary input and idle ticks",[&]{Driver driver(root);driver.load(counter);Viewport viewport;viewport.width=400;viewport.height=300;auto effects=driver.send(ViewportChanged{viewport});check(require_effect<Render>(effects).frame.viewport.width==400,"Viewport change not rendered");driver.send(Tick{});effects=driver.input(InputEvent::Kind::activate);check(require_effect<Render>(effects).frame.viewport.width==400,"Ordinary input lost committed viewport");auto before=driver.runtime->get_snapshot();viewport.width=-1;auto rejected=driver.runtime->dispatch(CoreEvent{driver.now+1,ViewportChanged{viewport}});check(!rejected.ok&&driver.runtime->get_snapshot().revision==before.revision,"Invalid viewport committed");effects=driver.input(InputEvent::Kind::activate);check(require_effect<Render>(effects).frame.viewport.width==400,"Rejected viewport changed later rendering");});
+ test("viewport configuration commits across ordinary input and idle ticks",[&]{Driver driver(root);driver.load(counter);Viewport viewport;viewport.width=400;viewport.height=300;auto effects=driver.send(ViewportChanged{viewport});check(require_effect<Render>(effects).frame().viewport.width==400,"Viewport change not rendered");driver.send(Tick{});effects=driver.input(InputEvent::Kind::activate);check(require_effect<Render>(effects).frame().viewport.width==400,"Ordinary input lost committed viewport");auto before=driver.runtime->get_snapshot();viewport.width=-1;auto rejected=driver.runtime->dispatch(CoreEvent{driver.now+1,ViewportChanged{viewport}});check(!rejected.ok&&driver.runtime->get_snapshot().revision==before.revision,"Invalid viewport committed");effects=driver.input(InputEvent::Kind::activate);check(require_effect<Render>(effects).frame().viewport.width==400,"Rejected viewport changed later rendering");});
  std::cout<<"Native runtime transactions: "<<passed<<" passed, "<<failed<<" failed\n";return int(failed);
 }

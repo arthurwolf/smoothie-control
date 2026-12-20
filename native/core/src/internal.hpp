@@ -122,7 +122,9 @@ struct BindingCache {
  std::shared_ptr<std::map<std::string,DrawParse>> draw_parses=std::make_shared<std::map<std::string,DrawParse>>();
  DrawParse parse_draw(const std::string& text,const Limits& limits);
  struct Entry {BindingExpression expression;BoundValue value;bool dirty=true;std::set<std::string> dependency_paths;std::string text;};
- std::map<std::string,Entry> entries;
+ using Entries=std::map<std::string,Entry>;
+ std::shared_ptr<Entries> entries=std::make_shared<Entries>();
+ Entries& writable(){if(!entries.unique())entries=std::make_shared<Entries>(*entries);return *entries;}
  void invalidate(const std::vector<std::string>& paths);
  BoundValue evaluate(const std::string& id,const std::string& expression,const BindingSnapshot&,const Limits&);
 };
@@ -137,6 +139,12 @@ struct ChangeTriggerState {std::map<std::string,TriggerBaseline> entries;bool qu
 using NodeDefinitions=std::map<std::string,std::shared_ptr<const NodeDefinition>>;
 struct SceneArtifacts;struct SceneRecord;
 struct ScreenSession {
+ // Immutable sources identify these summaries across transactional copies.
+ mutable std::weak_ptr<const ScreenDefinition> checked_triggers;
+ mutable bool has_triggers=false;
+ mutable std::weak_ptr<const NodeDefinitions> checked_animations;
+ mutable double widget_fps=0;
+ bool has_more=false;
  bool passive_context=false;
  std::optional<RequestKey> latest_stop_request;
  std::optional<RequestKey> latest_playback_request;
@@ -209,8 +217,15 @@ inline constexpr double more_fps=20;
 struct PointerRoute {enum class Phase{press,drag,release};std::string node_id;Phase phase=Phase::press;double x=0,y=0,u=0,v=0,dx=0,dy=0;bool pressed=false;double width=0,height=0;};
 struct RoutedInput {InputState state;std::optional<PointerRoute> pointer;std::optional<std::pair<std::string,double>> surface_adjust;std::optional<std::string> activate_id;bool back=false,submit=false,explicit_focus=false;std::optional<std::pair<std::string,double>> adjust;std::optional<std::pair<std::string,InputEvent>> text;std::optional<std::pair<std::string,std::string>> select;struct Scroll{std::string node_id;double dx=0,dy=0;};std::optional<Scroll> scroll;};
 bool allows_context_hold(const InputEvent&,const RenderFrame&,const NodeDefinitions&);
+// Positions in the immutable content prefix, never pointers into a replaceable frame.
+struct ScrollIndex {
+ struct Entry {std::size_t node,parent;};
+ std::vector<Entry> entries;
+ void build(const std::vector<RenderNode>&,std::size_t,const NodeDefinitions&);
+ const Entry* find(const std::vector<RenderNode>&,const std::string&)const;
+};
 RoutedInput route_input(const InputEvent&,const InputState&,const RenderFrame&,const NodeDefinitions&,U32,
-                        const ScrollMetricsMap*,const std::map<std::string,ScrollOffset>&);
+                        const ScrollMetricsMap*,const std::map<std::string,ScrollOffset>&,const std::vector<std::string>* retained_order=nullptr,const ScrollIndex* scroll_index=nullptr);
 Result<JsonValue> adjust_value(const NodeDefinition&,const JsonValue&,double);
 Result<double> commit_number(const std::string&,const NodeDefinition&);
 Result<TextDraft> edit_text(const TextDraft&,const std::string& kind,const std::string& text,std::size_t max_length,std::size_t max_bytes);
