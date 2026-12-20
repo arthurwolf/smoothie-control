@@ -25,6 +25,7 @@ root:
         - {id: gesture_help_title, kind: text, text: Special presses, layout: {shrink: 0}}
         - id: gesture_help_entries
           kind: list
+          style: {text_role: caption}
           layout: {height: 112, min_height: 112, shrink: 0}
           window_size: 2
           visible_when: '(len(session.gesture_help_entries) ?? 0) > 0'
@@ -37,7 +38,10 @@ root:
           bindings:
             text: >-
               (len(session.gesture_help_entries) ?? 0) == 0 ? "No special presses to show." :
-              (session.gesture_help_preview.caption ?? "No press selected.")
+              concat("Example · ", session.gesture_help_preview.action_label ?? "No action",
+              " · ", session.gesture_help_preview.gesture == "long" ?
+              concat("hold ", text(session.gesture_help_preview.long_ms), " ms") :
+              concat("gap ", text(session.gesture_help_preview.gap_ms), " ms"))
           wrap: word
         - id: gesture_help_demo
           kind: canvas
@@ -117,6 +121,7 @@ root:
               color: foreground
     - id: gesture_help_close
       kind: button
+      style: {background: raised, foreground: foreground, text_role: button}
       text: Back
       layout: {height: 44, shrink: 0}
       events: {activate: [{kind: back}]}
@@ -159,6 +164,7 @@ variants:
               wrap: word
             - id: gesture_help_entries
               kind: list
+              style: {text_role: caption}
               layout:
                 height: 112
                 min_height: 112
@@ -175,7 +181,12 @@ variants:
                 shrink: 0
               text: No press selected.
               bindings:
-                text: '(len(session.gesture_help_entries) ?? 0) == 0 ? "No special presses to show." : (session.gesture_help_preview.caption ?? "No press selected.")'
+                text: >-
+                  (len(session.gesture_help_entries) ?? 0) == 0 ? "No special presses to show." :
+                  concat("Example · ", session.gesture_help_preview.action_label ?? "No action",
+                  " · ", session.gesture_help_preview.gesture == "long" ?
+                  concat("hold ", text(session.gesture_help_preview.long_ms), " ms") :
+                  concat("gap ", text(session.gesture_help_preview.gap_ms), " ms"))
               wrap: word
               style:
                 text_role: caption

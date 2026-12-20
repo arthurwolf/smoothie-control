@@ -45,6 +45,7 @@ root:
           max_lines: 2
           overflow: "ellipsis"
           id: "n4"
+          short_text: "Bed"
       layout:
         direction: "row"
         align: "center"
@@ -66,7 +67,7 @@ root:
       children:
         -
           kind: "text"
-          text: "Z reference unknown"
+          text: "Z reference not reported"
           wrap: "word"
           layout:
             height: "auto"
@@ -81,11 +82,11 @@ root:
               "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ? "Z
               referenced" : (at(machine.homed, ((machine.configured_axes ??
               null) == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-              "known_unhomed" ? "Z not referenced" : "Z reference unknown"
+              "known_unhomed" ? "Z not referenced" : "Z reference not reported"
           id: "n6"
         -
           kind: "button"
-          text: "Reference axes"
+          text: "Reference"
           layout:
             height: 42
             shrink: 0
@@ -122,8 +123,9 @@ root:
             background: "transparent"
           bindings:
             text: >-
-              machine.probe == "triggered" ? "Probe triggered" : machine.probe
-              == "open" ? "Probe open" : "Probe signal unavailable"
+              (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+              (machine.probe ?? "") == "open" ? "Probe open" : "Probe signal
+              unavailable"
           id: "n8"
         -
           kind: "button"
@@ -165,8 +167,8 @@ root:
             background: "transparent"
           bindings:
             text: >-
-              machine.axis_slots.Z.axis.validity == "known" &&
-              machine.axis_slots.Z.axis.value != null &&
+              (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+              (machine.axis_slots.Z.axis.value ?? null) != null &&
               (machine.axis_slots.Z.axis.unit ?? "") != "" ? concat("Reported Z:
               ", text(machine.axis_slots.Z.axis.value), " ",
               machine.axis_slots.Z.axis.unit) : "Reported Z unavailable"
@@ -333,6 +335,7 @@ variants:
               max_lines: 2
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Bed"
           layout:
             direction: "row"
             align: "center"
@@ -354,7 +357,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Z reference unknown"
+              text: "Z reference not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -369,11 +372,12 @@ variants:
                   ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ?
                   "Z referenced" : (at(machine.homed, ((machine.configured_axes
                   ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                  "known_unhomed" ? "Z not referenced" : "Z reference unknown"
+                  "known_unhomed" ? "Z not referenced" : "Z reference not
+                  reported"
               id: "n6"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 48
                 shrink: 0
@@ -413,8 +417,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.probe == "triggered" ? "Probe triggered" :
-                  machine.probe == "open" ? "Probe open" : "Probe signal
+                  (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+                  (machine.probe ?? "") == "open" ? "Probe open" : "Probe signal
                   unavailable"
               id: "n8"
             -
@@ -460,8 +464,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.validity == "known" &&
-                  machine.axis_slots.Z.axis.value != null &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.Z.axis.value ?? null) != null &&
                   (machine.axis_slots.Z.axis.unit ?? "") != "" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " ", machine.axis_slots.Z.axis.unit) : "Reported Z
@@ -639,6 +643,7 @@ variants:
               max_lines: 2
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Bed"
           layout:
             direction: "row"
             align: "center"
@@ -660,7 +665,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Z reference unknown"
+              text: "Z reference not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -675,11 +680,12 @@ variants:
                   ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ?
                   "Z referenced" : (at(machine.homed, ((machine.configured_axes
                   ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                  "known_unhomed" ? "Z not referenced" : "Z reference unknown"
+                  "known_unhomed" ? "Z not referenced" : "Z reference not
+                  reported"
               id: "n6"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 52
                 shrink: 0
@@ -716,8 +722,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.probe == "triggered" ? "Probe triggered" :
-                  machine.probe == "open" ? "Probe open" : "Probe signal
+                  (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+                  (machine.probe ?? "") == "open" ? "Probe open" : "Probe signal
                   unavailable"
               id: "n8"
             -
@@ -760,8 +766,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.validity == "known" &&
-                  machine.axis_slots.Z.axis.value != null &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.Z.axis.value ?? null) != null &&
                   (machine.axis_slots.Z.axis.unit ?? "") != "" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " ", machine.axis_slots.Z.axis.unit) : "Reported Z
@@ -926,6 +932,7 @@ variants:
               max_lines: 2
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Bed"
           layout:
             direction: "row"
             align: "center"
@@ -942,7 +949,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Z reference unknown"
+              text: "Z reference not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -957,11 +964,12 @@ variants:
                   ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ?
                   "Z referenced" : (at(machine.homed, ((machine.configured_axes
                   ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                  "known_unhomed" ? "Z not referenced" : "Z reference unknown"
+                  "known_unhomed" ? "Z not referenced" : "Z reference not
+                  reported"
               id: "n6"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 28
                 shrink: 0
@@ -998,8 +1006,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.probe == "triggered" ? "Probe triggered" :
-                  machine.probe == "open" ? "Probe open" : "Probe signal
+                  (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+                  (machine.probe ?? "") == "open" ? "Probe open" : "Probe signal
                   unavailable"
               id: "n8"
             -
@@ -1042,8 +1050,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.validity == "known" &&
-                  machine.axis_slots.Z.axis.value != null &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.Z.axis.value ?? null) != null &&
                   (machine.axis_slots.Z.axis.unit ?? "") != "" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " ", machine.axis_slots.Z.axis.unit) : "Reported Z
@@ -1200,6 +1208,7 @@ variants:
               max_lines: 2
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Bed"
           layout:
             direction: "row"
             align: "center"
@@ -1221,7 +1230,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Z reference unknown"
+              text: "Z reference not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1236,11 +1245,12 @@ variants:
                   ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ?
                   "Z referenced" : (at(machine.homed, ((machine.configured_axes
                   ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                  "known_unhomed" ? "Z not referenced" : "Z reference unknown"
+                  "known_unhomed" ? "Z not referenced" : "Z reference not
+                  reported"
               id: "n6"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 28
                 shrink: 0
@@ -1277,8 +1287,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.probe == "triggered" ? "Probe triggered" :
-                  machine.probe == "open" ? "Probe open" : "Probe signal
+                  (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+                  (machine.probe ?? "") == "open" ? "Probe open" : "Probe signal
                   unavailable"
               id: "n8"
             -
@@ -1321,8 +1331,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.validity == "known" &&
-                  machine.axis_slots.Z.axis.value != null &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.Z.axis.value ?? null) != null &&
                   (machine.axis_slots.Z.axis.unit ?? "") != "" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " ", machine.axis_slots.Z.axis.unit) : "Reported Z
@@ -1490,6 +1500,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               id: "n3"
+              short_text: "Bed"
           layout:
             direction: "row"
             align: "center"
@@ -1510,7 +1521,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Z reference unknown"
+              text: "Z reference not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1525,11 +1536,12 @@ variants:
                   ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ?
                   "Z referenced" : (at(machine.homed, ((machine.configured_axes
                   ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                  "known_unhomed" ? "Z not referenced" : "Z reference unknown"
+                  "known_unhomed" ? "Z not referenced" : "Z reference not
+                  reported"
               id: "n5"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 shrink: 0
                 basis: 18
@@ -1566,8 +1578,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.probe == "triggered" ? "Probe triggered" :
-                  machine.probe == "open" ? "Probe open" : "Probe signal
+                  (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+                  (machine.probe ?? "") == "open" ? "Probe open" : "Probe signal
                   unavailable"
               id: "n7"
             -
@@ -1610,8 +1622,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.validity == "known" &&
-                  machine.axis_slots.Z.axis.value != null &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.Z.axis.value ?? null) != null &&
                   (machine.axis_slots.Z.axis.unit ?? "") != "" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " ", machine.axis_slots.Z.axis.unit) : "Reported Z
@@ -1770,7 +1782,7 @@ variants:
               id: "n3"
             -
               kind: "text"
-              text: "Bed and calibration"
+              text: "Bed"
               wrap: "none"
               layout:
                 shrink: 0
@@ -1797,7 +1809,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Z reference unknown"
+              text: "Z reference not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1812,11 +1824,12 @@ variants:
                   ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ?
                   "Z referenced" : (at(machine.homed, ((machine.configured_axes
                   ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                  "known_unhomed" ? "Z not referenced" : "Z reference unknown"
+                  "known_unhomed" ? "Z not referenced" : "Z reference not
+                  reported"
               id: "n6"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 34
                 shrink: 0
@@ -1853,8 +1866,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.probe == "triggered" ? "Probe triggered" :
-                  machine.probe == "open" ? "Probe open" : "Probe signal
+                  (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+                  (machine.probe ?? "") == "open" ? "Probe open" : "Probe signal
                   unavailable"
               id: "n8"
             -
@@ -1897,8 +1910,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.validity == "known" &&
-                  machine.axis_slots.Z.axis.value != null &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.Z.axis.value ?? null) != null &&
                   (machine.axis_slots.Z.axis.unit ?? "") != "" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " ", machine.axis_slots.Z.axis.unit) : "Reported Z

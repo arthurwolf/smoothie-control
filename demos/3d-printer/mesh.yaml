@@ -1,8 +1,8 @@
 # --- screen notes ---
 # description: "Demo view of a bed leveling mesh."
 # paths:
-#   - "Printer status > [Prepare] Prepare > [Bed leveling] Bed leveling > [View mesh] Bed mesh"
-#   - "Printer status > [Prepare] Prepare > [Bed leveling] Bed leveling > [Front left] Adjust bed corner > [View mesh] Bed mesh"
+#   - "Printer status > [Prepare] Prepare > [Bed leveling] Bed leveling > [Example mesh] Bed mesh"
+#   - "Printer status > [Prepare] Prepare > [Bed leveling] Bed leveling > [Rear left] Adjust bed corner > [Example mesh] Bed mesh"
 # --- end screen notes ---
 schema_version: "0.1"
 id: "mesh"
@@ -28,9 +28,9 @@ root:
       kind: "container"
       children:
         - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-14"}
-        - {kind: "text", text: "+0.02    +0.01    +0.03", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-15"}
+        - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-15"}
         - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-16"}
-        - {kind: "text", text: "−0.02     0.00    +0.02", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-17"}
+        - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-17"}
         -
           kind: "container"
           children:
@@ -40,10 +40,27 @@ root:
               text: "Simulate mesh accepted"
               layout: {height: 60, shrink: 0, basis: {percent: 48}}
               events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-              a11y: {}
+              a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo mesh accepted\" : \"Simulate mesh accepted\""}
+              bindings:
+                text: >-
+                  ((session.checked_rear_left ?? false) &&
+                  (session.checked_rear_right ?? false) &&
+                  (session.checked_front_left ?? false) &&
+                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
+                  "Mesh accepted" : "Accept demo mesh") :
+                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
+                  ((session.checked_rear_right ?? false) ? 1 : 0) +
+                  ((session.checked_front_left ?? false) ? 1 : 0) +
+                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
+                  corners checked")
+              enabled_when: >-
+                ((session.checked_rear_left ?? false) &&
+                (session.checked_rear_right ?? false) &&
+                (session.checked_front_left ?? false) &&
+                (session.checked_front_right ?? false)) && !(screen.confirmed ??
+                false)
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
@@ -94,7 +111,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "current", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -123,9 +142,9 @@ variants:
               kind: "container"
               children:
                 - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-25"}
-                - {kind: "text", text: "+0.02    +0.01    +0.03", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-26"}
+                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-26"}
                 - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-27"}
-                - {kind: "text", text: "−0.02     0.00    +0.02", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-28"}
+                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-28"}
                 -
                   kind: "container"
                   children:
@@ -135,10 +154,27 @@ variants:
                       text: "Simulate mesh accepted"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-                      a11y: {}
+                      a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo mesh accepted\" : \"Simulate mesh accepted\""}
+                      bindings:
+                        text: >-
+                          ((session.checked_rear_left ?? false) &&
+                          (session.checked_rear_right ?? false) &&
+                          (session.checked_front_left ?? false) &&
+                          (session.checked_front_right ?? false)) ?
+                          (screen.confirmed ? "Mesh accepted" : "Accept demo
+                          mesh") : concat(text(((session.checked_rear_left ??
+                          false) ? 1 : 0) + ((session.checked_rear_right ??
+                          false) ? 1 : 0) + ((session.checked_front_left ??
+                          false) ? 1 : 0) + ((session.checked_front_right ??
+                          false) ? 1 : 0)), " of 4 corners checked")
+                      enabled_when: >-
+                        ((session.checked_rear_left ?? false) &&
+                        (session.checked_rear_right ?? false) &&
+                        (session.checked_front_left ?? false) &&
+                        (session.checked_front_right ?? false)) &&
+                        !(screen.confirmed ?? false)
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "section", radius: 10}
@@ -205,7 +241,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 44.8, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 36.4, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "current", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -234,9 +272,9 @@ variants:
               kind: "container"
               children:
                 - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-25"}
-                - {kind: "text", text: "+0.02    +0.01    +0.03", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-26"}
+                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-26"}
                 - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-27"}
-                - {kind: "text", text: "−0.02     0.00    +0.02", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-28"}
+                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-28"}
                 -
                   kind: "container"
                   children:
@@ -246,10 +284,27 @@ variants:
                       text: "Simulate mesh accepted"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-                      a11y: {}
+                      a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo mesh accepted\" : \"Simulate mesh accepted\""}
+                      bindings:
+                        text: >-
+                          ((session.checked_rear_left ?? false) &&
+                          (session.checked_rear_right ?? false) &&
+                          (session.checked_front_left ?? false) &&
+                          (session.checked_front_right ?? false)) ?
+                          (screen.confirmed ? "Mesh accepted" : "Accept demo
+                          mesh") : concat(text(((session.checked_rear_left ??
+                          false) ? 1 : 0) + ((session.checked_rear_right ??
+                          false) ? 1 : 0) + ((session.checked_front_left ??
+                          false) ? 1 : 0) + ((session.checked_front_right ??
+                          false) ? 1 : 0)), " of 4 corners checked")
+                      enabled_when: >-
+                        ((session.checked_rear_left ?? false) &&
+                        (session.checked_rear_right ?? false) &&
+                        (session.checked_front_left ?? false) &&
+                        (session.checked_front_right ?? false)) &&
+                        !(screen.confirmed ?? false)
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
@@ -316,7 +371,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 57.6, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 46.8, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "current", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -345,9 +402,9 @@ variants:
               kind: "container"
               children:
                 - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-25"}
-                - {kind: "text", text: "+0.02    +0.01    +0.03", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-26"}
+                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-26"}
                 - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-27"}
-                - {kind: "text", text: "−0.02     0.00    +0.02", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-28"}
+                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-28"}
                 -
                   kind: "container"
                   children:
@@ -357,10 +414,27 @@ variants:
                       text: "Simulate mesh accepted"
                       layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-                      a11y: {}
+                      a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo mesh accepted\" : \"Simulate mesh accepted\""}
+                      bindings:
+                        text: >-
+                          ((session.checked_rear_left ?? false) &&
+                          (session.checked_rear_right ?? false) &&
+                          (session.checked_front_left ?? false) &&
+                          (session.checked_front_right ?? false)) ?
+                          (screen.confirmed ? "Mesh accepted" : "Accept demo
+                          mesh") : concat(text(((session.checked_rear_left ??
+                          false) ? 1 : 0) + ((session.checked_rear_right ??
+                          false) ? 1 : 0) + ((session.checked_front_left ??
+                          false) ? 1 : 0) + ((session.checked_front_right ??
+                          false) ? 1 : 0)), " of 4 corners checked")
+                      enabled_when: >-
+                        ((session.checked_rear_left ?? false) &&
+                        (session.checked_rear_right ?? false) &&
+                        (session.checked_front_left ?? false) &&
+                        (session.checked_front_right ?? false)) &&
+                        !(screen.confirmed ?? false)
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
@@ -427,7 +501,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 80.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 65.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "current", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "normal", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -456,9 +532,9 @@ variants:
               kind: "container"
               children:
                 - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-25"}
-                - {kind: "text", text: "+0.02    +0.01    +0.03", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-26"}
+                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-26"}
                 - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-27"}
-                - {kind: "text", text: "−0.02     0.00    +0.02", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-28"}
+                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-28"}
                 -
                   kind: "container"
                   children:
@@ -468,10 +544,27 @@ variants:
                       text: "Simulate mesh accepted"
                       layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-                      a11y: {}
+                      a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo mesh accepted\" : \"Simulate mesh accepted\""}
+                      bindings:
+                        text: >-
+                          ((session.checked_rear_left ?? false) &&
+                          (session.checked_rear_right ?? false) &&
+                          (session.checked_front_left ?? false) &&
+                          (session.checked_front_right ?? false)) ?
+                          (screen.confirmed ? "Mesh accepted" : "Accept demo
+                          mesh") : concat(text(((session.checked_rear_left ??
+                          false) ? 1 : 0) + ((session.checked_rear_right ??
+                          false) ? 1 : 0) + ((session.checked_front_left ??
+                          false) ? 1 : 0) + ((session.checked_front_right ??
+                          false) ? 1 : 0)), " of 4 corners checked")
+                      enabled_when: >-
+                        ((session.checked_rear_left ?? false) &&
+                        (session.checked_rear_right ?? false) &&
+                        (session.checked_front_left ?? false) &&
+                        (session.checked_front_right ?? false)) &&
+                        !(screen.confirmed ?? false)
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
@@ -545,19 +638,36 @@ variants:
           kind: "container"
           children:
             - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "text", text: "+0.02    +0.01    +0.03", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+            - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
             - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            - {kind: "text", text: "−0.02     0.00    +0.02", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
+            - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
               text: "Simulate mesh accepted"
               layout: {height: 44, shrink: 0}
               events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-              a11y: {}
+              a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo mesh accepted\" : \"Simulate mesh accepted\""}
+              bindings:
+                text: >-
+                  ((session.checked_rear_left ?? false) &&
+                  (session.checked_rear_right ?? false) &&
+                  (session.checked_front_left ?? false) &&
+                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
+                  "Mesh accepted" : "Accept demo mesh") :
+                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
+                  ((session.checked_rear_right ?? false) ? 1 : 0) +
+                  ((session.checked_front_left ?? false) ? 1 : 0) +
+                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
+                  corners checked")
+              enabled_when: >-
+                ((session.checked_rear_left ?? false) &&
+                (session.checked_rear_right ?? false) &&
+                (session.checked_front_left ?? false) &&
+                (session.checked_front_right ?? false)) && !(screen.confirmed ??
+                false)
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
@@ -591,6 +701,98 @@ variants:
       style: {background: "background"}
       id: "n1"
   -
+    priority: 25
+    max_width: 319
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/grid-dots.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "grid dots"}, id: "compact-13"}, {kind: "text", text: "Bed mesh", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+            - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
+            - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Simulate mesh accepted"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
+              a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
+              id: "leveling_confirmation"
+              bindings:
+                text: >-
+                  ((session.checked_rear_left ?? false) &&
+                  (session.checked_rear_right ?? false) &&
+                  (session.checked_front_left ?? false) &&
+                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
+                  "Mesh accepted" : "Accept demo mesh") :
+                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
+                  ((session.checked_rear_right ?? false) ? 1 : 0) +
+                  ((session.checked_front_left ?? false) ? 1 : 0) +
+                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
+                  corners checked")
+              enabled_when: >-
+                ((session.checked_rear_left ?? false) &&
+                (session.checked_rear_right ?? false) &&
+                (session.checked_front_left ?? false) &&
+                (session.checked_front_right ?? false)) && !(screen.confirmed ??
+                false)
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Manual leveling"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+              a11y: {label: "Manual leveling"}
+              id: "compact-19"
+              visible_when: "parameters.return_path != \"corner\""
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              asset: "icons/arrow-left.png"
+              text: "Back"
+              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+              a11y: {label: "Back"}
+              events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path != \"menu\""}]}
+              id: "compact-21"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-20"
+      layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
     priority: 30
     shape: "round"
     root:
@@ -613,19 +815,36 @@ variants:
           kind: "container"
           children:
             - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "text", text: "+0.02    +0.01    +0.03", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+            - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
             - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            - {kind: "text", text: "−0.02     0.00    +0.02", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
+            - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
               text: "Simulate mesh accepted"
               layout: {height: 44, shrink: 0}
               events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-              a11y: {}
+              a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo mesh accepted\" : \"Simulate mesh accepted\""}
+              bindings:
+                text: >-
+                  ((session.checked_rear_left ?? false) &&
+                  (session.checked_rear_right ?? false) &&
+                  (session.checked_front_left ?? false) &&
+                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
+                  "Mesh accepted" : "Accept demo mesh") :
+                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
+                  ((session.checked_rear_right ?? false) ? 1 : 0) +
+                  ((session.checked_front_left ?? false) ? 1 : 0) +
+                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
+                  corners checked")
+              enabled_when: >-
+                ((session.checked_rear_left ?? false) &&
+                (session.checked_rear_right ?? false) &&
+                (session.checked_front_left ?? false) &&
+                (session.checked_front_right ?? false)) && !(screen.confirmed ??
+                false)
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
@@ -683,9 +902,9 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "+0.02    +0.01    +0.03", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
                 - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-                - {kind: "text", text: "−0.02     0.00    +0.02", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
+                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
               layout: {direction: "column", gap: 0, shrink: 0}
               style: {background: "transparent"}
               id: "demo_mesh_grid"
@@ -695,10 +914,27 @@ variants:
               text: "Simulate mesh accepted"
               layout: {height: 32, shrink: 0}
               events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-              a11y: {}
+              a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo mesh accepted\" : \"Simulate mesh accepted\""}
+              bindings:
+                text: >-
+                  ((session.checked_rear_left ?? false) &&
+                  (session.checked_rear_right ?? false) &&
+                  (session.checked_front_left ?? false) &&
+                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
+                  "Mesh accepted" : "Accept demo mesh") :
+                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
+                  ((session.checked_rear_right ?? false) ? 1 : 0) +
+                  ((session.checked_front_left ?? false) ? 1 : 0) +
+                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
+                  corners checked")
+              enabled_when: >-
+                ((session.checked_rear_left ?? false) &&
+                (session.checked_rear_right ?? false) &&
+                (session.checked_front_left ?? false) &&
+                (session.checked_front_right ?? false)) && !(screen.confirmed ??
+                false)
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -771,9 +1007,9 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "+0.02    +0.01    +0.03", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
                 - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-                - {kind: "text", text: "−0.02     0.00    +0.02", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
+                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
               layout: {direction: "column", gap: 0, shrink: 0}
               style: {background: "transparent"}
               id: "demo_mesh_grid"
@@ -783,9 +1019,26 @@ variants:
               text: "Accept example"
               layout: {height: 32, shrink: 0}
               events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-              a11y: {}
+              a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               id: "leveling_confirmation"
-              bindings: {text: "screen.confirmed ? \"Example accepted\" : \"Accept example\""}
+              bindings:
+                text: >-
+                  ((session.checked_rear_left ?? false) &&
+                  (session.checked_rear_right ?? false) &&
+                  (session.checked_front_left ?? false) &&
+                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
+                  "Mesh accepted" : "Accept demo mesh") :
+                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
+                  ((session.checked_rear_right ?? false) ? 1 : 0) +
+                  ((session.checked_front_left ?? false) ? 1 : 0) +
+                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
+                  corners checked")
+              enabled_when: >-
+                ((session.checked_rear_left ?? false) &&
+                (session.checked_rear_right ?? false) &&
+                (session.checked_front_left ?? false) &&
+                (session.checked_front_right ?? false)) && !(screen.confirmed ??
+                false)
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -822,3 +1075,4 @@ parameters: {return_path: {values: ["menu", "history", "corner"], default: "menu
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}
+  smoothie-control:simulated-print: true

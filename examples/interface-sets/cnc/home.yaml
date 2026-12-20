@@ -98,7 +98,11 @@ root:
                         foreground: "accent"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.machine_state ?? \"Waiting for status\")"
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
                       max_lines: 1
                       overflow: "ellipsis"
                       id: "n10"
@@ -209,7 +213,7 @@ root:
             foreground: "foreground"
             background: "transparent"
           bindings:
-            text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : \"Z \\u2014\"))"
+            text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null) != null ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\"))) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null) != null ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\"))) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null) != null ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\"))) : \"Z \\u2014\"))"
           id: "n13"
           text_align: "center"
         -
@@ -279,7 +283,7 @@ root:
               children:
                 -
                   kind: "button"
-                  text: "Programs"
+                  text: "Files"
                   layout:
                     shrink: 0
                     grow: 1
@@ -287,9 +291,11 @@ root:
                     min_width: 0
                   style:
                     text_role: "button"
-                    background: "accent"
-                    foreground: "on_accent"
+                    background: "raised"
+                    foreground: "foreground"
                     radius: 8
+                  a11y:
+                    label: "Files on the controller"
                   events:
                     activate:
                       -
@@ -320,16 +326,75 @@ root:
                         kind: "navigate"
                         target: "job.yaml"
                         mode: "push"
-                  asset: "shared/icons/player-play.png"
+                  asset: "shared/icons/list-details.png"
                   bindings:
                     text: >-
+                      (machine.job.state ?? "") == "running" &&
+                      (machine.job.percent.validity ?? "") == "known" &&
+                      (machine.job.percent.value ?? null) != null ? concat("Job
+                      · ", text(round(machine.job.percent.value)), "%") :
                       (machine.job.state ?? "") == "running" ? "Job running" :
                       (machine.job.state ?? "") == "paused" ? "Job paused" :
                       (machine.job.state ?? "") == "suspended" ? "Job suspended"
                       : (machine.job.state ?? "") == "starting" ? "Job starting"
-                      : "Job"
+                      : (machine.job.state ?? "") == "pause_requested" ? "Job
+                      pausing" : (machine.job.state ?? "") == "resume_requested"
+                      ? "Job resuming" : (machine.job.state ?? "") ==
+                      "cancelling" ? "Job cancelling" : "Job"
                   id: "n18"
                   icon_stack: true
+                  visible_when: >-
+                    !((machine.job.state ?? "") == "running" ||
+                    (machine.job.state ?? "") == "paused" || (machine.job.state
+                    ?? "") == "suspended" || (machine.job.state ?? "") ==
+                    "starting" || (machine.job.state ?? "") == "pause_requested"
+                    || (machine.job.state ?? "") == "resume_requested" ||
+                    (machine.job.state ?? "") == "cancelling")
+                -
+                  kind: "button"
+                  text: "Job"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "Current job"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "job.yaml"
+                        mode: "push"
+                  asset: "shared/icons/list-details.png"
+                  bindings:
+                    text: >-
+                      (machine.job.state ?? "") == "running" &&
+                      (machine.job.percent.validity ?? "") == "known" &&
+                      (machine.job.percent.value ?? null) != null ? concat("Job
+                      · ", text(round(machine.job.percent.value)), "%") :
+                      (machine.job.state ?? "") == "running" ? "Job running" :
+                      (machine.job.state ?? "") == "paused" ? "Job paused" :
+                      (machine.job.state ?? "") == "suspended" ? "Job suspended"
+                      : (machine.job.state ?? "") == "starting" ? "Job starting"
+                      : (machine.job.state ?? "") == "pause_requested" ? "Job
+                      pausing" : (machine.job.state ?? "") == "resume_requested"
+                      ? "Job resuming" : (machine.job.state ?? "") ==
+                      "cancelling" ? "Job cancelling" : "Job"
+                  id: "n18-active"
+                  icon_stack: true
+                  visible_when: >-
+                    ((machine.job.state ?? "") == "running" ||
+                    (machine.job.state ?? "") == "paused" || (machine.job.state
+                    ?? "") == "suspended" || (machine.job.state ?? "") ==
+                    "starting" || (machine.job.state ?? "") == "pause_requested"
+                    || (machine.job.state ?? "") == "resume_requested" ||
+                    (machine.job.state ?? "") == "cancelling")
               style:
                 background: "transparent"
               layout:
@@ -378,11 +443,14 @@ root:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.A.axis.validity == "known" &&
-                  machine.axis_slots.A.axis.value != null &&
+                  (machine.axis_slots.A.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.A.axis.value ?? null) != null &&
                   (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
                   text(machine.axis_slots.A.axis.value), " ",
-                  machine.axis_slots.A.axis.unit) : "\u2014"
+                  machine.axis_slots.A.axis.unit) :
+                  (machine.axis_slots.A.axis.unit ?? "") == "controller_length"
+                  && (machine.axis_slots.A.axis.value ?? null) != null ?
+                  concat("", text(machine.axis_slots.A.axis.value)) : "\u2014"
               id: "n21"
           layout:
             gap: 12
@@ -427,11 +495,14 @@ root:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.B.axis.validity == "known" &&
-                  machine.axis_slots.B.axis.value != null &&
+                  (machine.axis_slots.B.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.B.axis.value ?? null) != null &&
                   (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
                   text(machine.axis_slots.B.axis.value), " ",
-                  machine.axis_slots.B.axis.unit) : "\u2014"
+                  machine.axis_slots.B.axis.unit) :
+                  (machine.axis_slots.B.axis.unit ?? "") == "controller_length"
+                  && (machine.axis_slots.B.axis.value ?? null) != null ?
+                  concat("", text(machine.axis_slots.B.axis.value)) : "\u2014"
               id: "n24"
           layout:
             gap: 12
@@ -476,11 +547,14 @@ root:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.C.axis.validity == "known" &&
-                  machine.axis_slots.C.axis.value != null &&
+                  (machine.axis_slots.C.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.C.axis.value ?? null) != null &&
                   (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
                   text(machine.axis_slots.C.axis.value), " ",
-                  machine.axis_slots.C.axis.unit) : "\u2014"
+                  machine.axis_slots.C.axis.unit) :
+                  (machine.axis_slots.C.axis.unit ?? "") == "controller_length"
+                  && (machine.axis_slots.C.axis.value ?? null) != null ?
+                  concat("", text(machine.axis_slots.C.axis.value)) : "\u2014"
               id: "n27"
           layout:
             gap: 12
@@ -525,8 +599,8 @@ root:
                 background: "transparent"
               bindings:
                 text: >-
-                  (machine.spindle.speed.value) == null ? "—" :
-                  (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                  ((machine.spindle.speed.value) ?? null) == null ? "No reading"
+                  : (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
               id: "n30"
           layout:
             gap: 12
@@ -713,7 +787,11 @@ variants:
                             foreground: "accent"
                             background: "transparent"
                           bindings:
-                            text: "text(machine.machine_state ?? \"Waiting for status\")"
+                            text: >-
+                              (((machine.machine_state ?? "") == "" ||
+                              machine.machine_state == "unknown" ||
+                              machine.machine_state == "Unknown") ? "Waiting for
+                              status" : text(machine.machine_state))
                           max_lines: 1
                           overflow: "ellipsis"
                           id: "n10"
@@ -824,7 +902,7 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : \"Z \\u2014\"))"
+                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null) != null ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\"))) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null) != null ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\"))) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null) != null ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\"))) : \"Z \\u2014\"))"
               id: "n13"
               text_align: "center"
             -
@@ -894,17 +972,19 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Programs"
+                      text: "Files"
                       layout:
                         shrink: 0
                         grow: 1
                         basis: 0
                         min_width: 0
                       style:
-                        text_role: "large_label"
-                        background: "accent"
-                        foreground: "on_accent"
+                        text_role: "medium_button"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 11
+                      a11y:
+                        label: "Files on the controller"
                       events:
                         activate:
                           -
@@ -935,16 +1015,81 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n18"
                       icon_stack: true
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "medium_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 11
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n18-active"
+                      icon_stack: true
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                   style:
                     background: "transparent"
                   layout:
@@ -993,11 +1138,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.A.axis.validity == "known" &&
-                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.A.axis.value ?? null) != null &&
                       (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.A.axis.value), " ",
-                      machine.axis_slots.A.axis.unit) : "\u2014"
+                      machine.axis_slots.A.axis.unit) :
+                      (machine.axis_slots.A.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.A.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.A.axis.value)) : "\u2014"
                   id: "n21"
               layout:
                 gap: 12
@@ -1042,11 +1191,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.B.axis.validity == "known" &&
-                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.B.axis.value ?? null) != null &&
                       (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.B.axis.value), " ",
-                      machine.axis_slots.B.axis.unit) : "\u2014"
+                      machine.axis_slots.B.axis.unit) :
+                      (machine.axis_slots.B.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.B.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.B.axis.value)) : "\u2014"
                   id: "n24"
               layout:
                 gap: 12
@@ -1091,11 +1244,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.C.axis.validity == "known" &&
-                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.C.axis.value ?? null) != null &&
                       (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.C.axis.value), " ",
-                      machine.axis_slots.C.axis.unit) : "\u2014"
+                      machine.axis_slots.C.axis.unit) :
+                      (machine.axis_slots.C.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.C.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.C.axis.value)) : "\u2014"
                   id: "n27"
               layout:
                 gap: 12
@@ -1140,8 +1297,9 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      ((machine.spindle.speed.value) ?? null) == null ? "No
+                      reading" : (concat(text(machine.spindle.speed.value ??
+                      "—"), " rpm"))
                   id: "n30"
               layout:
                 gap: 12
@@ -1288,7 +1446,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1298,11 +1456,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
-              text_align: "center"
             -
               kind: "text"
               text: "Work position · X —  Y —  Z —"
@@ -1315,7 +1474,7 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : \"Z \\u2014\"))"
+                text: "concat(\"Work \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null) != null ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\"))) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null) != null ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\"))) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null) != null ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\"))) : \"Z \\u2014\"))"
               id: "n7"
               text_align: "center"
             -
@@ -1391,7 +1550,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Programs"
+                      text: "Files"
                       layout:
                         shrink: 0
                         grow: 1
@@ -1399,9 +1558,11 @@ variants:
                         min_width: 0
                       style:
                         text_role: "tiny_button"
-                        background: "accent"
-                        foreground: "on_accent"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
+                      a11y:
+                        label: "Files on the controller"
                       events:
                         activate:
                           -
@@ -1435,19 +1596,87 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
                       icon_stack: true
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n12-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      icon_stack: true
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                   style:
                     background: "transparent"
                   layout:
@@ -1496,11 +1725,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.A.axis.validity == "known" &&
-                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.A.axis.value ?? null) != null &&
                       (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.A.axis.value), " ",
-                      machine.axis_slots.A.axis.unit) : "\u2014"
+                      machine.axis_slots.A.axis.unit) :
+                      (machine.axis_slots.A.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.A.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.A.axis.value)) : "\u2014"
                   id: "n15"
               layout:
                 gap: 8
@@ -1545,11 +1778,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.B.axis.validity == "known" &&
-                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.B.axis.value ?? null) != null &&
                       (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.B.axis.value), " ",
-                      machine.axis_slots.B.axis.unit) : "\u2014"
+                      machine.axis_slots.B.axis.unit) :
+                      (machine.axis_slots.B.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.B.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.B.axis.value)) : "\u2014"
                   id: "n18"
               layout:
                 gap: 8
@@ -1594,11 +1831,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.C.axis.validity == "known" &&
-                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.C.axis.value ?? null) != null &&
                       (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.C.axis.value), " ",
-                      machine.axis_slots.C.axis.unit) : "\u2014"
+                      machine.axis_slots.C.axis.unit) :
+                      (machine.axis_slots.C.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.C.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.C.axis.value)) : "\u2014"
                   id: "n21"
               layout:
                 gap: 8
@@ -1643,8 +1884,9 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      ((machine.spindle.speed.value) ?? null) == null ? "No
+                      reading" : (concat(text(machine.spindle.speed.value ??
+                      "—"), " rpm"))
                   id: "n24"
               layout:
                 gap: 8
@@ -1798,7 +2040,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1808,11 +2050,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
-              text_align: "center"
             -
               kind: "text"
               text: "Work position · X —  Y —  Z —"
@@ -1825,7 +2068,7 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : \"Z \\u2014\"))"
+                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null) != null ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\"))) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null) != null ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\"))) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null) != null ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\"))) : \"Z \\u2014\"))"
               id: "n7"
               text_align: "center"
             -
@@ -1844,7 +2087,7 @@ variants:
                         basis: 0
                         min_width: 0
                       style:
-                        text_role: "button"
+                        text_role: "tiny_button"
                         background: "raised"
                         foreground: "foreground"
                         radius: 8
@@ -1872,7 +2115,7 @@ variants:
                         basis: 0
                         min_width: 0
                       style:
-                        text_role: "button"
+                        text_role: "tiny_button"
                         background: "raised"
                         foreground: "foreground"
                         radius: 8
@@ -1904,17 +2147,19 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Programs"
+                      text: "Files"
                       layout:
                         shrink: 0
                         grow: 1
                         basis: 0
                         min_width: 0
                       style:
-                        text_role: "button"
-                        background: "accent"
-                        foreground: "on_accent"
+                        text_role: "tiny_button"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
+                      a11y:
+                        label: "Files on the controller"
                       events:
                         activate:
                           -
@@ -1926,10 +2171,6 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      icon_stack: false
-                      extensions:
-                        smoothie:font-size: 16
-                        smoothie:icon-size: 23
                     -
                       kind: "button"
                       text: "Job"
@@ -1939,7 +2180,7 @@ variants:
                         basis: 0
                         min_width: 0
                       style:
-                        text_role: "button"
+                        text_role: "tiny_button"
                         background: "raised"
                         foreground: "foreground"
                         radius: 8
@@ -1951,19 +2192,87 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
                       icon_stack: false
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n12-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      icon_stack: false
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                   style:
                     background: "transparent"
                   layout:
@@ -2012,11 +2321,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.A.axis.validity == "known" &&
-                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.A.axis.value ?? null) != null &&
                       (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.A.axis.value), " ",
-                      machine.axis_slots.A.axis.unit) : "\u2014"
+                      machine.axis_slots.A.axis.unit) :
+                      (machine.axis_slots.A.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.A.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.A.axis.value)) : "\u2014"
                   id: "n15"
               layout:
                 gap: 1
@@ -2059,11 +2372,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.B.axis.validity == "known" &&
-                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.B.axis.value ?? null) != null &&
                       (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.B.axis.value), " ",
-                      machine.axis_slots.B.axis.unit) : "\u2014"
+                      machine.axis_slots.B.axis.unit) :
+                      (machine.axis_slots.B.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.B.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.B.axis.value)) : "\u2014"
                   id: "n18"
               layout:
                 gap: 1
@@ -2106,11 +2423,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.C.axis.validity == "known" &&
-                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.C.axis.value ?? null) != null &&
                       (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.C.axis.value), " ",
-                      machine.axis_slots.C.axis.unit) : "\u2014"
+                      machine.axis_slots.C.axis.unit) :
+                      (machine.axis_slots.C.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.C.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.C.axis.value)) : "\u2014"
                   id: "n21"
               layout:
                 gap: 1
@@ -2153,8 +2474,9 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      ((machine.spindle.speed.value) ?? null) == null ? "No
+                      reading" : (concat(text(machine.spindle.speed.value ??
+                      "—"), " rpm"))
                   id: "n24"
               layout:
                 gap: 1
@@ -2299,7 +2621,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2309,11 +2631,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n5"
-              text_align: "center"
             -
               kind: "text"
               text: "Work position · X —  Y —  Z —"
@@ -2326,7 +2649,7 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : \"Z \\u2014\"))"
+                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null) != null ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\"))) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null) != null ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\"))) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null) != null ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\"))) : \"Z \\u2014\"))"
               id: "n6"
               text_align: "center"
             -
@@ -2400,7 +2723,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Programs"
+                      text: "Files"
                       layout:
                         shrink: 0
                         grow: 1
@@ -2408,9 +2731,11 @@ variants:
                         min_width: 0
                       style:
                         text_role: "tiny_button"
-                        background: "accent"
-                        foreground: "on_accent"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
+                      a11y:
+                        label: "Files on the controller"
                       events:
                         activate:
                           -
@@ -2445,16 +2770,83 @@ variants:
                             mode: "push"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n11"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n11-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      asset: "shared/icons/list-details.png"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                   style:
                     background: "transparent"
                   layout:
@@ -2503,11 +2895,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.A.axis.validity == "known" &&
-                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.A.axis.value ?? null) != null &&
                       (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.A.axis.value), " ",
-                      machine.axis_slots.A.axis.unit) : "\u2014"
+                      machine.axis_slots.A.axis.unit) :
+                      (machine.axis_slots.A.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.A.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.A.axis.value)) : "\u2014"
                   id: "n14"
               layout:
                 gap: 8
@@ -2552,11 +2948,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.B.axis.validity == "known" &&
-                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.B.axis.value ?? null) != null &&
                       (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.B.axis.value), " ",
-                      machine.axis_slots.B.axis.unit) : "\u2014"
+                      machine.axis_slots.B.axis.unit) :
+                      (machine.axis_slots.B.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.B.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.B.axis.value)) : "\u2014"
                   id: "n17"
               layout:
                 gap: 8
@@ -2601,11 +3001,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.C.axis.validity == "known" &&
-                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.C.axis.value ?? null) != null &&
                       (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.C.axis.value), " ",
-                      machine.axis_slots.C.axis.unit) : "\u2014"
+                      machine.axis_slots.C.axis.unit) :
+                      (machine.axis_slots.C.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.C.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.C.axis.value)) : "\u2014"
                   id: "n20"
               layout:
                 gap: 8
@@ -2650,8 +3054,9 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      ((machine.spindle.speed.value) ?? null) == null ? "No
+                      reading" : (concat(text(machine.spindle.speed.value ??
+                      "—"), " rpm"))
                   id: "n23"
               layout:
                 gap: 8
@@ -2805,7 +3210,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2815,11 +3220,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
-              text_align: "center"
             -
               kind: "text"
               text: "Work position · X —  Y —  Z —"
@@ -2832,7 +3238,7 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : \"Z \\u2014\"))"
+                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null) != null ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\"))) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null) != null ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\"))) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null) != null ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\"))) : \"Z \\u2014\"))"
               id: "n7"
               text_align: "center"
             -
@@ -2909,7 +3315,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Programs"
+                      text: "Files"
                       layout:
                         shrink: 0
                         grow: 1
@@ -2917,9 +3323,11 @@ variants:
                         min_width: 0
                       style:
                         text_role: "tiny_button"
-                        background: "accent"
-                        foreground: "on_accent"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
+                      a11y:
+                        label: "Files on the controller"
                       events:
                         activate:
                           -
@@ -2931,9 +3339,6 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      extensions:
-                        smoothie:font-size: 11
-                        smoothie:icon-size: 14
                     -
                       kind: "button"
                       text: "Job"
@@ -2955,18 +3360,85 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n12-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                   style:
                     background: "transparent"
                   layout:
@@ -3015,11 +3487,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.A.axis.validity == "known" &&
-                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.A.axis.value ?? null) != null &&
                       (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.A.axis.value), " ",
-                      machine.axis_slots.A.axis.unit) : "\u2014"
+                      machine.axis_slots.A.axis.unit) :
+                      (machine.axis_slots.A.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.A.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.A.axis.value)) : "\u2014"
                   id: "n15"
               layout:
                 gap: 8
@@ -3064,11 +3540,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.B.axis.validity == "known" &&
-                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.B.axis.value ?? null) != null &&
                       (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.B.axis.value), " ",
-                      machine.axis_slots.B.axis.unit) : "\u2014"
+                      machine.axis_slots.B.axis.unit) :
+                      (machine.axis_slots.B.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.B.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.B.axis.value)) : "\u2014"
                   id: "n18"
               layout:
                 gap: 8
@@ -3113,11 +3593,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.C.axis.validity == "known" &&
-                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.C.axis.value ?? null) != null &&
                       (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.C.axis.value), " ",
-                      machine.axis_slots.C.axis.unit) : "\u2014"
+                      machine.axis_slots.C.axis.unit) :
+                      (machine.axis_slots.C.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.C.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.C.axis.value)) : "\u2014"
                   id: "n21"
               layout:
                 gap: 8
@@ -3162,8 +3646,9 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      ((machine.spindle.speed.value) ?? null) == null ? "No
+                      reading" : (concat(text(machine.spindle.speed.value ??
+                      "—"), " rpm"))
                   id: "n24"
               layout:
                 gap: 8
@@ -3317,7 +3802,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -3327,11 +3812,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
-              text_align: "center"
             -
               kind: "text"
               text: "Work position · X —  Y —  Z —"
@@ -3344,7 +3830,7 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : \"Z \\u2014\"))"
+                text: "concat(\"Work position · \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") != \"\" ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null) != null ? concat(\"X \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\"))) : \"X \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") != \"\" ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null) != null ? concat(\"Y \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\"))) : \"Y \\u2014\"), \"  \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") == \"known\" && at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") != null && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") != \"\" ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\")), \" \", at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\")) : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"controller_length\" && (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null) != null ? concat(\"Z \", text(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\"))) : \"Z \\u2014\"))"
               id: "n7"
               text_align: "center"
             -
@@ -3418,7 +3904,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Programs"
+                      text: "Files"
                       layout:
                         shrink: 0
                         grow: 1
@@ -3426,9 +3912,11 @@ variants:
                         min_width: 0
                       style:
                         text_role: "tiny_button"
-                        background: "accent"
-                        foreground: "on_accent"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
+                      a11y:
+                        label: "Files on the controller"
                       events:
                         activate:
                           -
@@ -3461,18 +3949,85 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n12"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n12-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                   style:
                     background: "transparent"
                   layout:
@@ -3521,11 +4076,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.A.axis.validity == "known" &&
-                      machine.axis_slots.A.axis.value != null &&
+                      (machine.axis_slots.A.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.A.axis.value ?? null) != null &&
                       (machine.axis_slots.A.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.A.axis.value), " ",
-                      machine.axis_slots.A.axis.unit) : "\u2014"
+                      machine.axis_slots.A.axis.unit) :
+                      (machine.axis_slots.A.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.A.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.A.axis.value)) : "\u2014"
                   id: "n15"
               layout:
                 gap: 8
@@ -3570,11 +4129,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.B.axis.validity == "known" &&
-                      machine.axis_slots.B.axis.value != null &&
+                      (machine.axis_slots.B.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.B.axis.value ?? null) != null &&
                       (machine.axis_slots.B.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.B.axis.value), " ",
-                      machine.axis_slots.B.axis.unit) : "\u2014"
+                      machine.axis_slots.B.axis.unit) :
+                      (machine.axis_slots.B.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.B.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.B.axis.value)) : "\u2014"
                   id: "n18"
               layout:
                 gap: 8
@@ -3619,11 +4182,15 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.C.axis.validity == "known" &&
-                      machine.axis_slots.C.axis.value != null &&
+                      (machine.axis_slots.C.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.C.axis.value ?? null) != null &&
                       (machine.axis_slots.C.axis.unit ?? "") != "" ? concat("",
                       text(machine.axis_slots.C.axis.value), " ",
-                      machine.axis_slots.C.axis.unit) : "\u2014"
+                      machine.axis_slots.C.axis.unit) :
+                      (machine.axis_slots.C.axis.unit ?? "") ==
+                      "controller_length" && (machine.axis_slots.C.axis.value ??
+                      null) != null ? concat("",
+                      text(machine.axis_slots.C.axis.value)) : "\u2014"
                   id: "n21"
               layout:
                 gap: 8
@@ -3668,8 +4235,9 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      (machine.spindle.speed.value) == null ? "—" :
-                      (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+                      ((machine.spindle.speed.value) ?? null) == null ? "No
+                      reading" : (concat(text(machine.spindle.speed.value ??
+                      "—"), " rpm"))
                   id: "n24"
               layout:
                 gap: 8

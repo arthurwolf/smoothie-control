@@ -2,8 +2,8 @@
 # description: "Demo printer settings menu mixing simulated printer settings and real device settings."
 # paths:
 #   - "Printer status > [Settings] Printer settings"
-#   - "Printer status > [Print] Demo files > [Settings] Printer settings"
-#   - "Printer status > [Prepare] Prepare > [Settings] Printer settings"
+#   - "Printer status > [Paused] Print paused > [Settings] Printer settings"
+#   - "Printer status > [Printing] Printing > [Settings] Printer settings"
 # --- end screen notes ---
 schema_version: "0.1"
 id: "settings"
@@ -119,7 +119,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -335,7 +337,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 44.8, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 36.4, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -560,7 +564,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 57.6, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 46.8, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -785,7 +791,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 80.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 65.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -952,19 +960,19 @@ variants:
               events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/raspberry-login.yaml", mode: "push"}]}
               id: "raspberry-login-settings"
               visible_when: "capabilities.target_pi ?? false"
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Choose interface", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, a11y: {label: "Choose interface"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}, id: "compact-14"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Special presses", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, a11y: {label: "Special presses"}, events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}, id: "compact-15"}
-            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Input capabilities", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, a11y: {label: "Input capabilities"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}, id: "compact-16"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Bed leveling", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Motion settings", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Motion settings"}, asset: "icons/route.png", id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Extrusion settings", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Extrusion settings"}, asset: "icons/droplet.png", id: "compact-19"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Wi-Fi", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Wi-Fi"}, asset: "icons/wifi.png", id: "compact-20"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Display", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Display"}, asset: "icons/sun.png", id: "compact-21"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Live data", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live data"}, asset: "icons/satellite.png", id: "compact-22"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Interface", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, a11y: {label: "Choose interface"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}, id: "compact-14"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Gestures", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, a11y: {label: "Special presses"}, events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}, id: "compact-15"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Inputs", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, a11y: {label: "Input capabilities"}, events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}, id: "compact-16"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Bed leveling", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "compact-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Motion", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Motion settings"}, asset: "icons/route.png", id: "compact-18"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Extrusion", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Extrusion settings"}, asset: "icons/droplet.png", id: "compact-19"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Wi-Fi", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Wi-Fi"}, asset: "icons/wifi.png", id: "compact-20"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Display", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Display"}, asset: "icons/sun.png", id: "compact-21"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Live data", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live data"}, asset: "icons/satellite.png", id: "compact-22"}
             -
               kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
-              text: "Reset demo session"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Reset demo"
               layout: {height: 44, shrink: 0}
               events:
                 activate:
@@ -988,6 +996,142 @@ variants:
           children:
             - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-26"}
             - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-27"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-25"
+      layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 25
+    max_width: 319
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/settings.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "settings"}, id: "compact-13"}, {kind: "text", text: "Printer settings", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Demo + device settings", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              asset: "icons/plug-connected.png"
+              text: "Ethernet"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              a11y: {label: "Ethernet"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/ethernet.yaml", mode: "push"}]}
+              id: "ethernet-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Raspberry Pi Login"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              a11y: {label: "Raspberry Pi Login"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/raspberry-login.yaml", mode: "push"}]}
+              id: "raspberry-login-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              asset: "icons/adjustments-horizontal.png"
+              text: "Interface"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              a11y: {label: "Choose interface"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/interfaces.yaml", mode: "push"}]}
+              id: "compact-14"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Gestures", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, a11y: {label: "Special presses"}, events: {activate: [{kind: "navigate", target: "shared/gestures-v1/settings.yaml", mode: "push"}]}, id: "compact-15", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            -
+              kind: "button"
+              asset: "icons/adjustments-horizontal.png"
+              text: "Inputs"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              a11y: {label: "Input capabilities"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/input-capabilities.yaml", mode: "push"}]}
+              id: "compact-16"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Bed leveling"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Bed leveling"}
+              asset: "icons/border-all.png"
+              id: "compact-17"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Motion", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "motion.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Motion settings"}, asset: "icons/route.png", id: "compact-18", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Extrusion"
+              layout: {height: 44, shrink: 0}
+              events: {activate: [{kind: "navigate", target: "extrusion.yaml", mode: "push", arguments: {return_path: "history"}}]}
+              a11y: {label: "Extrusion settings"}
+              asset: "icons/droplet.png"
+              id: "compact-19"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Wi-Fi", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Wi-Fi"}, asset: "icons/wifi.png", id: "compact-20", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Display", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "display-settings.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Display"}, asset: "icons/sun.png", id: "compact-21", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Live data", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "live-iss.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Live data"}, asset: "icons/satellite.png", id: "compact-22", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Reset demo"
+              layout: {height: 44, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                  - {kind: "set_state", scope: "session", key: "progress", value: 0}
+                  - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
+                  - {kind: "set_state", scope: "session", key: "bed", value: 0}
+                  - {kind: "set_state", scope: "session", key: "fan", value: 0}
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                  - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
+                  - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
+                  - {kind: "navigate", target: "home.yaml", mode: "replace"}
+              a11y: {label: "Reset demo session"}
+              asset: "icons/cube-3d-sphere.png"
+              id: "compact-24"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-26", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-27", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-25"
@@ -1336,3 +1480,4 @@ variants:
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}
+  smoothie-control:simulated-print: true

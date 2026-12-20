@@ -2,7 +2,7 @@
 
 # (label, destination page, icon)
 SECTIONS = (
-    ('Job', 'job', 'player-play'),
+    ('Job', 'job', 'list-details'),
     ('Coordinates', 'axis-info', 'focus-2'),
     ('Motion', 'motion', 'arrows-move'),
     ('Settings', 'settings', 'settings'),
@@ -13,8 +13,7 @@ SECTION_PAGES = {destination for _, destination, _ in SECTIONS}
 # controls belong to none.
 SECTION_ROOTS = {
     **dict.fromkeys((
-        'jobs', 'prepare', 'turning', 'laser-setup', 'media', 'stock', 'peripherals', 'override-adjust',
-        'override-overview', 'override-presets', 'heater-presets', 'output-setpoint', 'tool-detail'), 'job'),
+        'jobs', 'job-review', 'job-recovery', 'cancel-confirm', 'live-job-time'), 'job'),
     **dict.fromkeys(('work-offset', 'coordinate-system', 'zero-work-origin', 'observe-axis'), 'axis-info'),
     **dict.fromkeys(('move-axis', 'motion-step-menu'), 'motion'),
     'discovery': 'settings',
@@ -44,7 +43,7 @@ def section_menu_links(page, parents, destinations):
             'text': label,
             'icon': f'icons/{icon}.png',
             'variant': 'current' if destination == current else 'normal',
-            'events': {'activate': [{'kind': 'navigate', 'target': destination + '.yaml', 'mode': 'push'}]},
+            'events': {'activate': [] if page == destination else [{'kind': 'navigate', 'target': destination + '.yaml', 'mode': 'push'}]},
         }
         for label, destination, icon in SECTIONS
         if destination in destinations

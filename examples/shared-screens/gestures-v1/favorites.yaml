@@ -23,21 +23,26 @@ root:
         - id: favorites_empty
           kind: text
           text: No favorites.
+          bindings:
+            text: '(settings.favorites.available ?? false) ? "No favorites yet" : "No favorites · add one in Setup, Favorites"'
           wrap: word
           visible_when: '(session.favorite_count ?? 0) == 0'
         - id: favorite_entries
           kind: configurable_entry_list
           label: Favorite screens and macros
           height: 180
+          visible_when: '(session.favorite_count ?? 0) > 0'
           bindings: {source: session.favorite_entries}
         - id: favorites_edit
           kind: button
+          style: {background: raised, foreground: foreground, text_role: button}
           text: Edit favorites
           layout: {height: 44, shrink: 0}
           visible_when: 'settings.favorites.available ?? false'
           events: {activate: [{kind: navigate, target: shared/gestures-v1/favorite-settings.yaml, mode: push}]}
     - id: favorites_close
       kind: button
+      style: {background: raised, foreground: foreground, text_role: button}
       text: Back
       layout: {height: 44, shrink: 0}
       events: {activate: [{kind: back}]}
@@ -81,6 +86,8 @@ variants:
             - id: favorites_empty
               kind: text
               text: No favorites.
+              bindings:
+                text: '(settings.favorites.available ?? false) ? "No favorites yet" : "No favorites · add one in Setup, Favorites"'
               wrap: word
               visible_when: (session.favorite_count ?? 0) == 0
               layout: {}

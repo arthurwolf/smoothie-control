@@ -32,19 +32,19 @@ root:
             -
               kind: "container"
               children:
-                - {kind: "text", id: "brightness_field_label", text: "Brightness (%)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}}
-                -
-                  kind: "number_input"
+                - kind: "slider"
                   id: "brightness"
-                  bindings: {value: "settings.display.brightness ?? 80"}
+                  label: "Brightness"
+                  unit: "%"
+                  size: "medium"
+                  variant: "tonal"
                   min: 5
                   max: 100
                   step: 5
-                  layout: {height: 52, shrink: 0}
-                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
-                  a11y: {label: "Brightness percent"}
-                  events: {change: [{kind: "set_setting", key: "display.brightness", value_expr: "screen.draft_brightness"}]}
-              layout: {direction: "column", gap: 8, shrink: 0, grow: 1, basis: 0}
+                  bind: "range_brightness"
+                  bindings: {"value": "(screen.preview_brightness ?? false) ? screen.range_brightness : (settings.display.brightness ?? 80)"}
+                  events: {"change": [{"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": true}], "commit": [{"kind": "set_setting", "key": "display.brightness", "value_expr": "screen.range_brightness"}, {"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": false}]}
+              layout: {direction: "column", gap: 8, shrink: 0}
               style: {background: "transparent"}
               id: "brightness_field"
             -
@@ -62,12 +62,26 @@ root:
                   style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
                   a11y: {label: "Screen timeout seconds, zero means never"}
                   events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
-              layout: {direction: "column", gap: 8, shrink: 0, grow: 1, basis: 0}
+              layout: {direction: "column", gap: 8, shrink: 0}
               style: {background: "transparent"}
               id: "timeout_field"
-          layout: {direction: "row", align: "start", gap: 12, shrink: 0}
+          layout: {direction: "column", align: "stretch", gap: 12, shrink: 0}
           style: {background: "transparent"}
           id: "display_row"
+        -
+          kind: "text"
+          id: "timeout_summary"
+          text: "Screen stays on"
+          layout: {height: "auto", min_height: 26, shrink: 0}
+          style: {background: "transparent", foreground: "muted", text_role: "body"}
+          bindings:
+            text: >-
+              (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+              (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+              text((settings.display.timeout_s ?? 0)), " s") : concat("Off after
+              ", text(floor((settings.display.timeout_s ?? 0) / 60)), " min ",
+              text(mod((settings.display.timeout_s ?? 0), 60)), " s")
+        - {kind: "switch", id: "reduce_display_motion", label: "Reduced motion", bindings: {value: "settings.display.reduced_motion ?? false"}, layout: {min_height: 52, shrink: 0}, events: {change: [{kind: "set_setting", key: "display.reduced_motion", value: {expr: "!(settings.display.reduced_motion ?? false)"}}]}}
         - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 52, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
       layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
       style: {background: "surface", radius: 14}
@@ -106,7 +120,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -141,19 +157,19 @@ variants:
                     -
                       kind: "container"
                       children:
-                        - {kind: "text", id: "brightness_field_label", text: "Brightness (%)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}}
-                        -
-                          kind: "number_input"
+                        - kind: "slider"
                           id: "brightness"
-                          bindings: {value: "settings.display.brightness ?? 80"}
+                          label: "Brightness"
+                          unit: "%"
+                          size: "medium"
+                          variant: "tonal"
                           min: 5
                           max: 100
                           step: 5
-                          layout: {height: 52, shrink: 0}
-                          style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
-                          a11y: {label: "Brightness percent"}
-                          events: {change: [{kind: "set_setting", key: "display.brightness", value_expr: "screen.draft_brightness"}]}
-                      layout: {direction: "column", gap: 8, shrink: 0, grow: 1, basis: 0}
+                          bind: "range_brightness"
+                          bindings: {"value": "(screen.preview_brightness ?? false) ? screen.range_brightness : (settings.display.brightness ?? 80)"}
+                          events: {"change": [{"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": true}], "commit": [{"kind": "set_setting", "key": "display.brightness", "value_expr": "screen.range_brightness"}, {"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": false}]}
+                      layout: {direction: "column", gap: 8, shrink: 0}
                       style: {background: "transparent"}
                       id: "brightness_field"
                     -
@@ -171,12 +187,27 @@ variants:
                           style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
                           a11y: {label: "Screen timeout seconds, zero means never"}
                           events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
-                      layout: {direction: "column", gap: 8, shrink: 0, grow: 1, basis: 0}
+                      layout: {direction: "column", gap: 8, shrink: 0}
                       style: {background: "transparent"}
                       id: "timeout_field"
-                  layout: {direction: "row", align: "start", gap: 12, shrink: 0}
+                  layout: {direction: "column", align: "stretch", gap: 12, shrink: 0}
                   style: {background: "transparent"}
                   id: "display_row"
+                -
+                  kind: "text"
+                  id: "timeout_summary"
+                  text: "Screen stays on"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                  bindings:
+                    text: >-
+                      (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on"
+                      : (settings.display.timeout_s ?? 0) < 60 ? concat("Off
+                      after ", text((settings.display.timeout_s ?? 0)), " s") :
+                      concat("Off after ",
+                      text(floor((settings.display.timeout_s ?? 0) / 60)), " min
+                      ", text(mod((settings.display.timeout_s ?? 0), 60)), " s")
+                - {kind: "switch", id: "reduce_display_motion", label: "Reduced motion", bindings: {value: "settings.display.reduced_motion ?? false"}, layout: {min_height: 52, shrink: 0}, events: {change: [{kind: "set_setting", key: "display.reduced_motion", value: {expr: "!(settings.display.reduced_motion ?? false)"}}]}}
                 - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 52, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
               style: {background: "surface", radius: 14}
@@ -244,19 +275,19 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "text", id: "brightness_field_label", text: "Brightness (%)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}}
-                    -
-                      kind: "number_input"
+                    - kind: "slider"
                       id: "brightness"
-                      bindings: {value: "settings.display.brightness ?? 80"}
+                      label: "Bright"
+                      unit: "%"
+                      size: "small"
+                      variant: "tonal"
                       min: 5
                       max: 100
                       step: 5
-                      layout: {height: 36, shrink: 0}
-                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
-                      a11y: {label: "Brightness percent"}
-                      events: {change: [{kind: "set_setting", key: "display.brightness", value_expr: "screen.draft_brightness"}]}
-                  layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0, min_width: 120}
+                      bind: "range_brightness"
+                      bindings: {"value": "(screen.preview_brightness ?? false) ? screen.range_brightness : (settings.display.brightness ?? 80)"}
+                      events: {"change": [{"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": true}], "commit": [{"kind": "set_setting", "key": "display.brightness", "value_expr": "screen.range_brightness"}, {"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": false}]}
+                  layout: {direction: "column", gap: 2, shrink: 0, min_width: 120}
                   style: {background: "transparent"}
                   id: "brightness_field"
                 -
@@ -274,12 +305,27 @@ variants:
                       style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
                       a11y: {label: "Screen timeout seconds, zero means never"}
                       events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
-                  layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0, min_width: 120}
+                  layout: {direction: "column", gap: 2, shrink: 0, min_width: 120}
                   style: {background: "transparent"}
                   id: "timeout_field"
-              layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
+              layout: {direction: "column", align: "stretch", gap: 6, shrink: 0, wrap: false}
               style: {background: "transparent"}
               id: "display_row"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout: {height: "auto", min_height: 16, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            - {kind: "switch", id: "reduce_display_motion", label: "Reduced motion", bindings: {value: "settings.display.reduced_motion ?? false"}, layout: {min_height: 40, shrink: 0}, events: {change: [{kind: "set_setting", key: "display.reduced_motion", value: {expr: "!(settings.display.reduced_motion ?? false)"}}]}}
             - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 40, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -296,18 +342,10 @@ variants:
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
               id: "compact-15"
-            -
-              kind: "button"
-              asset: "icons/home.png"
-              text: "Home"
-              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
-              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
-              a11y: {label: "Home"}
-              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
-              id: "compact-16"
-              extensions:
-                smoothie:font-size: 18
-                smoothie:icon-size: 25
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
@@ -343,19 +381,19 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "text", id: "brightness_field_label", text: "Brightness (%)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}}
-                    -
-                      kind: "number_input"
+                    - kind: "slider"
                       id: "brightness"
-                      bindings: {value: "settings.display.brightness ?? 80"}
+                      label: "Bright"
+                      unit: "%"
+                      size: "small"
+                      variant: "tonal"
                       min: 5
                       max: 100
                       step: 5
-                      layout: {height: 36, shrink: 0}
-                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
-                      a11y: {label: "Brightness percent"}
-                      events: {change: [{kind: "set_setting", key: "display.brightness", value_expr: "screen.draft_brightness"}]}
-                  layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0}
+                      bind: "range_brightness"
+                      bindings: {"value": "(screen.preview_brightness ?? false) ? screen.range_brightness : (settings.display.brightness ?? 80)"}
+                      events: {"change": [{"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": true}], "commit": [{"kind": "set_setting", "key": "display.brightness", "value_expr": "screen.range_brightness"}, {"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": false}]}
+                  layout: {direction: "column", gap: 2, shrink: 0}
                   style: {background: "transparent"}
                   id: "brightness_field"
                 -
@@ -373,12 +411,27 @@ variants:
                       style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
                       a11y: {label: "Screen timeout seconds, zero means never"}
                       events: {change: [{kind: "set_setting", key: "display.timeout_s", value_expr: "screen.draft_screen_timeout"}]}
-                  layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0}
+                  layout: {direction: "column", gap: 2, shrink: 0}
                   style: {background: "transparent"}
                   id: "timeout_field"
-              layout: {direction: "row", align: "start", gap: 6, shrink: 0}
+              layout: {direction: "column", align: "stretch", gap: 6, shrink: 0}
               style: {background: "transparent"}
               id: "display_row"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout: {height: "auto", min_height: 16, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            - {kind: "switch", id: "reduce_display_motion", label: "Reduced motion", bindings: {value: "settings.display.reduced_motion ?? false"}, layout: {min_height: 40, shrink: 0}, events: {change: [{kind: "set_setting", key: "display.reduced_motion", value: {expr: "!(settings.display.reduced_motion ?? false)"}}]}}
             - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 40, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -431,18 +484,18 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "text", id: "brightness_field_label", text: "Brightness (%)", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}}
-                    -
-                      kind: "number_input"
+                    - kind: "slider"
                       id: "brightness"
-                      bindings: {value: "settings.display.brightness ?? 80"}
+                      label: "Bright"
+                      unit: "%"
+                      size: "small"
+                      variant: "tonal"
                       min: 5
                       max: 100
                       step: 5
-                      layout: {height: 28, shrink: 0}
-                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
-                      a11y: {label: "Brightness percent"}
-                      events: {change: [{kind: "set_setting", key: "display.brightness", value_expr: "screen.draft_brightness"}]}
+                      bind: "range_brightness"
+                      bindings: {"value": "(screen.preview_brightness ?? false) ? screen.range_brightness : (settings.display.brightness ?? 80)"}
+                      events: {"change": [{"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": true}], "commit": [{"kind": "set_setting", "key": "display.brightness", "value_expr": "screen.range_brightness"}, {"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": false}]}
                   layout: {direction: "column", gap: 2, shrink: 0, grow: 1, basis: 0}
                   style: {background: "transparent"}
                   id: "brightness_field"
@@ -467,6 +520,21 @@ variants:
               layout: {direction: "row", align: "start", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "display_row"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout: {height: "auto", min_height: 14, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "micro"}
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            - {kind: "switch", id: "reduce_display_motion", label: "Reduced motion", bindings: {value: "settings.display.reduced_motion ?? false"}, layout: {min_height: 28, shrink: 0}, events: {change: [{kind: "set_setting", key: "display.reduced_motion", value: {expr: "!(settings.display.reduced_motion ?? false)"}}]}}
             - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 28, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
@@ -528,19 +596,20 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", id: "brightness_field_label", text: "Bright %", layout: {height: 32, min_height: 14, shrink: 0, width: 60}, style: {background: "transparent", foreground: "muted", text_role: "micro"}}
-                -
-                  kind: "number_input"
+                - kind: "slider"
                   id: "brightness"
-                  bindings: {value: "settings.display.brightness ?? 80"}
+                  label: "Bright"
+                  unit: "%"
+                  size: "small"
+                  variant: "tonal"
                   min: 5
                   max: 100
                   step: 5
-                  layout: {height: 28, shrink: 0, width: 60, grow: 0, basis: "auto"}
-                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
-                  a11y: {label: "Brightness percent"}
-                  events: {change: [{kind: "set_setting", key: "display.brightness", value_expr: "screen.draft_brightness"}]}
-              layout: {direction: "row", gap: 4, shrink: 0, align: "center", height: 32}
+                  bind: "range_brightness"
+                  bindings: {"value": "(screen.preview_brightness ?? false) ? screen.range_brightness : (settings.display.brightness ?? 80)"}
+                  events: {"change": [{"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": true}], "commit": [{"kind": "set_setting", "key": "display.brightness", "value_expr": "screen.range_brightness"}, {"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": false}]}
+                  layout: {"grow": 1, "height": 40}
+              layout: {direction: "row", gap: 4, shrink: 0, align: "center", height: 40}
               style: {background: "transparent"}
               id: "brightness_field"
             -
@@ -561,6 +630,21 @@ variants:
               layout: {direction: "row", gap: 4, shrink: 0, align: "center", height: 32}
               style: {background: "transparent"}
               id: "timeout_field"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout: {height: "auto", min_height: 14, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "micro"}
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            - {kind: "switch", id: "reduce_display_motion", label: "Reduced motion", bindings: {value: "settings.display.reduced_motion ?? false"}, layout: {min_height: 28, shrink: 0}, events: {change: [{kind: "set_setting", key: "display.reduced_motion", value: {expr: "!(settings.display.reduced_motion ?? false)"}}]}}
             - {kind: "switch", id: "sound_enabled", label: "Sound", bindings: {value: "settings.sound.enabled ?? true"}, layout: {min_height: 28, shrink: 0}, events: {change: [{kind: "set_setting", key: "sound.enabled", value: {expr: "!(settings.sound.enabled ?? true)"}}]}}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
@@ -589,3 +673,4 @@ parameters: {return_path: {values: ["menu", "history"], default: "menu"}}
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}
+  smoothie-control:simulated-print: true

@@ -64,6 +64,43 @@ root:
       kind: "container"
       children:
         -
+          kind: "text"
+          id: "prepare-machine-unknown"
+          text: "Machine type not detected"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "body"
+            foreground: "foreground"
+            background: "transparent"
+          visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+        -
+          kind: "button"
+          id: "prepare-detect"
+          text: "Detect machine"
+          asset: "shared/icons/search.png"
+          text_align: "center"
+          visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+          layout:
+            basis: 46
+            min_height: 46
+            max_height: 92
+            grow: 1
+            shrink: 0
+          style:
+            text_role: "section"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "discovery.yaml"
+                mode: "push"
+        -
           kind: "container"
           children:
             -
@@ -98,7 +135,11 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"No reading\")"
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
                   id: "n9"
                   text_align: "start"
               layout:
@@ -116,7 +157,7 @@ root:
               children:
                 -
                   kind: "text"
-                  text: "Job"
+                  text: "File"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -143,7 +184,10 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.job.path ?? \"No reading\")"
+                    text: >-
+                      (machine.job.path ?? "") != "" ? text(machine.job.path) :
+                      machine.job.state == "idle" ? "None selected" : "Not
+                      reported"
                   id: "n12"
                   text_align: "start"
               layout:
@@ -194,6 +238,29 @@ root:
                       reading"
                   id: "n15"
                   text_align: "start"
+                -
+                  id: "n15-progress"
+                  kind: "progress"
+                  min: 0
+                  max: 100
+                  value: 0
+                  bindings:
+                    value: "machine.job.percent.value ?? 0"
+                  visible_when: >-
+                    (machine.job.percent.validity ?? "") == "known" &&
+                    machine.job.percent.value != null &&
+                    machine.job.percent.value >= 0 && machine.job.percent.value
+                    <= 100
+                  layout:
+                    height: 6
+                    shrink: 0
+                    width: 40
+                  style:
+                    background: "raised"
+                    foreground: "accent"
+                    radius: 3
+                  a11y:
+                    label: "Job progress"
               layout:
                 gap: 6
                 padding: 6
@@ -208,8 +275,8 @@ root:
             -
               kind: "menu_link"
               text: "Job"
-              icon: "shared/icons/player-play.png"
-              variant: "current"
+              icon: "shared/icons/list-details.png"
+              variant: "normal"
               events:
                 activate:
                   -
@@ -540,7 +607,7 @@ root:
               id: "n37"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 shrink: 0
                 basis: 46
@@ -657,7 +724,7 @@ root:
               visible_when: "machine.interface_profile.extruder == true"
               id: "n44"
               text_align: "start"
-              asset: "shared/icons/line-dashed.png"
+              asset: "shared/icons/stack-2.png"
             -
               kind: "button"
               text: "Bed / calibration"
@@ -841,6 +908,43 @@ variants:
         -
           kind: "container"
           children:
+            -
+              kind: "text"
+              id: "prepare-machine-unknown"
+              text: "Machine type not detected"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 46
+                min_height: 46
+                max_height: 92
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "section"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
             -
               kind: "container"
               children:
@@ -1108,7 +1212,7 @@ variants:
               id: "n21"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 48
                 shrink: 0
@@ -1237,7 +1341,7 @@ variants:
               visible_when: "machine.interface_profile.extruder == true"
               id: "n28"
               text_align: "start"
-              asset: "shared/icons/line-dashed.png"
+              asset: "shared/icons/stack-2.png"
               extensions:
                 smoothie:font-size: 16
                 smoothie:icon-size: 23

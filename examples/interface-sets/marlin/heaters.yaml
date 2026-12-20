@@ -87,10 +87,16 @@ root:
                     target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                     mode: "push"
                     arguments:
+                      device: "$index"
                       heater: "hotend"
               id: "hotend_open"
               bindings:
-                text: "$item.label"
+                text: >-
+                  concat($item.label, " · ", ((at(machine.temperatures,
+                  $item.id).validity ?? "") == "known" &&
+                  (at(machine.temperatures, $item.id).value ?? null) != null ?
+                  concat(text(round(at(machine.temperatures, $item.id).value)),
+                  " °C") : "no reading"))
               repeat:
                 items: "machine.devices.hotend"
                 max: 16
@@ -125,10 +131,16 @@ root:
                     target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                     mode: "push"
                     arguments:
+                      device: "$index"
                       heater: "bed"
               id: "heater_open"
               bindings:
-                text: "$item.label"
+                text: >-
+                  concat($item.label, " · ", ((at(machine.temperatures,
+                  $item.id).validity ?? "") == "known" &&
+                  (at(machine.temperatures, $item.id).value ?? null) != null ?
+                  concat(text(round(at(machine.temperatures, $item.id).value)),
+                  " °C") : "no reading"))
               repeat:
                 items: "machine.devices.heater"
                 max: 16
@@ -292,10 +304,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "hotend"
                   id: "hotend_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.hotend"
                     max: 16
@@ -333,10 +351,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "bed"
                   id: "heater_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.heater"
                     max: 16
@@ -507,10 +531,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "hotend"
                   id: "hotend_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.hotend"
                     max: 16
@@ -545,10 +575,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "bed"
                   id: "heater_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.heater"
                     max: 16
@@ -704,10 +740,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "hotend"
                   id: "hotend_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.hotend"
                     max: 16
@@ -745,10 +787,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "bed"
                   id: "heater_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.heater"
                     max: 16
@@ -917,10 +965,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "hotend"
                   id: "hotend_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.hotend"
                     max: 16
@@ -958,10 +1012,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "bed"
                   id: "heater_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.heater"
                     max: 16
@@ -1127,10 +1187,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "hotend"
                   id: "hotend_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.hotend"
                     max: 16
@@ -1168,10 +1234,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "bed"
                   id: "heater_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.heater"
                     max: 16
@@ -1335,10 +1407,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "hotend"
                   id: "hotend_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.hotend"
                     max: 16
@@ -1376,10 +1454,16 @@ variants:
                         target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
                         mode: "push"
                         arguments:
+                          device: "$index"
                           heater: "bed"
                   id: "heater_open"
                   bindings:
-                    text: "$item.label"
+                    text: >-
+                      concat($item.label, " · ", ((at(machine.temperatures,
+                      $item.id).validity ?? "") == "known" &&
+                      (at(machine.temperatures, $item.id).value ?? null) != null
+                      ? concat(text(round(at(machine.temperatures,
+                      $item.id).value)), " °C") : "no reading"))
                   repeat:
                     items: "machine.devices.heater"
                     max: 16

@@ -147,15 +147,30 @@ root:
           kind: button
           style: {text_role: compact_title}
           extensions: {"smoothie:font-size": 19}
-          text: Remove favorite
+          text: Remove
+          a11y: {label: Remove favorite}
           layout: {height: 48, shrink: 0}
           enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false) && (settings.favorites.selected_id ?? "") != ""'
           events: {activate: [{kind: set_setting, key: favorites.remove, value: true}]}
-    - id: favorite_settings_close
-      kind: button
-      text: Back
-      layout: {height: 44, shrink: 0}
-      events: {activate: [{kind: back}]}
+    - id: favorite_settings_footer
+      kind: container
+      layout: {direction: row, gap: 6, height: 44, shrink: 0}
+      style: {background: transparent}
+      children:
+        - id: favorite_settings_close
+          kind: button
+          text: Back
+          asset: shared/device-v1/responsive/icons/arrow-left.png
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+          style: {background: raised, foreground: foreground, text_role: button, radius: 8}
+          events: {activate: [{kind: back}]}
+        - id: favorite_settings_stop
+          kind: button
+          text: Stop
+          asset: shared/device-v1/responsive/icons/player-stop.png
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+          style: {background: danger_surface, foreground: error, text_role: button, radius: 8}
+          events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}
 variants:
   - shape: round
     min_height: 160
@@ -424,7 +439,9 @@ variants:
                 text_role: caption
             - id: favorite_settings_remove
               kind: button
-              text: Remove favorite
+              text: Remove
+              a11y:
+                label: Remove favorite
               layout:
                 height: 28
                 shrink: 0
@@ -436,14 +453,20 @@ variants:
                     value: true
               style:
                 text_role: caption
-        - id: favorite_settings_close
-          kind: button
-          text: Back
-          layout:
-            height: 28
-            shrink: 0
-          events:
-            activate:
-              - kind: back
-          style:
-            text_role: caption
+        - id: favorite_settings_footer
+          kind: container
+          layout: {direction: row, gap: 6, height: 28, shrink: 0}
+          style: {background: transparent}
+          children:
+            - id: favorite_settings_close
+              kind: button
+              text: Back
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: raised, foreground: foreground, text_role: tiny_button, radius: 8}
+              events: {activate: [{kind: back}]}
+            - id: favorite_settings_stop
+              kind: button
+              text: Stop
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: danger_surface, foreground: error, text_role: tiny_button, radius: 8}
+              events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}

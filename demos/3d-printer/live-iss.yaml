@@ -31,7 +31,9 @@ root:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/wifi.png", layout: {width: 36, height: 36, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}, {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 34, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "section"}}]
+              children:
+                - {kind: "icon", asset: "icons/wifi.png", layout: {width: 36, height: 36, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
+                - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 34, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, wrap: "word"}
               layout: {direction: "row", align: "center", gap: 12, shrink: 0}
               style: {background: "transparent"}
               id: "iss_empty_row"
@@ -233,7 +235,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -267,7 +271,9 @@ variants:
                   children:
                     -
                       kind: "container"
-                      children: [{kind: "icon", asset: "icons/wifi.png", layout: {width: 36, height: 36, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}, {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 34, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "section"}}]
+                      children:
+                        - {kind: "icon", asset: "icons/wifi.png", layout: {width: 36, height: 36, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
+                        - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 34, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, wrap: "word"}
                       layout: {direction: "row", align: "center", gap: 12, shrink: 0}
                       style: {background: "transparent"}
                       id: "iss_empty_row"
@@ -520,7 +526,7 @@ variants:
                   kind: "container"
                   children:
                     - {kind: "icon", asset: "icons/wifi.png", layout: {width: 24, height: 24, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
-                    - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 22, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}}
+                    - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 22, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, wrap: "word"}
                   layout: {direction: "row", align: "center", gap: 6, shrink: 0}
                   style: {background: "transparent"}
                   id: "iss_empty_row"
@@ -533,9 +539,9 @@ variants:
                   a11y: {label: "Wi-Fi settings"}
                   events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}
                   id: "iss_open_wifi"
-                  extensions:
-                    smoothie:font-size: 16
-                    smoothie:icon-size: 23
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
               layout: {direction: "column", gap: 6, padding: 8, shrink: 0}
               style: {background: "raised", radius: 6}
               id: "iss_needs_internet"
@@ -654,6 +660,9 @@ variants:
               visible_when: >-
                 (settings.live.enabled ?? true) && (network.internet ??
                 "unknown") == "online" && (live.status ?? "idle") == "error"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
             -
               kind: "canvas"
               id: "iss_map"
@@ -715,18 +724,10 @@ variants:
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
               id: "compact-15"
-            -
-              kind: "button"
-              asset: "icons/home.png"
-              text: "Home"
-              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
-              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-              a11y: {label: "Home"}
-              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
-              id: "compact-16"
-              extensions:
-                smoothie:font-size: 16
-                smoothie:icon-size: 23
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
@@ -763,7 +764,7 @@ variants:
                   kind: "container"
                   children:
                     - {kind: "icon", asset: "icons/wifi.png", layout: {width: 24, height: 24, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
-                    - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 22, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}}
+                    - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 22, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, wrap: "word"}
                   layout: {direction: "row", align: "center", gap: 6, shrink: 0}
                   style: {background: "transparent"}
                   id: "iss_empty_row"
@@ -982,7 +983,9 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/wifi.png", layout: {width: 16, height: 16, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}, {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "label"}}]
+                  children:
+                    - {kind: "icon", asset: "icons/wifi.png", layout: {width: 16, height: 16, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
+                    - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "label"}, wrap: "word"}
                   layout: {direction: "row", align: "center", gap: 4, shrink: 0}
                   style: {background: "transparent"}
                   id: "iss_empty_row"
@@ -1222,7 +1225,7 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "container", children: [{kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "label"}}], layout: {direction: "row", align: "center", gap: 4, shrink: 0}, style: {background: "transparent"}, id: "iss_empty_row"}
+                - {kind: "container", children: [{kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "label"}, wrap: "word"}], layout: {direction: "row", align: "center", gap: 4, shrink: 0}, style: {background: "transparent"}, id: "iss_empty_row"}
                 - {kind: "button", text: "Wi-Fi settings", layout: {height: 28, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Wi-Fi settings"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, id: "iss_open_wifi"}
               layout: {direction: "column", gap: 4, padding: 6, shrink: 0}
               style: {background: "raised", radius: 6}
@@ -1414,3 +1417,4 @@ parameters: {return_path: {values: ["menu", "history"], default: "menu"}}
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}
+  smoothie-control:simulated-print: true

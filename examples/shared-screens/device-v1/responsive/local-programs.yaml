@@ -1,7 +1,7 @@
 # --- screen notes ---
 # description: "Lists programs stored on the Raspberry Pi panel and lets you review one and transfer it."
 # paths:
-#   - "CNC: CNC operating modes > [Programs] Machine SD > [Programs on this Pi] Programs on this Pi"
+#   - "CNC: CNC operating modes > [Files] Files > [Programs on this Pi] Programs on this Pi"
 #   - "Demo printer: Printer status > [Print] Demo files > [Programs on this Pi] Programs on this Pi"
 # --- end screen notes ---
 schema_version: "0.1"
@@ -37,10 +37,12 @@ root:
           kind: list
           a11y: {label: Programs on this Pi}
           layout: {height: 0, shrink: 0}
+          style: {text_role: button, background: surface, radius: 8}
+          extensions: {"smoothie-control:equal-rows": true}
           window_size: 64
           bindings:
             items: live.program_library.entries
-            height: '(len(live.program_library.entries) ?? 0) * 24'
+            height: '(len(live.program_library.entries) ?? 0) * 56'
     - id: local_programs_selected_size
       kind: text
       visible_when: '(live.program_library.available ?? false) && (screen.draft_local_programs_entries ?? "") != ""'
@@ -148,13 +150,25 @@ root:
             activate:
               - {kind: set_setting, key: program_library.scan_media, value: true}
               - {kind: navigate, target: shared/device-v1/responsive/mounted-programs.yaml}
+    - id: local_programs_footer
+      kind: container
+      layout: {direction: row, gap: 6, height: 40, shrink: 0}
+      style: {background: transparent}
+      children:
         - id: local_programs_back
           kind: button
           text: Back
-          text_align: center
-          layout: {height: 40, width: 0, min_width: 50, grow: 1}
-          style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
+          asset: shared/device-v1/responsive/icons/arrow-left.png
+          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          style: {background: raised, foreground: foreground, text_role: button, radius: 8}
           events: {activate: [{kind: back}]}
+        - id: local_programs_stop
+          kind: button
+          text: Stop
+          asset: shared/device-v1/responsive/icons/player-stop.png
+          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          style: {background: danger_surface, foreground: error, text_role: button, radius: 8}
+          events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

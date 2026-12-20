@@ -64,6 +64,43 @@ root:
       kind: "container"
       children:
         -
+          kind: "text"
+          id: "prepare-machine-unknown"
+          text: "Machine type not detected"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "body"
+            foreground: "foreground"
+            background: "transparent"
+          visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+        -
+          kind: "button"
+          id: "prepare-detect"
+          text: "Detect machine"
+          asset: "shared/icons/search.png"
+          text_align: "center"
+          visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+          layout:
+            basis: 46
+            min_height: 46
+            max_height: 92
+            grow: 1
+            shrink: 0
+          style:
+            text_role: "section"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "discovery.yaml"
+                mode: "push"
+        -
           kind: "container"
           children:
             -
@@ -330,7 +367,7 @@ root:
           id: "n21"
         -
           kind: "button"
-          text: "Reference axes"
+          text: "Reference"
           layout:
             height: 48
             shrink: 0
@@ -459,7 +496,7 @@ root:
           visible_when: "machine.interface_profile.extruder == true"
           id: "n28"
           text_align: "start"
-          asset: "shared/icons/line-dashed.png"
+          asset: "shared/icons/stack-2.png"
           extensions:
             smoothie:font-size: 16
             smoothie:icon-size: 23
@@ -645,6 +682,43 @@ variants:
         -
           kind: "container"
           children:
+            -
+              kind: "text"
+              id: "prepare-machine-unknown"
+              text: "Machine type not detected"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 46
+                min_height: 46
+                max_height: 92
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "section"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
             -
               kind: "container"
               children:
@@ -912,7 +986,7 @@ variants:
               id: "n21"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 67
                 shrink: 0
@@ -1041,7 +1115,7 @@ variants:
               visible_when: "machine.interface_profile.extruder == true"
               id: "n28"
               text_align: "start"
-              asset: "shared/icons/line-dashed.png"
+              asset: "shared/icons/stack-2.png"
               extensions:
                 smoothie:font-size: 22.4
                 smoothie:icon-size: 29
@@ -1211,6 +1285,43 @@ variants:
         -
           kind: "container"
           children:
+            -
+              kind: "text"
+              id: "prepare-machine-unknown"
+              text: "Machine type not detected"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
             -
               kind: "container"
               children:
@@ -1496,7 +1607,7 @@ variants:
               id: "n21"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 28
                 shrink: 0
@@ -1637,7 +1748,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/line-dashed.png"
+              asset: "shared/icons/stack-2.png"
               extensions:
                 smoothie:font-size: 11
                 smoothie:icon-size: 14
@@ -1828,6 +1939,43 @@ variants:
         -
           kind: "container"
           children:
+            -
+              kind: "text"
+              id: "prepare-machine-unknown"
+              text: "Machine type not detected"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
             -
               kind: "container"
               children:
@@ -2110,7 +2258,7 @@ variants:
               id: "n20"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 shrink: 0
                 basis: 18
@@ -2242,7 +2390,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/line-dashed.png"
+              asset: "shared/icons/stack-2.png"
             -
               kind: "button"
               text: "Bed / calibration"
@@ -2427,6 +2575,43 @@ variants:
         -
           kind: "container"
           children:
+            -
+              kind: "text"
+              id: "prepare-machine-unknown"
+              text: "Machine type not detected"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
             -
               kind: "container"
               children:
@@ -2712,7 +2897,7 @@ variants:
               id: "n21"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 28
                 shrink: 0
@@ -2853,7 +3038,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/line-dashed.png"
+              asset: "shared/icons/stack-2.png"
               extensions:
                 smoothie:font-size: 11
                 smoothie:icon-size: 14
@@ -3043,6 +3228,43 @@ variants:
           kind: "container"
           children:
             -
+              kind: "text"
+              id: "prepare-machine-unknown"
+              text: "Machine type not detected"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
               kind: "container"
               children:
                 -
@@ -3327,7 +3549,7 @@ variants:
               id: "n21"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 28
                 shrink: 0
@@ -3468,7 +3690,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/line-dashed.png"
+              asset: "shared/icons/stack-2.png"
               extensions:
                 smoothie:font-size: 11
                 smoothie:icon-size: 14
@@ -3663,6 +3885,43 @@ variants:
           kind: "container"
           children:
             -
+              kind: "text"
+              id: "prepare-machine-unknown"
+              text: "Machine type not detected"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 46
+                min_height: 46
+                max_height: 92
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "section"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
               kind: "container"
               children:
                 -
@@ -3944,7 +4203,7 @@ variants:
               id: "n21"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 48
                 shrink: 0
@@ -4079,7 +4338,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/line-dashed.png"
+              asset: "shared/icons/stack-2.png"
             -
               kind: "button"
               text: "Bed / calibration"
@@ -4263,6 +4522,43 @@ variants:
           kind: "container"
           children:
             -
+              kind: "text"
+              id: "prepare-machine-unknown"
+              text: "Machine type not detected"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
               kind: "container"
               children:
                 -
@@ -4544,7 +4840,7 @@ variants:
               id: "n21"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 28
                 shrink: 0
@@ -4676,7 +4972,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               text_align: "start"
-              asset: "shared/icons/line-dashed.png"
+              asset: "shared/icons/stack-2.png"
             -
               kind: "button"
               text: "Bed / calibration"

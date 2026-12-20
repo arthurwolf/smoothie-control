@@ -75,13 +75,31 @@ root:
             foreground: "foreground"
             background: "transparent"
           bindings:
-            text: "concat(text(machine.devices.unmapped_count), \" not mapped\")"
+            text: >-
+              machine.devices.unmapped_count == 1 ? "1 output not configured" :
+              concat(text(machine.devices.unmapped_count), " outputs not
+              configured")
           id: "unmapped_outputs"
           visible_when: "(machine.devices.unmapped_count ?? 0) > 0"
         -
           kind: "container"
           id: "fan_rows"
           children:
+            -
+              kind: "text"
+              id: "locked-set-output"
+              text: "Output control not permitted"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "muted"
+                background: "transparent"
+              visible_when: >-
+                (machine.timestamp ?? 0) > 0 && (machine.capabilities.set_output
+                ?? false) != true
             -
               kind: "container"
               id: "fan_row"
@@ -322,13 +340,31 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(text(machine.devices.unmapped_count), \" not mapped\")"
+                text: >-
+                  machine.devices.unmapped_count == 1 ? "1 output not
+                  configured" : concat(text(machine.devices.unmapped_count), "
+                  outputs not configured")
               id: "unmapped_outputs"
               visible_when: "(machine.devices.unmapped_count ?? 0) > 0"
             -
               kind: "container"
               id: "fan_rows"
               children:
+                -
+                  kind: "text"
+                  id: "locked-set-output"
+                  text: "Output control not permitted"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "body"
+                    foreground: "muted"
+                    background: "transparent"
+                  visible_when: >-
+                    (machine.timestamp ?? 0) > 0 &&
+                    (machine.capabilities.set_output ?? false) != true
                 -
                   kind: "container"
                   id: "fan_row"

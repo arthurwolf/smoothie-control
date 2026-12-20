@@ -44,10 +44,10 @@ def _rewrite_routes(nodes, routes, availability, origin):
                 if condition and condition != node.get('visible_when'):
                     node['visible_when'] = and_condition(node.get('visible_when'), condition)
                 action['target'] = target + '.yaml'
-                action['arguments'] = {
+                action['arguments'] = {**action.get('arguments', {}), **{
                     name: {'expr': 'parameters.' + name} if origin.get(name) == value else value
                     for name, value in values.items()
-                }
+                }}
         _rewrite_routes(node.get('children', ()), routes, availability, origin)
 
 

@@ -44,6 +44,7 @@ root:
           max_lines: 2
           overflow: "ellipsis"
           id: "n4"
+          short_text: "Power"
       layout:
         direction: "row"
         align: "center"
@@ -98,7 +99,11 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"No reading\")"
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
                   id: "n9"
                   text_align: "start"
               layout:
@@ -116,7 +121,7 @@ root:
               children:
                 -
                   kind: "text"
-                  text: "Job"
+                  text: "File"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -143,7 +148,10 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.job.path ?? \"No reading\")"
+                    text: >-
+                      (machine.job.path ?? "") != "" ? text(machine.job.path) :
+                      machine.job.state == "idle" ? "None selected" : "Not
+                      reported"
                   id: "n12"
                   text_align: "start"
               layout:
@@ -194,6 +202,29 @@ root:
                       reading"
                   id: "n15"
                   text_align: "start"
+                -
+                  id: "n15-progress"
+                  kind: "progress"
+                  min: 0
+                  max: 100
+                  value: 0
+                  bindings:
+                    value: "machine.job.percent.value ?? 0"
+                  visible_when: >-
+                    (machine.job.percent.validity ?? "") == "known" &&
+                    machine.job.percent.value != null &&
+                    machine.job.percent.value >= 0 && machine.job.percent.value
+                    <= 100
+                  layout:
+                    height: 6
+                    shrink: 0
+                    width: 40
+                  style:
+                    background: "raised"
+                    foreground: "accent"
+                    radius: 3
+                  a11y:
+                    label: "Job progress"
               layout:
                 gap: 6
                 padding: 6
@@ -207,7 +238,7 @@ root:
             -
               kind: "menu_link"
               text: "Job"
-              icon: "shared/icons/player-play.png"
+              icon: "shared/icons/list-details.png"
               variant: "normal"
               events:
                 activate:
@@ -277,12 +308,12 @@ root:
           children:
             -
               kind: "button"
-              text: "Refresh observations"
+              text: "Refresh"
               layout:
                 shrink: 0
                 basis: 46
                 min_height: 46
-                max_height: 72
+                max_height: 96
                 grow: 1
               style:
                 text_role: "button"
@@ -290,6 +321,7 @@ root:
                 foreground: "foreground"
                 radius: 8
               a11y:
+                label: "Refresh observations"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -301,7 +333,12 @@ root:
                       kind: "refresh_status"
               id: "n22"
               asset: "shared/icons/refresh.png"
-              icon_stack: false
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -314,7 +351,7 @@ root:
                       children:
                         -
                           kind: "text"
-                          text: "State"
+                          text: "Power state"
                           wrap: "none"
                           layout:
                             height: "auto"
@@ -326,7 +363,6 @@ root:
                           id: "n25"
                           max_lines: 1
                           overflow: "ellipsis"
-                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -339,7 +375,7 @@ root:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.power.state ?? \"—\"), \"\")"
+                            text: "concat(text(machine.power.state ?? \"No reading\"), \"\")"
                           id: "n26"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -361,7 +397,7 @@ root:
                       children:
                         -
                           kind: "text"
-                          text: "Voltage"
+                          text: "Voltage (V)"
                           wrap: "none"
                           layout:
                             height: "auto"
@@ -373,7 +409,6 @@ root:
                           id: "n28"
                           max_lines: 1
                           overflow: "ellipsis"
-                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -387,12 +422,17 @@ root:
                             background: "transparent"
                           bindings:
                             text: >-
-                              machine.power.voltage.validity == "known" &&
-                              machine.power.voltage.unit == "volt" &&
-                              machine.power.voltage.value != null ?
+                              (machine.power.voltage.validity ?? "") == "known"
+                              && (machine.power.voltage.unit ?? "") == "volt" &&
+                              (machine.power.voltage.value ?? null) != null ?
                               concat(text(machine.power.voltage.value), " V") :
-                              machine.power.voltage.validity == "stale" ?
-                              "Stale" : "No data"
+                              (machine.power.voltage.validity ?? "") == "stale"
+                              ? ((machine.power.voltage.observed_at ?? 0) > 0 &&
+                              (time.ms ?? 0) >=
+                              (machine.power.voltage.observed_at ?? 0) ?
+                              concat("Stale · ", text(floor((time.ms -
+                              (machine.power.voltage.observed_at ?? 0)) /
+                              1000)), " s") : "Stale") : "No reading"
                           id: "n29"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -414,8 +454,8 @@ root:
                   layout:
                     direction: "row"
                     gap: 8
-                    basis: 60
-                    min_height: 60
+                    basis: 62
+                    min_height: 62
                     max_height: 160
                     grow: 1
                     shrink: 0
@@ -428,7 +468,7 @@ root:
                       children:
                         -
                           kind: "text"
-                          text: "Current"
+                          text: "Current (A)"
                           wrap: "none"
                           layout:
                             height: "auto"
@@ -440,7 +480,6 @@ root:
                           id: "n31"
                           max_lines: 1
                           overflow: "ellipsis"
-                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -454,12 +493,17 @@ root:
                             background: "transparent"
                           bindings:
                             text: >-
-                              machine.power.current.validity == "known" &&
-                              machine.power.current.unit == "ampere" &&
-                              machine.power.current.value != null ?
+                              (machine.power.current.validity ?? "") == "known"
+                              && (machine.power.current.unit ?? "") == "ampere"
+                              && (machine.power.current.value ?? null) != null ?
                               concat(text(machine.power.current.value), " A") :
-                              machine.power.current.validity == "stale" ?
-                              "Stale" : "No data"
+                              (machine.power.current.validity ?? "") == "stale"
+                              ? ((machine.power.current.observed_at ?? 0) > 0 &&
+                              (time.ms ?? 0) >=
+                              (machine.power.current.observed_at ?? 0) ?
+                              concat("Stale · ", text(floor((time.ms -
+                              (machine.power.current.observed_at ?? 0)) /
+                              1000)), " s") : "Stale") : "No reading"
                           id: "n32"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -490,8 +534,8 @@ root:
                 gap: 8
                 shrink: 0
                 grow: 2
-                basis: 128
-                min_height: 128
+                basis: 130
+                min_height: 130
                 max_height: 328
               style:
                 background: "transparent"
@@ -613,6 +657,7 @@ variants:
               max_lines: 2
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Power"
           layout:
             direction: "row"
             align: "center"
@@ -634,7 +679,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Refresh observations"
+              text: "Refresh"
               layout:
                 shrink: 0
                 basis: 46
@@ -647,6 +692,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
+                label: "Refresh observations"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -658,6 +704,12 @@ variants:
                       kind: "refresh_status"
               id: "n6"
               asset: "shared/icons/refresh.png"
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -670,7 +722,7 @@ variants:
                       children:
                         -
                           kind: "text"
-                          text: "State"
+                          text: "Power state"
                           wrap: "none"
                           layout:
                             height: "auto"
@@ -682,7 +734,6 @@ variants:
                           id: "n9"
                           max_lines: 1
                           overflow: "ellipsis"
-                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -695,7 +746,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.power.state ?? \"—\"), \"\")"
+                            text: "concat(text(machine.power.state ?? \"No reading\"), \"\")"
                           id: "n10"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -717,7 +768,7 @@ variants:
                       children:
                         -
                           kind: "text"
-                          text: "Voltage"
+                          text: "Voltage (V)"
                           wrap: "none"
                           layout:
                             height: "auto"
@@ -729,7 +780,6 @@ variants:
                           id: "n12"
                           max_lines: 1
                           overflow: "ellipsis"
-                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -743,12 +793,17 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              machine.power.voltage.validity == "known" &&
-                              machine.power.voltage.unit == "volt" &&
-                              machine.power.voltage.value != null ?
+                              (machine.power.voltage.validity ?? "") == "known"
+                              && (machine.power.voltage.unit ?? "") == "volt" &&
+                              (machine.power.voltage.value ?? null) != null ?
                               concat(text(machine.power.voltage.value), " V") :
-                              machine.power.voltage.validity == "stale" ?
-                              "Stale" : "No data"
+                              (machine.power.voltage.validity ?? "") == "stale"
+                              ? ((machine.power.voltage.observed_at ?? 0) > 0 &&
+                              (time.ms ?? 0) >=
+                              (machine.power.voltage.observed_at ?? 0) ?
+                              concat("Stale · ", text(floor((time.ms -
+                              (machine.power.voltage.observed_at ?? 0)) /
+                              1000)), " s") : "Stale") : "No reading"
                           id: "n13"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -770,7 +825,7 @@ variants:
                       children:
                         -
                           kind: "text"
-                          text: "Current"
+                          text: "Current (A)"
                           wrap: "none"
                           layout:
                             height: "auto"
@@ -782,7 +837,6 @@ variants:
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
-                          text_align: "center"
                         -
                           kind: "text"
                           text: "—"
@@ -796,12 +850,17 @@ variants:
                             background: "transparent"
                           bindings:
                             text: >-
-                              machine.power.current.validity == "known" &&
-                              machine.power.current.unit == "ampere" &&
-                              machine.power.current.value != null ?
+                              (machine.power.current.validity ?? "") == "known"
+                              && (machine.power.current.unit ?? "") == "ampere"
+                              && (machine.power.current.value ?? null) != null ?
                               concat(text(machine.power.current.value), " A") :
-                              machine.power.current.validity == "stale" ?
-                              "Stale" : "No data"
+                              (machine.power.current.validity ?? "") == "stale"
+                              ? ((machine.power.current.observed_at ?? 0) > 0 &&
+                              (time.ms ?? 0) >=
+                              (machine.power.current.observed_at ?? 0) ?
+                              concat("Stale · ", text(floor((time.ms -
+                              (machine.power.current.observed_at ?? 0)) /
+                              1000)), " s") : "Stale") : "No reading"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -823,8 +882,8 @@ variants:
                   layout:
                     direction: "row"
                     gap: 8
-                    basis: 60
-                    min_height: 60
+                    basis: 62
+                    min_height: 62
                     max_height: 130
                     grow: 1
                     shrink: 0
@@ -832,8 +891,8 @@ variants:
                 gap: 8
                 shrink: 0
                 grow: 1
-                basis: 60
-                min_height: 60
+                basis: 62
+                min_height: 62
                 max_height: 130
               style:
                 background: "transparent"
@@ -913,3 +972,5 @@ extensions:
     home: "home.yaml"
     icons: "shared/icons/"
     machine_status: true
+state_defaults:
+  status_refresh_delivery: ""

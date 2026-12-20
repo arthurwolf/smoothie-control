@@ -36,7 +36,6 @@ REMOVED = frozenset((
     'Check the tool, material and machine state before resuming.',
     'Check tool, units, spindle direction and cutting parameters in the approved CAM workflow.',
     'Choose a machine-side file before reviewing or starting.',
-    'Clear travel before homing.',
     'Confirm motion has stopped and temperatures are suitable before removing the part.',
     'Confirm output is off and the material can be safely handled.',
     'Confirm the carriage has stopped before removing the media.',
@@ -144,7 +143,6 @@ REMOVED = frozenset((
     'When it happens',
     'Workholding · Inspect chuck grip, protrusion and guard clearance.',
     'X and Z use the configured machine units. Check the program’s radius or diameter convention.',
-    'Zeroing changes the program datum at the current position. Inspect setup before confirming.',
 ))
 
 SHORTENED = {
@@ -159,7 +157,7 @@ SHORTENED = {
     'Danger? Use physical E-stop.':
         'Not an E-stop.',
     'The new reference takes effect after the next homing cycle. This screen does not save it to controller storage.':
-        'Applies after the next homing.',
+        'Temporary · not saved to controller storage.',
     'Configure network transport and credentials in the host.':
         'Network is set in the host.',
     'No conversational cycle generator or spindle synchronization contract exists in the generic machine service.':
@@ -173,7 +171,7 @@ SHORTENED = {
     'No vision or registration-cycle capability is configured.':
         'Registration not configured',
     'Original GLCD custom commands depend on local configuration. Add reviewed typed actions instead of importing arbitrary command strings.':
-        'No custom commands configured.',
+        'No commands defined in this panel package.',
 }
 
 # Controls are named after what they open, not phrased as steps.
@@ -194,10 +192,10 @@ STATE_ADVICE = (
     ('. Check Current job for reported playback.', '.'),
     ('. Open Current job.', '.'),
     ('. Return to files and review again.', '.'),
-    ('Check setup below before starting.', 'Ready to start.'),
-    ('Refresh and inspect alarms before operating.', 'Connected.'),
+    ('Check setup below before starting.', 'File selected · verify setup.'),
+    ('Refresh and inspect alarms before operating.', 'Check alarms separately.'),
     ('Open Connection to check controller setup.', 'Not connected.'),
-    ('Check the selected file before starting.', 'Ready to start.'),
+    ('Check the selected file before starting.', 'File selected · verify setup.'),
     ('The Pi reads its controller profile at startup from /data/state/machine.yaml.', 'Profile loads at startup.'),
     ('The machine profile enforces its own allowed range. Laser scale is not spindle RPM.', 'Laser scale, not spindle RPM.'),
     ('The machine profile enforces its own allowed range; a request is not an observed result.', 'Range set by the machine profile.'),
@@ -208,11 +206,11 @@ STATE_ADVICE = (
     ('This changes the named axes in G58 at the current position. It does not select G58.', 'Changes these G58 axes here.'),
     ('This changes the named axes in G59 at the current position. It does not select G59.', 'Changes these G59 axes here.'),
     ('. Check the travel path.', '.'),
-    ('Confirm the edited value, then apply it.', 'Value not confirmed.'),
-    ('Press Enter to confirm, then apply.', 'Value not confirmed.'),
+    ('Confirm the edited value, then apply it.', 'Finish editing to enable Apply.'),
+    ('Press Enter to confirm, then apply.', 'Enter saves the draft · Apply sends it.'),
     ('Review the committed command before sending.', 'Command not sent.'),
-    ('Review connection and alarms before operating.', 'Connected.'),
-    ('Review link and alarms.', 'Connected.'),
+    ('Review connection and alarms before operating.', 'Check alarms separately.'),
+    ('Review link and alarms.', 'Check alarms separately.'),
 )
 
 # Pages that held only prose, or prose and one link.

@@ -1,0 +1,14 @@
+# --- screen notes ---
+# description: "Old name that forwards straight to stop-confirm.yaml (job_screen = history); the routes shown lead to that screen. Demo confirmation before cancelling a simulated print."
+# paths:
+#   - "Printer status > [Paused] Print paused > [Stop print…] Stop print?"
+#   - "Printer status > [Printing] Printing > [Stop…] Stop print?"
+#   - "Printer status > [Print] Demo files > [Programs on this Pi] Programs on this Pi > [Stop] Stop print?"
+# --- end screen notes ---
+schema_version: "0.1"
+id: "stop"
+title: "Stop print?"
+root: {id: "route-alias-fallback", kind: "text", text: "Update Smoothie Control to open this screen."}
+extensions:
+  smoothie-control:route-alias: {kind: "navigate", target: "stop-confirm.yaml", arguments: {job_screen: "history"}}
+  smoothie:button-fit: "page"

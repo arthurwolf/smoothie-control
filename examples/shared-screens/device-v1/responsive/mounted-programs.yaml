@@ -1,7 +1,7 @@
 # --- screen notes ---
 # description: "Import programs from a USB stick or other media mounted on the Raspberry Pi panel."
 # paths:
-#   - "CNC: CNC operating modes > [Programs] Machine SD > [Programs on this Pi] Programs on this Pi > [Media] Programs on mounted media"
+#   - "CNC: CNC operating modes > [Files] Files > [Programs on this Pi] Programs on this Pi > [Media] Programs on mounted media"
 # --- end screen notes ---
 schema_version: "0.1"
 id: mounted-programs
@@ -90,13 +90,25 @@ root:
           layout: {height: 40, width: 0, min_width: 50, grow: 1}
           style: {background: raised, foreground: foreground, radius: 8, text_role: button}
           events: {activate: [{kind: set_setting, key: program_library.import_media, value_expr: screen.draft_mounted_programs_entries}]}
+    - id: mounted_programs_footer
+      kind: container
+      layout: {direction: row, gap: 6, height: 40, shrink: 0}
+      style: {background: transparent}
+      children:
         - id: mounted_programs_back
           kind: button
           text: Back
-          text_align: center
-          layout: {height: 40, width: 0, min_width: 50, grow: 1}
-          style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
+          asset: shared/device-v1/responsive/icons/arrow-left.png
+          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          style: {background: raised, foreground: foreground, text_role: button, radius: 8}
           events: {activate: [{kind: back}]}
+        - id: mounted_programs_stop
+          kind: button
+          text: Stop
+          asset: shared/device-v1/responsive/icons/player-stop.png
+          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          style: {background: danger_surface, foreground: error, text_role: button, radius: 8}
+          events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

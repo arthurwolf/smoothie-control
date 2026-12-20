@@ -98,7 +98,11 @@ root:
                         foreground: "accent"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.machine_state ?? \"Waiting for status\")"
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
                       max_lines: 1
                       overflow: "ellipsis"
                       id: "n10"
@@ -236,8 +240,8 @@ root:
                     min_width: 0
                   style:
                     text_role: "button"
-                    background: "accent"
-                    foreground: "on_accent"
+                    background: "raised"
+                    foreground: "foreground"
                     radius: 8
                   a11y:
                     label: "Choose file"
@@ -285,16 +289,75 @@ root:
                         kind: "navigate"
                         target: "job.yaml"
                         mode: "push"
-                  asset: "shared/icons/player-play.png"
+                  asset: "shared/icons/list-details.png"
                   bindings:
                     text: >-
+                      (machine.job.state ?? "") == "running" &&
+                      (machine.job.percent.validity ?? "") == "known" &&
+                      (machine.job.percent.value ?? null) != null ? concat("Job
+                      · ", text(round(machine.job.percent.value)), "%") :
                       (machine.job.state ?? "") == "running" ? "Job running" :
                       (machine.job.state ?? "") == "paused" ? "Job paused" :
                       (machine.job.state ?? "") == "suspended" ? "Job suspended"
                       : (machine.job.state ?? "") == "starting" ? "Job starting"
-                      : "Job"
+                      : (machine.job.state ?? "") == "pause_requested" ? "Job
+                      pausing" : (machine.job.state ?? "") == "resume_requested"
+                      ? "Job resuming" : (machine.job.state ?? "") ==
+                      "cancelling" ? "Job cancelling" : "Job"
                   id: "n16"
                   icon_stack: true
+                  visible_when: >-
+                    !((machine.job.state ?? "") == "running" ||
+                    (machine.job.state ?? "") == "paused" || (machine.job.state
+                    ?? "") == "suspended" || (machine.job.state ?? "") ==
+                    "starting" || (machine.job.state ?? "") == "pause_requested"
+                    || (machine.job.state ?? "") == "resume_requested" ||
+                    (machine.job.state ?? "") == "cancelling")
+                -
+                  kind: "button"
+                  text: "Job"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  a11y:
+                    label: "Current job"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "job.yaml"
+                        mode: "push"
+                  asset: "shared/icons/list-details.png"
+                  bindings:
+                    text: >-
+                      (machine.job.state ?? "") == "running" &&
+                      (machine.job.percent.validity ?? "") == "known" &&
+                      (machine.job.percent.value ?? null) != null ? concat("Job
+                      · ", text(round(machine.job.percent.value)), "%") :
+                      (machine.job.state ?? "") == "running" ? "Job running" :
+                      (machine.job.state ?? "") == "paused" ? "Job paused" :
+                      (machine.job.state ?? "") == "suspended" ? "Job suspended"
+                      : (machine.job.state ?? "") == "starting" ? "Job starting"
+                      : (machine.job.state ?? "") == "pause_requested" ? "Job
+                      pausing" : (machine.job.state ?? "") == "resume_requested"
+                      ? "Job resuming" : (machine.job.state ?? "") ==
+                      "cancelling" ? "Job cancelling" : "Job"
+                  id: "n16-active"
+                  icon_stack: true
+                  visible_when: >-
+                    ((machine.job.state ?? "") == "running" ||
+                    (machine.job.state ?? "") == "paused" || (machine.job.state
+                    ?? "") == "suspended" || (machine.job.state ?? "") ==
+                    "starting" || (machine.job.state ?? "") == "pause_requested"
+                    || (machine.job.state ?? "") == "resume_requested" ||
+                    (machine.job.state ?? "") == "cancelling")
                 -
                   kind: "button"
                   text: "Move"
@@ -343,139 +406,126 @@ root:
           kind: "container"
           children:
             -
-              kind: "container"
-              id: "prow3"
-              children:
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Hotend"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      id: "n20"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "body"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: >-
-                          (at(machine.temperatures,
-                          machine.interface_profile.hotend_output).value) ==
-                          null ? "—" : (concat(text(at(machine.temperatures,
-                          machine.interface_profile.hotend_output).value ??
-                          "—"), " °C"))
-                      id: "n21"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                  layout:
-                    gap: 1
-                    padding:
-                      top: 2
-                      right: 6
-                      bottom: 2
-                      left: 6
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                    min_width: 0
-                    justify: "center"
-                  style:
-                    background: "surface"
-                    radius: 12
-                  visible_when: "machine.interface_profile.extruder == true"
-                  id: "n19"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "text"
-                      text: "Build plate"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "caption"
-                        foreground: "muted"
-                        background: "transparent"
-                      id: "n23"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                    -
-                      kind: "text"
-                      text: "—"
-                      wrap: "none"
-                      layout:
-                        height: "auto"
-                        shrink: 0
-                      style:
-                        text_role: "body"
-                        foreground: "foreground"
-                        background: "transparent"
-                      bindings:
-                        text: >-
-                          (at(machine.temperatures,
-                          machine.interface_profile.bed_output).value) == null ?
-                          "—" : (concat(text(at(machine.temperatures,
-                          machine.interface_profile.bed_output).value ?? "—"), "
-                          °C"))
-                      id: "n24"
-                      max_lines: 1
-                      overflow: "ellipsis"
-                  layout:
-                    gap: 1
-                    padding:
-                      top: 2
-                      right: 6
-                      bottom: 2
-                      left: 6
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                    min_width: 0
-                    justify: "center"
-                  style:
-                    background: "surface"
-                    radius: 12
-                  visible_when: "machine.interface_profile.heated_bed == true"
-                  id: "n22"
-              style:
-                background: "transparent"
+              kind: "button"
+              text: "Hotend"
               layout:
-                direction: "row"
-                gap: 8
-                basis: 60
-                min_height: 60
-                max_height: 68
-                grow: 1
+                height: 48
                 shrink: 0
+                grow: 1
+                basis:
+                  percent: 45
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Hotend"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                    mode: "push"
+                    if: "!((len(machine.devices.hotend) ?? 0) > 1)"
+                    arguments:
+                      heater: "hotend"
+                  -
+                    kind: "navigate"
+                    target: "heaters.yaml"
+                    mode: "push"
+                    if: "(len(machine.devices.hotend) ?? 0) > 1"
+              asset: "shared/icons/flame.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures,
+                  machine.interface_profile.hotend_output).validity == "known"
+                  && at(machine.temperatures,
+                  machine.interface_profile.hotend_output).unit == "celsius" &&
+                  at(machine.temperatures,
+                  machine.interface_profile.hotend_output).value != null) ??
+                  false ? concat("Hotend ", text(at(machine.temperatures,
+                  machine.interface_profile.hotend_output).value), " °C") :
+                  (at(machine.temperatures,
+                  machine.interface_profile.hotend_output).validity ?? "") ==
+                  "stale" ? "Hotend · stale" : "Hotend · no data"
+              visible_when: "machine.interface_profile.extruder == true"
+              id: "n19"
+              icon_stack: true
+            -
+              kind: "button"
+              text: "Build plate"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis:
+                  percent: 45
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Build plate"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                    mode: "push"
+                    if: "!((len(machine.devices.heater) ?? 0) > 1)"
+                    arguments:
+                      heater: "bed"
+                  -
+                    kind: "navigate"
+                    target: "heaters.yaml"
+                    mode: "push"
+                    if: "(len(machine.devices.heater) ?? 0) > 1"
+              asset: "shared/icons/bed.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures,
+                  machine.interface_profile.bed_output).validity == "known" &&
+                  at(machine.temperatures,
+                  machine.interface_profile.bed_output).unit == "celsius" &&
+                  at(machine.temperatures,
+                  machine.interface_profile.bed_output).value != null) ?? false
+                  ? concat("Bed ", text(at(machine.temperatures,
+                  machine.interface_profile.bed_output).value), " °C") :
+                  (at(machine.temperatures,
+                  machine.interface_profile.bed_output).validity ?? "") ==
+                  "stale" ? "Bed · stale" : "Bed · no data"
+              visible_when: "machine.interface_profile.heated_bed == true"
+              id: "n20"
+              icon_stack: true
+            -
+              kind: "text"
+              text: "Heater configuration unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+                grow: 1
+                basis:
+                  percent: 45
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  machine.interface_profile.status == "ready" ? "No heaters
+                  configured" : "Heater configuration unavailable"
               visible_when: >-
-                (machine.interface_profile.extruder == true) ||
-                (machine.interface_profile.heated_bed == true)
+                !(machine.interface_profile.extruder ?? false) &&
+                !(machine.interface_profile.heated_bed ?? false)
+              id: "n21"
           layout:
+            direction: "row"
+            wrap: true
             gap: 8
             shrink: 0
-            grow: 1
-            basis: 60
-            min_height: 60
-            max_height: 68
           style:
             background: "transparent"
           id: "n18"
@@ -492,7 +542,7 @@ root:
       children:
         -
           kind: "button"
-          text: "Setup"
+          text: "Settings"
           layout:
             height: 32
             shrink: 0
@@ -511,7 +561,7 @@ root:
                 kind: "navigate"
                 target: "settings.yaml"
                 mode: "push"
-          id: "n26"
+          id: "n23"
           asset: "shared/icons/settings.png"
         -
           kind: "button"
@@ -532,7 +582,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n27"
+          id: "n24"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -541,7 +591,7 @@ root:
         height: 32
       style:
         background: "transparent"
-      id: "n25"
+      id: "n22"
   layout:
     width:
       percent: 100
@@ -646,7 +696,11 @@ variants:
                             foreground: "accent"
                             background: "transparent"
                           bindings:
-                            text: "text(machine.machine_state ?? \"Waiting for status\")"
+                            text: >-
+                              (((machine.machine_state ?? "") == "" ||
+                              machine.machine_state == "unknown" ||
+                              machine.machine_state == "Unknown") ? "Waiting for
+                              status" : text(machine.machine_state))
                           max_lines: 1
                           overflow: "ellipsis"
                           id: "n10"
@@ -784,8 +838,8 @@ variants:
                         min_width: 0
                       style:
                         text_role: "large_label"
-                        background: "accent"
-                        foreground: "on_accent"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 11
                       a11y:
                         label: "Choose file"
@@ -833,16 +887,81 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n16"
                       icon_stack: true
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "medium_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 11
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n16-active"
+                      icon_stack: true
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Move"
@@ -891,139 +1010,126 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
-                  id: "prow3"
-                  children:
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Hotend"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "medium_caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n20"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "medium_body"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value ??
-                              "—"), " °C"))
-                          id: "n21"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 1
-                        padding:
-                          top: 3
-                          right: 8
-                          bottom: 3
-                          left: 8
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 17
-                      visible_when: "machine.interface_profile.extruder == true"
-                      id: "n19"
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Build plate"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "medium_caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n23"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "medium_body"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.bed_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.bed_output).value ??
-                              "—"), " °C"))
-                          id: "n24"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 1
-                        padding:
-                          top: 3
-                          right: 8
-                          bottom: 3
-                          left: 8
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 17
-                      visible_when: "machine.interface_profile.heated_bed == true"
-                      id: "n22"
-                  style:
-                    background: "transparent"
+                  kind: "button"
+                  text: "Hotend"
                   layout:
-                    direction: "row"
-                    gap: 11
-                    basis: 86
-                    min_height: 86
-                    max_height: 94
-                    grow: 1
+                    height: 67
                     shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "medium_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Hotend"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.hotend) ?? 0) > 1)"
+                        arguments:
+                          heater: "hotend"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.hotend) ?? 0) > 1"
+                  asset: "shared/icons/flame.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).unit == "celsius"
+                      && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value != null) ??
+                      false ? concat("Hotend ", text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ?? "")
+                      == "stale" ? "Hotend · stale" : "Hotend · no data"
+                  visible_when: "machine.interface_profile.extruder == true"
+                  id: "n19"
+                  icon_stack: true
+                -
+                  kind: "button"
+                  text: "Build plate"
+                  layout:
+                    height: 67
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "medium_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Build plate"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.heater) ?? 0) > 1)"
+                        arguments:
+                          heater: "bed"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.heater) ?? 0) > 1"
+                  asset: "shared/icons/bed.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity == "known"
+                      && at(machine.temperatures,
+                      machine.interface_profile.bed_output).unit == "celsius" &&
+                      at(machine.temperatures,
+                      machine.interface_profile.bed_output).value != null) ??
+                      false ? concat("Bed ", text(at(machine.temperatures,
+                      machine.interface_profile.bed_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity ?? "") ==
+                      "stale" ? "Bed · stale" : "Bed · no data"
+                  visible_when: "machine.interface_profile.heated_bed == true"
+                  id: "n20"
+                  icon_stack: true
+                -
+                  kind: "text"
+                  text: "Heater configuration unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "medium_body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.interface_profile.status == "ready" ? "No heaters
+                      configured" : "Heater configuration unavailable"
                   visible_when: >-
-                    (machine.interface_profile.extruder == true) ||
-                    (machine.interface_profile.heated_bed == true)
+                    !(machine.interface_profile.extruder ?? false) &&
+                    !(machine.interface_profile.heated_bed ?? false)
+                  id: "n21"
               layout:
+                direction: "row"
+                wrap: true
                 gap: 11
                 shrink: 0
-                grow: 1
-                basis: 86
-                min_height: 86
-                max_height: 94
               style:
                 background: "transparent"
               id: "n18"
@@ -1040,7 +1146,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
+              text: "Settings"
               layout:
                 height: 45
                 shrink: 0
@@ -1059,7 +1165,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n26"
+              id: "n23"
               asset: "shared/icons/settings.png"
             -
               kind: "button"
@@ -1080,7 +1186,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n27"
+              id: "n24"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -1089,7 +1195,7 @@ variants:
             height: 45
           style:
             background: "transparent"
-          id: "n25"
+          id: "n22"
       layout:
         width:
           percent: 100
@@ -1154,7 +1260,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1164,11 +1270,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
-              text_align: "center"
             -
               kind: "container"
               children:
@@ -1211,8 +1318,8 @@ variants:
                         min_width: 0
                       style:
                         text_role: "tiny_button"
-                        background: "accent"
-                        foreground: "on_accent"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
                       a11y:
                         label: "Choose file"
@@ -1263,19 +1370,87 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n10"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
                       icon_stack: true
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n10-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      icon_stack: true
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Move"
@@ -1327,139 +1502,132 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
-                  id: "prow3"
-                  children:
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Hotend"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n14"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value ??
-                              "—"), " °C"))
-                          id: "n15"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.extruder == true"
-                      id: "n13"
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Build plate"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n17"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.bed_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.bed_output).value ??
-                              "—"), " °C"))
-                          id: "n18"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.heated_bed == true"
-                      id: "n16"
-                  style:
-                    background: "transparent"
+                  kind: "button"
+                  text: "Hotend"
                   layout:
-                    direction: "row"
-                    gap: 4
-                    basis: 34
-                    min_height: 34
-                    max_height: 42
-                    grow: 1
+                    height: 40
                     shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                    min_height: 40
+                  style:
+                    text_role: "label"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Hotend"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.hotend) ?? 0) > 1)"
+                        arguments:
+                          heater: "hotend"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.hotend) ?? 0) > 1"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).unit == "celsius"
+                      && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value != null) ??
+                      false ? concat("Hotend ", text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ?? "")
+                      == "stale" ? "Hotend · stale" : "Hotend · no data"
+                  visible_when: "machine.interface_profile.extruder == true"
+                  id: "n13"
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
+                  text_align: "center"
+                -
+                  kind: "button"
+                  text: "Build plate"
+                  layout:
+                    height: 40
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                    min_height: 40
+                  style:
+                    text_role: "label"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Build plate"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.heater) ?? 0) > 1)"
+                        arguments:
+                          heater: "bed"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.heater) ?? 0) > 1"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity == "known"
+                      && at(machine.temperatures,
+                      machine.interface_profile.bed_output).unit == "celsius" &&
+                      at(machine.temperatures,
+                      machine.interface_profile.bed_output).value != null) ??
+                      false ? concat("Bed ", text(at(machine.temperatures,
+                      machine.interface_profile.bed_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity ?? "") ==
+                      "stale" ? "Bed · stale" : "Bed · no data"
+                  visible_when: "machine.interface_profile.heated_bed == true"
+                  id: "n14"
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Heater configuration unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.interface_profile.status == "ready" ? "No heaters
+                      configured" : "Heater configuration unavailable"
                   visible_when: >-
-                    (machine.interface_profile.extruder == true) ||
-                    (machine.interface_profile.heated_bed == true)
+                    !(machine.interface_profile.extruder ?? false) &&
+                    !(machine.interface_profile.heated_bed ?? false)
+                  id: "n15"
               layout:
-                gap: 4
+                direction: "row"
+                wrap: true
+                gap: 8
                 shrink: 0
-                grow: 1
-                basis: 34
-                min_height: 34
-                max_height: 42
               style:
                 background: "transparent"
               id: "n12"
@@ -1476,7 +1644,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
+              text: "Settings"
               layout:
                 height: 28
                 shrink: 0
@@ -1495,7 +1663,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n20"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1519,7 +1687,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1531,7 +1699,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n19"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -1600,7 +1768,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1610,11 +1778,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
-              text_align: "center"
             -
               kind: "container"
               children:
@@ -1657,8 +1826,8 @@ variants:
                         min_width: 0
                       style:
                         text_role: "button"
-                        background: "accent"
-                        foreground: "on_accent"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
                       a11y:
                         label: "Choose file"
@@ -1709,19 +1878,87 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n10"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
                       icon_stack: false
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n10-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      icon_stack: false
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Move"
@@ -1773,136 +2010,130 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
-                  id: "prow3"
-                  children:
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Hotend"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n14"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "body"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value ??
-                              "—"), " °C"))
-                          id: "n15"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.extruder == true"
-                      id: "n13"
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Build plate"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n17"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "body"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.bed_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.bed_output).value ??
-                              "—"), " °C"))
-                          id: "n18"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.heated_bed == true"
-                      id: "n16"
-                  style:
-                    background: "transparent"
+                  kind: "button"
+                  text: "Hotend"
                   layout:
-                    direction: "row"
-                    gap: 4
-                    basis: 48
-                    min_height: 48
-                    max_height: 58
-                    grow: 1
+                    height: 28
                     shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Hotend"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.hotend) ?? 0) > 1)"
+                        arguments:
+                          heater: "hotend"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.hotend) ?? 0) > 1"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).unit == "celsius"
+                      && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value != null) ??
+                      false ? concat("Hotend ", text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ?? "")
+                      == "stale" ? "Hotend · stale" : "Hotend · no data"
+                  visible_when: "machine.interface_profile.extruder == true"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "center"
+                -
+                  kind: "button"
+                  text: "Build plate"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Build plate"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.heater) ?? 0) > 1)"
+                        arguments:
+                          heater: "bed"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.heater) ?? 0) > 1"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity == "known"
+                      && at(machine.temperatures,
+                      machine.interface_profile.bed_output).unit == "celsius" &&
+                      at(machine.temperatures,
+                      machine.interface_profile.bed_output).value != null) ??
+                      false ? concat("Bed ", text(at(machine.temperatures,
+                      machine.interface_profile.bed_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity ?? "") ==
+                      "stale" ? "Bed · stale" : "Bed · no data"
+                  visible_when: "machine.interface_profile.heated_bed == true"
+                  id: "n14"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Heater configuration unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.interface_profile.status == "ready" ? "No heaters
+                      configured" : "Heater configuration unavailable"
                   visible_when: >-
-                    (machine.interface_profile.extruder == true) ||
-                    (machine.interface_profile.heated_bed == true)
+                    !(machine.interface_profile.extruder ?? false) &&
+                    !(machine.interface_profile.heated_bed ?? false)
+                  id: "n15"
               layout:
-                gap: 4
+                direction: "row"
+                wrap: true
+                gap: 8
                 shrink: 0
-                grow: 1
                 basis: 48
                 min_height: 48
                 max_height: 58
@@ -1922,7 +2153,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
+              text: "Settings"
               layout:
                 height: 28
                 shrink: 0
@@ -1941,11 +2172,10 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n20"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              asset: "shared/icons/settings.png"
             -
               kind: "button"
               text: "Stop"
@@ -1965,7 +2195,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1977,7 +2207,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n19"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -2038,7 +2268,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2048,11 +2278,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n5"
-              text_align: "center"
             -
               kind: "container"
               children:
@@ -2094,8 +2325,8 @@ variants:
                         min_width: 0
                       style:
                         text_role: "tiny_button"
-                        background: "accent"
-                        foreground: "on_accent"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
                       a11y:
                         label: "Choose file"
@@ -2147,16 +2378,83 @@ variants:
                             mode: "push"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n9"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n9-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      asset: "shared/icons/list-details.png"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Move"
@@ -2207,139 +2505,130 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
-                  id: "prow3"
-                  children:
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Hotend"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "tiny_button"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n13"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "tiny_button"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value ??
-                              "—"), " °C"))
-                          id: "n14"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.extruder == true"
-                      id: "n12"
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Build plate"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "tiny_button"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n16"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "tiny_button"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.bed_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.bed_output).value ??
-                              "—"), " °C"))
-                          id: "n17"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.heated_bed == true"
-                      id: "n15"
-                  style:
-                    background: "transparent"
+                  kind: "button"
+                  text: "Hotend"
                   layout:
-                    direction: "row"
-                    gap: 4
-                    basis: 26
-                    min_height: 26
-                    max_height: 34
-                    grow: 1
+                    height: 18
                     shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Hotend"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.hotend) ?? 0) > 1)"
+                        arguments:
+                          heater: "hotend"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.hotend) ?? 0) > 1"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).unit == "celsius"
+                      && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value != null) ??
+                      false ? concat("Hotend ", text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ?? "")
+                      == "stale" ? "Hotend · stale" : "Hotend · no data"
+                  visible_when: "machine.interface_profile.extruder == true"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  asset: "shared/icons/temperature-plus.png"
+                -
+                  kind: "button"
+                  text: "Build plate"
+                  layout:
+                    height: 18
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Build plate"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.heater) ?? 0) > 1)"
+                        arguments:
+                          heater: "bed"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.heater) ?? 0) > 1"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity == "known"
+                      && at(machine.temperatures,
+                      machine.interface_profile.bed_output).unit == "celsius" &&
+                      at(machine.temperatures,
+                      machine.interface_profile.bed_output).value != null) ??
+                      false ? concat("Bed ", text(at(machine.temperatures,
+                      machine.interface_profile.bed_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity ?? "") ==
+                      "stale" ? "Bed · stale" : "Bed · no data"
+                  visible_when: "machine.interface_profile.heated_bed == true"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  asset: "shared/icons/temperature-plus.png"
+                -
+                  kind: "text"
+                  text: "Heater configuration unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.interface_profile.status == "ready" ? "No heaters
+                      configured" : "Heater configuration unavailable"
                   visible_when: >-
-                    (machine.interface_profile.extruder == true) ||
-                    (machine.interface_profile.heated_bed == true)
+                    !(machine.interface_profile.extruder ?? false) &&
+                    !(machine.interface_profile.heated_bed ?? false)
+                  id: "n14"
               layout:
-                gap: 4
+                direction: "row"
+                wrap: true
+                gap: 8
                 shrink: 0
-                grow: 1
-                basis: 26
-                min_height: 26
-                max_height: 34
               style:
                 background: "transparent"
               id: "n11"
@@ -2356,7 +2645,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
+              text: "Settings"
               layout:
                 height: 18
                 shrink: 0
@@ -2375,7 +2664,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n19"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2398,7 +2687,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n20"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2409,7 +2698,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n18"
+          id: "n15"
       layout:
         width:
           percent: 100
@@ -2480,7 +2769,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2490,11 +2779,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
-              text_align: "center"
             -
               kind: "container"
               children:
@@ -2511,7 +2801,7 @@ variants:
                         basis: 0
                         min_width: 0
                       style:
-                        text_role: "caption"
+                        text_role: "tiny_button"
                         background: "raised"
                         foreground: "foreground"
                         radius: 8
@@ -2535,9 +2825,9 @@ variants:
                         basis: 0
                         min_width: 0
                       style:
-                        text_role: "caption"
-                        background: "accent"
-                        foreground: "on_accent"
+                        text_role: "tiny_button"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
                       a11y:
                         label: "Choose file"
@@ -2587,18 +2877,85 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n10"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n10-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Move"
@@ -2608,7 +2965,7 @@ variants:
                         basis: 0
                         min_width: 0
                       style:
-                        text_role: "caption"
+                        text_role: "tiny_button"
                         background: "raised"
                         foreground: "foreground"
                         radius: 8
@@ -2649,139 +3006,130 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
-                  id: "prow3"
-                  children:
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Hotend"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n14"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value ??
-                              "—"), " °C"))
-                          id: "n15"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.extruder == true"
-                      id: "n13"
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Build plate"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n17"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.bed_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.bed_output).value ??
-                              "—"), " °C"))
-                          id: "n18"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.heated_bed == true"
-                      id: "n16"
-                  style:
-                    background: "transparent"
+                  kind: "button"
+                  text: "Hotend"
                   layout:
-                    direction: "row"
-                    gap: 4
-                    basis: 40
-                    min_height: 40
-                    max_height: 48
-                    grow: 1
+                    height: 28
                     shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Hotend"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.hotend) ?? 0) > 1)"
+                        arguments:
+                          heater: "hotend"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.hotend) ?? 0) > 1"
+                  asset: "shared/icons/flame.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).unit == "celsius"
+                      && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value != null) ??
+                      false ? concat("Hotend ", text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ?? "")
+                      == "stale" ? "Hotend · stale" : "Hotend · no data"
+                  visible_when: "machine.interface_profile.extruder == true"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Build plate"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Build plate"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.heater) ?? 0) > 1)"
+                        arguments:
+                          heater: "bed"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.heater) ?? 0) > 1"
+                  asset: "shared/icons/bed.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity == "known"
+                      && at(machine.temperatures,
+                      machine.interface_profile.bed_output).unit == "celsius" &&
+                      at(machine.temperatures,
+                      machine.interface_profile.bed_output).value != null) ??
+                      false ? concat("Bed ", text(at(machine.temperatures,
+                      machine.interface_profile.bed_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity ?? "") ==
+                      "stale" ? "Bed · stale" : "Bed · no data"
+                  visible_when: "machine.interface_profile.heated_bed == true"
+                  id: "n14"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "text"
+                  text: "Heater configuration unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.interface_profile.status == "ready" ? "No heaters
+                      configured" : "Heater configuration unavailable"
                   visible_when: >-
-                    (machine.interface_profile.extruder == true) ||
-                    (machine.interface_profile.heated_bed == true)
+                    !(machine.interface_profile.extruder ?? false) &&
+                    !(machine.interface_profile.heated_bed ?? false)
+                  id: "n15"
               layout:
-                gap: 4
+                direction: "row"
+                wrap: true
+                gap: 8
                 shrink: 0
-                grow: 1
-                basis: 40
-                min_height: 40
-                max_height: 48
               style:
                 background: "transparent"
               id: "n12"
@@ -2798,7 +3146,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
+              text: "Settings"
               layout:
                 height: 28
                 shrink: 0
@@ -2817,7 +3165,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n20"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2841,7 +3189,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -2853,7 +3201,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n19"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -2919,7 +3267,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Waiting for status"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2929,11 +3277,12 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+                  for status" : text(machine.machine_state)
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
-              text_align: "center"
             -
               kind: "container"
               children:
@@ -2975,8 +3324,8 @@ variants:
                         min_width: 0
                       style:
                         text_role: "tiny_button"
-                        background: "accent"
-                        foreground: "on_accent"
+                        background: "raised"
+                        foreground: "foreground"
                         radius: 8
                       a11y:
                         label: "Choose file"
@@ -3026,18 +3375,85 @@ variants:
                             kind: "navigate"
                             target: "job.yaml"
                             mode: "push"
-                      asset: "shared/icons/player-play.png"
+                      asset: "shared/icons/list-details.png"
                       bindings:
                         text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
                           (machine.job.state ?? "") == "running" ? "Job running"
                           : (machine.job.state ?? "") == "paused" ? "Job paused"
                           : (machine.job.state ?? "") == "suspended" ? "Job
                           suspended" : (machine.job.state ?? "") == "starting" ?
-                          "Job starting" : "Job"
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
                       id: "n10"
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
+                      visible_when: >-
+                        !((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      a11y:
+                        label: "Current job"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      id: "n10-active"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Move"
@@ -3088,139 +3504,130 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
-                  id: "prow3"
-                  children:
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Hotend"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n14"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.hotend_output).value ??
-                              "—"), " °C"))
-                          id: "n15"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.extruder == true"
-                      id: "n13"
-                    -
-                      kind: "container"
-                      children:
-                        -
-                          kind: "text"
-                          text: "Build plate"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "muted"
-                            background: "transparent"
-                          id: "n17"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                        -
-                          kind: "text"
-                          text: "—"
-                          wrap: "none"
-                          layout:
-                            height: "auto"
-                            shrink: 0
-                          style:
-                            text_role: "caption"
-                            foreground: "foreground"
-                            background: "transparent"
-                          bindings:
-                            text: >-
-                              (at(machine.temperatures,
-                              machine.interface_profile.bed_output).value) ==
-                              null ? "—" : (concat(text(at(machine.temperatures,
-                              machine.interface_profile.bed_output).value ??
-                              "—"), " °C"))
-                          id: "n18"
-                          max_lines: 1
-                          overflow: "ellipsis"
-                      layout:
-                        gap: 0
-                        padding:
-                          top: 2
-                          right: 6
-                          bottom: 2
-                          left: 6
-                        shrink: 0
-                        grow: 1
-                        basis: 0
-                        min_width: 0
-                        justify: "center"
-                      style:
-                        background: "surface"
-                        radius: 12
-                      visible_when: "machine.interface_profile.heated_bed == true"
-                      id: "n16"
-                  style:
-                    background: "transparent"
+                  kind: "button"
+                  text: "Hotend"
                   layout:
-                    direction: "row"
-                    gap: 4
-                    basis: 40
-                    min_height: 40
-                    max_height: 48
-                    grow: 1
+                    height: 28
                     shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Hotend"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.hotend) ?? 0) > 1)"
+                        arguments:
+                          heater: "hotend"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.hotend) ?? 0) > 1"
+                  asset: "shared/icons/flame.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).unit == "celsius"
+                      && at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value != null) ??
+                      false ? concat("Hotend ", text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).validity ?? "")
+                      == "stale" ? "Hotend · stale" : "Hotend · no data"
+                  visible_when: "machine.interface_profile.extruder == true"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Build plate"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Build plate"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                        mode: "push"
+                        if: "!((len(machine.devices.heater) ?? 0) > 1)"
+                        arguments:
+                          heater: "bed"
+                      -
+                        kind: "navigate"
+                        target: "heaters.yaml"
+                        mode: "push"
+                        if: "(len(machine.devices.heater) ?? 0) > 1"
+                  asset: "shared/icons/bed.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity == "known"
+                      && at(machine.temperatures,
+                      machine.interface_profile.bed_output).unit == "celsius" &&
+                      at(machine.temperatures,
+                      machine.interface_profile.bed_output).value != null) ??
+                      false ? concat("Bed ", text(at(machine.temperatures,
+                      machine.interface_profile.bed_output).value), " °C") :
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output).validity ?? "") ==
+                      "stale" ? "Bed · stale" : "Bed · no data"
+                  visible_when: "machine.interface_profile.heated_bed == true"
+                  id: "n14"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "text"
+                  text: "Heater configuration unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis:
+                      percent: 45
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      machine.interface_profile.status == "ready" ? "No heaters
+                      configured" : "Heater configuration unavailable"
                   visible_when: >-
-                    (machine.interface_profile.extruder == true) ||
-                    (machine.interface_profile.heated_bed == true)
+                    !(machine.interface_profile.extruder ?? false) &&
+                    !(machine.interface_profile.heated_bed ?? false)
+                  id: "n15"
               layout:
-                gap: 4
+                direction: "row"
+                wrap: true
+                gap: 8
                 shrink: 0
-                grow: 1
-                basis: 40
-                min_height: 40
-                max_height: 48
               style:
                 background: "transparent"
               id: "n12"
@@ -3237,7 +3644,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
+              text: "Settings"
               layout:
                 basis: 0
                 grow: 1
@@ -3254,7 +3661,7 @@ variants:
                     kind: "navigate"
                     target: "settings.yaml"
                     mode: "push"
-              id: "n20"
+              id: "n17"
               asset: "shared/icons/settings.png"
               icon_stack: true
               wrap: "none"
@@ -3276,7 +3683,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n21"
+              id: "n18"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -3286,7 +3693,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n19"
+          id: "n16"
       layout:
         direction: "row"
         width:

@@ -44,6 +44,7 @@ root:
           max_lines: 2
           overflow: "ellipsis"
           id: "n4"
+          short_text: "Bed"
       layout:
         direction: "row"
         align: "center"
@@ -98,7 +99,11 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"No reading\")"
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
                   id: "n9"
                   text_align: "start"
               layout:
@@ -116,7 +121,7 @@ root:
               children:
                 -
                   kind: "text"
-                  text: "Job"
+                  text: "File"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -143,7 +148,10 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.job.path ?? \"No reading\")"
+                    text: >-
+                      (machine.job.path ?? "") != "" ? text(machine.job.path) :
+                      machine.job.state == "idle" ? "None selected" : "Not
+                      reported"
                   id: "n12"
                   text_align: "start"
               layout:
@@ -194,6 +202,29 @@ root:
                       reading"
                   id: "n15"
                   text_align: "start"
+                -
+                  id: "n15-progress"
+                  kind: "progress"
+                  min: 0
+                  max: 100
+                  value: 0
+                  bindings:
+                    value: "machine.job.percent.value ?? 0"
+                  visible_when: >-
+                    (machine.job.percent.validity ?? "") == "known" &&
+                    machine.job.percent.value != null &&
+                    machine.job.percent.value >= 0 && machine.job.percent.value
+                    <= 100
+                  layout:
+                    height: 6
+                    shrink: 0
+                    width: 40
+                  style:
+                    background: "raised"
+                    foreground: "accent"
+                    radius: 3
+                  a11y:
+                    label: "Job progress"
               layout:
                 gap: 6
                 padding: 6
@@ -207,8 +238,8 @@ root:
             -
               kind: "menu_link"
               text: "Job"
-              icon: "shared/icons/player-play.png"
-              variant: "current"
+              icon: "shared/icons/list-details.png"
+              variant: "normal"
               events:
                 activate:
                   -
@@ -277,7 +308,7 @@ root:
           children:
             -
               kind: "text"
-              text: "Z reference unknown"
+              text: "Z reference not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -292,11 +323,12 @@ root:
                   ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ?
                   "Z referenced" : (at(machine.homed, ((machine.configured_axes
                   ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                  "known_unhomed" ? "Z not referenced" : "Z reference unknown"
+                  "known_unhomed" ? "Z not referenced" : "Z reference not
+                  reported"
               id: "n22"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 shrink: 0
                 basis: 46
@@ -330,8 +362,8 @@ root:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.probe == "triggered" ? "Probe triggered" :
-                  machine.probe == "open" ? "Probe open" : "Probe signal
+                  (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+                  (machine.probe ?? "") == "open" ? "Probe open" : "Probe signal
                   unavailable"
               id: "n24"
             -
@@ -371,8 +403,8 @@ root:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.validity == "known" &&
-                  machine.axis_slots.Z.axis.value != null &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.Z.axis.value ?? null) != null &&
                   (machine.axis_slots.Z.axis.unit ?? "") != "" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " ", machine.axis_slots.Z.axis.unit) : "Reported Z
@@ -543,6 +575,7 @@ variants:
               max_lines: 2
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Bed"
           layout:
             direction: "row"
             align: "center"
@@ -597,7 +630,11 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.machine_state ?? \"No reading\")"
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
                       id: "n9"
                       text_align: "start"
                   layout:
@@ -615,7 +652,7 @@ variants:
                   children:
                     -
                       kind: "text"
-                      text: "Job"
+                      text: "File"
                       wrap: "word"
                       layout:
                         height: "auto"
@@ -642,7 +679,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.job.path ?? \"No reading\")"
+                        text: >-
+                          (machine.job.path ?? "") != "" ?
+                          text(machine.job.path) : machine.job.state == "idle" ?
+                          "None selected" : "Not reported"
                       id: "n12"
                       text_align: "start"
                   layout:
@@ -693,6 +733,29 @@ variants:
                           "No reading"
                       id: "n15"
                       text_align: "start"
+                    -
+                      id: "n15-progress"
+                      kind: "progress"
+                      min: 0
+                      max: 100
+                      value: 0
+                      bindings:
+                        value: "machine.job.percent.value ?? 0"
+                      visible_when: >-
+                        (machine.job.percent.validity ?? "") == "known" &&
+                        machine.job.percent.value != null &&
+                        machine.job.percent.value >= 0 &&
+                        machine.job.percent.value <= 100
+                      layout:
+                        height: 6
+                        shrink: 0
+                        width: 40
+                      style:
+                        background: "raised"
+                        foreground: "accent"
+                        radius: 3
+                      a11y:
+                        label: "Job progress"
                   layout:
                     gap: 6
                     padding: 6
@@ -706,8 +769,8 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Job"
-                  icon: "shared/icons/player-play.png"
-                  variant: "current"
+                  icon: "shared/icons/list-details.png"
+                  variant: "normal"
                   events:
                     activate:
                       -
@@ -776,7 +839,7 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Z reference unknown"
+                  text: "Z reference not reported"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -792,11 +855,11 @@ variants:
                       "known_homed" ? "Z referenced" : (at(machine.homed,
                       ((machine.configured_axes ?? null) == null ? "z" :
                       machine.configured_axes.Z)) ?? "") == "known_unhomed" ? "Z
-                      not referenced" : "Z reference unknown"
+                      not referenced" : "Z reference not reported"
                   id: "n22"
                 -
                   kind: "button"
-                  text: "Reference axes"
+                  text: "Reference"
                   layout:
                     shrink: 0
                     basis: 52
@@ -830,9 +893,9 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.probe == "triggered" ? "Probe triggered" :
-                      machine.probe == "open" ? "Probe open" : "Probe signal
-                      unavailable"
+                      (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+                      (machine.probe ?? "") == "open" ? "Probe open" : "Probe
+                      signal unavailable"
                   id: "n24"
                 -
                   kind: "button"
@@ -871,8 +934,8 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.Z.axis.validity == "known" &&
-                      machine.axis_slots.Z.axis.value != null &&
+                      (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                      (machine.axis_slots.Z.axis.value ?? null) != null &&
                       (machine.axis_slots.Z.axis.unit ?? "") != "" ?
                       concat("Reported Z: ",
                       text(machine.axis_slots.Z.axis.value), " ",
@@ -1041,6 +1104,7 @@ variants:
               max_lines: 2
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Bed"
           layout:
             direction: "row"
             align: "center"
@@ -1062,7 +1126,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Z reference unknown"
+              text: "Z reference not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1077,11 +1141,12 @@ variants:
                   ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ?
                   "Z referenced" : (at(machine.homed, ((machine.configured_axes
                   ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") ==
-                  "known_unhomed" ? "Z not referenced" : "Z reference unknown"
+                  "known_unhomed" ? "Z not referenced" : "Z reference not
+                  reported"
               id: "n6"
             -
               kind: "button"
-              text: "Reference axes"
+              text: "Reference"
               layout:
                 height: 42
                 shrink: 0
@@ -1118,8 +1183,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.probe == "triggered" ? "Probe triggered" :
-                  machine.probe == "open" ? "Probe open" : "Probe signal
+                  (machine.probe ?? "") == "triggered" ? "Probe triggered" :
+                  (machine.probe ?? "") == "open" ? "Probe open" : "Probe signal
                   unavailable"
               id: "n8"
             -
@@ -1162,8 +1227,8 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.validity == "known" &&
-                  machine.axis_slots.Z.axis.value != null &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  (machine.axis_slots.Z.axis.value ?? null) != null &&
                   (machine.axis_slots.Z.axis.unit ?? "") != "" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " ", machine.axis_slots.Z.axis.unit) : "Reported Z

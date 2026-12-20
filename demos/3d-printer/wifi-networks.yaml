@@ -61,29 +61,10 @@ root:
             ?? "") == "" && (network.networks.15.ssid ?? "") == "")
           wrap: "word"
         -
-          kind: "text"
-          id: "networks_security_legend"
-          text: "* = secured network"
-          layout: {height: "auto", min_height: 26, shrink: 0}
-          style: {background: "transparent", foreground: "muted", text_role: "body"}
-          visible_when: >-
-            !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
-            && !((network.networks.0.ssid ?? "") == "" &&
-            (network.networks.1.ssid ?? "") == "" && (network.networks.2.ssid ??
-            "") == "" && (network.networks.3.ssid ?? "") == "" &&
-            (network.networks.4.ssid ?? "") == "" && (network.networks.5.ssid ??
-            "") == "" && (network.networks.6.ssid ?? "") == "" &&
-            (network.networks.7.ssid ?? "") == "" && (network.networks.8.ssid ??
-            "") == "" && (network.networks.9.ssid ?? "") == "" &&
-            (network.networks.10.ssid ?? "") == "" && (network.networks.11.ssid
-            ?? "") == "" && (network.networks.12.ssid ?? "") == "" &&
-            (network.networks.13.ssid ?? "") == "" && (network.networks.14.ssid
-            ?? "") == "" && (network.networks.15.ssid ?? "") == "")
-        -
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -96,10 +77,12 @@ root:
                   (network.networks.0.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.0.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.0.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_0"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.0.ssid ?? "") != ""
@@ -107,7 +90,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -120,10 +103,12 @@ root:
                   (network.networks.1.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.1.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.1.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_1"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.1.ssid ?? "") != ""
@@ -131,7 +116,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -144,10 +129,12 @@ root:
                   (network.networks.2.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.2.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.2.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_2"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.2.ssid ?? "") != ""
@@ -155,7 +142,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -168,10 +155,12 @@ root:
                   (network.networks.3.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.3.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.3.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_3"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.3.ssid ?? "") != ""
@@ -179,7 +168,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -192,10 +181,12 @@ root:
                   (network.networks.4.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.4.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.4.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_4"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.4.ssid ?? "") != ""
@@ -203,7 +194,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -216,10 +207,12 @@ root:
                   (network.networks.5.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.5.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.5.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_5"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.5.ssid ?? "") != ""
@@ -227,7 +220,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -240,10 +233,12 @@ root:
                   (network.networks.6.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.6.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.6.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_6"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.6.ssid ?? "") != ""
@@ -251,7 +246,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -264,10 +259,12 @@ root:
                   (network.networks.7.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.7.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.7.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_7"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.7.ssid ?? "") != ""
@@ -275,7 +272,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -288,10 +285,12 @@ root:
                   (network.networks.8.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.8.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.8.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_8"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.8.ssid ?? "") != ""
@@ -299,7 +298,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -312,10 +311,12 @@ root:
                   (network.networks.9.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.9.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.9.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_9"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.9.ssid ?? "") != ""
@@ -323,7 +324,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -336,10 +337,12 @@ root:
                   (network.networks.10.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.10.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.10.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_10"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.10.ssid ?? "") != ""
@@ -347,7 +350,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -360,10 +363,12 @@ root:
                   (network.networks.11.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.11.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.11.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_11"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.11.ssid ?? "") != ""
@@ -371,7 +376,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -384,10 +389,12 @@ root:
                   (network.networks.12.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.12.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.12.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_12"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.12.ssid ?? "") != ""
@@ -395,7 +402,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -408,10 +415,12 @@ root:
                   (network.networks.13.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.13.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.13.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_13"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.13.ssid ?? "") != ""
@@ -419,7 +428,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -432,10 +441,12 @@ root:
                   (network.networks.14.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.14.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.14.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_14"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.14.ssid ?? "") != ""
@@ -443,7 +454,7 @@ root:
           kind: "button"
           asset: "icons/wifi.png"
           text: "Network"
-          layout: {height: 76, shrink: 0, max_width: 640}
+          layout: {height: 76, shrink: 0}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
           a11y: {label: "Use this network"}
           events:
@@ -456,10 +467,12 @@ root:
                   (network.networks.15.ssid ?? "") != (settings.wifi.ssid ?? "")
                   || (network.networks.15.secure ?? false) == false
               - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
+              - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.15.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
               - {kind: "back"}
           id: "network_slot_15"
-          wrap: "char"
-          bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
+          wrap: "word"
+          max_lines: 3
+          bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" · secured\" : \" · open\")"}
           visible_when: >-
             !(network.scanning ?? false) && !((network.scan_error ?? "") != "")
             && (network.networks.15.ssid ?? "") != ""
@@ -492,7 +505,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -561,34 +576,10 @@ variants:
                     (network.networks.15.ssid ?? "") == "")
                   wrap: "word"
                 -
-                  kind: "text"
-                  id: "networks_security_legend"
-                  text: "* = secured network"
-                  layout: {height: "auto", min_height: 26, shrink: 0}
-                  style: {background: "transparent", foreground: "muted", text_role: "body"}
-                  visible_when: >-
-                    !(network.scanning ?? false) && !((network.scan_error ?? "")
-                    != "") && !((network.networks.0.ssid ?? "") == "" &&
-                    (network.networks.1.ssid ?? "") == "" &&
-                    (network.networks.2.ssid ?? "") == "" &&
-                    (network.networks.3.ssid ?? "") == "" &&
-                    (network.networks.4.ssid ?? "") == "" &&
-                    (network.networks.5.ssid ?? "") == "" &&
-                    (network.networks.6.ssid ?? "") == "" &&
-                    (network.networks.7.ssid ?? "") == "" &&
-                    (network.networks.8.ssid ?? "") == "" &&
-                    (network.networks.9.ssid ?? "") == "" &&
-                    (network.networks.10.ssid ?? "") == "" &&
-                    (network.networks.11.ssid ?? "") == "" &&
-                    (network.networks.12.ssid ?? "") == "" &&
-                    (network.networks.13.ssid ?? "") == "" &&
-                    (network.networks.14.ssid ?? "") == "" &&
-                    (network.networks.15.ssid ?? "") == "")
-                -
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -602,10 +593,12 @@ variants:
                           ?? "") || (network.networks.0.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.0.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_0"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.0.ssid ?? "") != ""
@@ -613,7 +606,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -627,10 +620,12 @@ variants:
                           ?? "") || (network.networks.1.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.1.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_1"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.1.ssid ?? "") != ""
@@ -638,7 +633,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -652,10 +647,12 @@ variants:
                           ?? "") || (network.networks.2.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.2.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_2"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.2.ssid ?? "") != ""
@@ -663,7 +660,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -677,10 +674,12 @@ variants:
                           ?? "") || (network.networks.3.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.3.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_3"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.3.ssid ?? "") != ""
@@ -688,7 +687,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -702,10 +701,12 @@ variants:
                           ?? "") || (network.networks.4.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.4.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_4"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.4.ssid ?? "") != ""
@@ -713,7 +714,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -727,10 +728,12 @@ variants:
                           ?? "") || (network.networks.5.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.5.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_5"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.5.ssid ?? "") != ""
@@ -738,7 +741,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -752,10 +755,12 @@ variants:
                           ?? "") || (network.networks.6.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.6.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_6"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.6.ssid ?? "") != ""
@@ -763,7 +768,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -777,10 +782,12 @@ variants:
                           ?? "") || (network.networks.7.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.7.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_7"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.7.ssid ?? "") != ""
@@ -788,7 +795,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -802,10 +809,12 @@ variants:
                           ?? "") || (network.networks.8.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.8.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_8"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.8.ssid ?? "") != ""
@@ -813,7 +822,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -827,10 +836,12 @@ variants:
                           ?? "") || (network.networks.9.secure ?? false) ==
                           false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.9.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_9"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.9.ssid ?? "") != ""
@@ -838,7 +849,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -852,10 +863,12 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.10.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.10.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_10"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.10.ssid ?? "") != ""
@@ -863,7 +876,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -877,10 +890,12 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.11.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.11.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_11"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.11.ssid ?? "") != ""
@@ -888,7 +903,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -902,10 +917,12 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.12.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.12.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_12"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.12.ssid ?? "") != ""
@@ -913,7 +930,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -927,10 +944,12 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.13.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.13.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_13"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.13.ssid ?? "") != ""
@@ -938,7 +957,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -952,10 +971,12 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.14.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.14.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_14"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.14.ssid ?? "") != ""
@@ -963,7 +984,7 @@ variants:
                   kind: "button"
                   asset: "icons/wifi.png"
                   text: "Network"
-                  layout: {height: 76, shrink: 0, max_width: 640}
+                  layout: {height: 76, shrink: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
                   a11y: {label: "Use this network"}
                   events:
@@ -977,10 +998,12 @@ variants:
                           (settings.wifi.ssid ?? "") ||
                           (network.networks.15.secure ?? false) == false
                       - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
+                      - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.15.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                       - {kind: "back"}
                   id: "network_slot_15"
-                  wrap: "char"
-                  bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
+                  wrap: "word"
+                  max_lines: 3
+                  bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" · secured\" : \" · open\")"}
                   visible_when: >-
                     !(network.scanning ?? false) && !((network.scan_error ?? "")
                     != "") && (network.networks.15.ssid ?? "") != ""
@@ -1035,19 +1058,7 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "button"
-              asset: "icons/scan.png"
-              text: "Rescan"
-              layout: {height: 32, shrink: 0}
-              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
-              a11y: {label: "Rescan"}
-              events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}
-              id: "networks_rescan"
-              enabled_when: "!(network.scanning ?? false)"
-              extensions:
-                smoothie:font-size: 14
-                smoothie:icon-size: 18
+            - {kind: "button", asset: "icons/scan.png", text: "Rescan", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Rescan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}]}, id: "networks_rescan", enabled_when: "!(network.scanning ?? false)", wrap: "word", max_lines: 2, overflow: "ellipsis"}
             - {kind: "text", id: "networks_header", text: "Scanning for networks…", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, visible_when: "(network.scanning ?? false)"}
             - {kind: "text", id: "networks_error", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Scan failed: \", network.scan_error ?? \"\", \".\")"}, visible_when: "!(network.scanning ?? false) && ((network.scan_error ?? \"\") != \"\")", wrap: "word"}
             -
@@ -1076,30 +1087,6 @@ variants:
                 (network.networks.15.ssid ?? "") == "")
               wrap: "word"
             -
-              kind: "text"
-              id: "networks_security_legend"
-              text: "* = secured network"
-              layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
-              visible_when: >-
-                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
-                "") && !((network.networks.0.ssid ?? "") == "" &&
-                (network.networks.1.ssid ?? "") == "" &&
-                (network.networks.2.ssid ?? "") == "" &&
-                (network.networks.3.ssid ?? "") == "" &&
-                (network.networks.4.ssid ?? "") == "" &&
-                (network.networks.5.ssid ?? "") == "" &&
-                (network.networks.6.ssid ?? "") == "" &&
-                (network.networks.7.ssid ?? "") == "" &&
-                (network.networks.8.ssid ?? "") == "" &&
-                (network.networks.9.ssid ?? "") == "" &&
-                (network.networks.10.ssid ?? "") == "" &&
-                (network.networks.11.ssid ?? "") == "" &&
-                (network.networks.12.ssid ?? "") == "" &&
-                (network.networks.13.ssid ?? "") == "" &&
-                (network.networks.14.ssid ?? "") == "" &&
-                (network.networks.15.ssid ?? "") == "")
-            -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
@@ -1116,13 +1103,16 @@ variants:
                       (network.networks.0.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.0.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.0.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_0"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.0.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1140,13 +1130,16 @@ variants:
                       (network.networks.1.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.1.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.1.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_1"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.1.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1164,13 +1157,16 @@ variants:
                       (network.networks.2.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.2.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.2.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_2"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.2.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1188,13 +1184,16 @@ variants:
                       (network.networks.3.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.3.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.3.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_3"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.3.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1212,13 +1211,16 @@ variants:
                       (network.networks.4.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.4.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.4.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_4"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.4.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1236,13 +1238,16 @@ variants:
                       (network.networks.5.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.5.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.5.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_5"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.5.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1260,13 +1265,16 @@ variants:
                       (network.networks.6.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.6.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.6.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_6"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.6.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1284,13 +1292,16 @@ variants:
                       (network.networks.7.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.7.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.7.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_7"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.7.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1308,13 +1319,16 @@ variants:
                       (network.networks.8.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.8.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.8.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_8"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.8.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1332,13 +1346,16 @@ variants:
                       (network.networks.9.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.9.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.9.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_9"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.9.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1356,13 +1373,16 @@ variants:
                       (network.networks.10.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.10.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.10.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_10"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.10.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1380,13 +1400,16 @@ variants:
                       (network.networks.11.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.11.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.11.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_11"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.11.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1404,13 +1427,16 @@ variants:
                       (network.networks.12.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.12.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.12.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_12"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.12.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1428,13 +1454,16 @@ variants:
                       (network.networks.13.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.13.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.13.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_13"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.13.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1452,13 +1481,16 @@ variants:
                       (network.networks.14.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.14.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.14.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_14"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.14.ssid ?? "") != ""
+              overflow: "ellipsis"
             -
               kind: "button"
               asset: "icons/wifi.png"
@@ -1476,32 +1508,24 @@ variants:
                       (network.networks.15.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.15.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.15.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_15"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.15.ssid ?? "") != ""
+              overflow: "ellipsis"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "compact-15"}
-            -
-              kind: "button"
-              asset: "icons/home.png"
-              text: "Home"
-              layout: {height: 44, shrink: 0, grow: 1, basis: 0}
-              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
-              a11y: {label: "Home"}
-              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
-              id: "compact-16"
-              extensions:
-                smoothie:font-size: 14
-                smoothie:icon-size: 18
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "back"}]}, id: "compact-15", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
@@ -1559,30 +1583,6 @@ variants:
                 (network.networks.15.ssid ?? "") == "")
               wrap: "word"
             -
-              kind: "text"
-              id: "networks_security_legend"
-              text: "* = secured network"
-              layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
-              visible_when: >-
-                !(network.scanning ?? false) && !((network.scan_error ?? "") !=
-                "") && !((network.networks.0.ssid ?? "") == "" &&
-                (network.networks.1.ssid ?? "") == "" &&
-                (network.networks.2.ssid ?? "") == "" &&
-                (network.networks.3.ssid ?? "") == "" &&
-                (network.networks.4.ssid ?? "") == "" &&
-                (network.networks.5.ssid ?? "") == "" &&
-                (network.networks.6.ssid ?? "") == "" &&
-                (network.networks.7.ssid ?? "") == "" &&
-                (network.networks.8.ssid ?? "") == "" &&
-                (network.networks.9.ssid ?? "") == "" &&
-                (network.networks.10.ssid ?? "") == "" &&
-                (network.networks.11.ssid ?? "") == "" &&
-                (network.networks.12.ssid ?? "") == "" &&
-                (network.networks.13.ssid ?? "") == "" &&
-                (network.networks.14.ssid ?? "") == "" &&
-                (network.networks.15.ssid ?? "") == "")
-            -
               kind: "button"
               asset: "icons/wifi.png"
               text: "Network"
@@ -1599,10 +1599,12 @@ variants:
                       (network.networks.0.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.0.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.0.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_0"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.0.ssid ?? "") != ""
@@ -1623,10 +1625,12 @@ variants:
                       (network.networks.1.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.1.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.1.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_1"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.1.ssid ?? "") != ""
@@ -1647,10 +1651,12 @@ variants:
                       (network.networks.2.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.2.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.2.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_2"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.2.ssid ?? "") != ""
@@ -1671,10 +1677,12 @@ variants:
                       (network.networks.3.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.3.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.3.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_3"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.3.ssid ?? "") != ""
@@ -1695,10 +1703,12 @@ variants:
                       (network.networks.4.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.4.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.4.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_4"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.4.ssid ?? "") != ""
@@ -1719,10 +1729,12 @@ variants:
                       (network.networks.5.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.5.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.5.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_5"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.5.ssid ?? "") != ""
@@ -1743,10 +1755,12 @@ variants:
                       (network.networks.6.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.6.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.6.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_6"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.6.ssid ?? "") != ""
@@ -1767,10 +1781,12 @@ variants:
                       (network.networks.7.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.7.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.7.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_7"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.7.ssid ?? "") != ""
@@ -1791,10 +1807,12 @@ variants:
                       (network.networks.8.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.8.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.8.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_8"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.8.ssid ?? "") != ""
@@ -1815,10 +1833,12 @@ variants:
                       (network.networks.9.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.9.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.9.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_9"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.9.ssid ?? "") != ""
@@ -1839,10 +1859,12 @@ variants:
                       (network.networks.10.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.10.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.10.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_10"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.10.ssid ?? "") != ""
@@ -1863,10 +1885,12 @@ variants:
                       (network.networks.11.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.11.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.11.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_11"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.11.ssid ?? "") != ""
@@ -1887,10 +1911,12 @@ variants:
                       (network.networks.12.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.12.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.12.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_12"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.12.ssid ?? "") != ""
@@ -1911,10 +1937,12 @@ variants:
                       (network.networks.13.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.13.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.13.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_13"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.13.ssid ?? "") != ""
@@ -1935,10 +1963,12 @@ variants:
                       (network.networks.14.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.14.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.14.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_14"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.14.ssid ?? "") != ""
@@ -1959,10 +1989,12 @@ variants:
                       (network.networks.15.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.15.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.15.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_15"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.15.ssid ?? "") != ""
@@ -1995,7 +2027,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Device · * = secured", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Wi-Fi networks", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -2059,10 +2091,12 @@ variants:
                       (network.networks.0.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.0.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.0.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_0"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.0.ssid ?? "") != ""
@@ -2083,10 +2117,12 @@ variants:
                       (network.networks.1.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.1.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.1.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_1"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.1.ssid ?? "") != ""
@@ -2107,10 +2143,12 @@ variants:
                       (network.networks.2.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.2.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.2.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_2"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.2.ssid ?? "") != ""
@@ -2131,10 +2169,12 @@ variants:
                       (network.networks.3.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.3.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.3.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_3"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.3.ssid ?? "") != ""
@@ -2155,10 +2195,12 @@ variants:
                       (network.networks.4.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.4.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.4.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_4"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.4.ssid ?? "") != ""
@@ -2179,10 +2221,12 @@ variants:
                       (network.networks.5.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.5.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.5.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_5"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.5.ssid ?? "") != ""
@@ -2203,10 +2247,12 @@ variants:
                       (network.networks.6.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.6.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.6.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_6"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.6.ssid ?? "") != ""
@@ -2227,10 +2273,12 @@ variants:
                       (network.networks.7.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.7.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.7.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_7"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.7.ssid ?? "") != ""
@@ -2251,10 +2299,12 @@ variants:
                       (network.networks.8.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.8.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.8.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_8"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.8.ssid ?? "") != ""
@@ -2275,10 +2325,12 @@ variants:
                       (network.networks.9.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.9.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.9.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_9"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.9.ssid ?? "") != ""
@@ -2299,10 +2351,12 @@ variants:
                       (network.networks.10.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.10.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.10.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_10"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.10.ssid ?? "") != ""
@@ -2323,10 +2377,12 @@ variants:
                       (network.networks.11.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.11.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.11.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_11"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.11.ssid ?? "") != ""
@@ -2347,10 +2403,12 @@ variants:
                       (network.networks.12.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.12.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.12.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_12"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.12.ssid ?? "") != ""
@@ -2371,10 +2429,12 @@ variants:
                       (network.networks.13.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.13.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.13.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_13"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.13.ssid ?? "") != ""
@@ -2395,10 +2455,12 @@ variants:
                       (network.networks.14.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.14.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.14.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_14"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.14.ssid ?? "") != ""
@@ -2419,10 +2481,12 @@ variants:
                       (network.networks.15.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.15.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.15.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_15"
-              wrap: "char"
-              bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
+              wrap: "word"
+              max_lines: 3
+              bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.15.ssid ?? "") != ""
@@ -2467,7 +2531,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Device · * = secured", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Wi-Fi networks", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -2518,10 +2582,12 @@ variants:
                       (network.networks.0.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.0.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.0.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.0.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_0"
               wrap: "word"
-              bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.0.ssid ?? \"\"), \"  \", fmt((network.networks.0.rssi ?? 0), 0), \" dBm\", (network.networks.0.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.0.ssid ?? "") != ""
@@ -2541,10 +2607,12 @@ variants:
                       (network.networks.1.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.1.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.1.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.1.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_1"
               wrap: "word"
-              bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.1.ssid ?? \"\"), \"  \", fmt((network.networks.1.rssi ?? 0), 0), \" dBm\", (network.networks.1.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.1.ssid ?? "") != ""
@@ -2564,10 +2632,12 @@ variants:
                       (network.networks.2.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.2.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.2.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.2.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_2"
               wrap: "word"
-              bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.2.ssid ?? \"\"), \"  \", fmt((network.networks.2.rssi ?? 0), 0), \" dBm\", (network.networks.2.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.2.ssid ?? "") != ""
@@ -2587,10 +2657,12 @@ variants:
                       (network.networks.3.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.3.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.3.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.3.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_3"
               wrap: "word"
-              bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.3.ssid ?? \"\"), \"  \", fmt((network.networks.3.rssi ?? 0), 0), \" dBm\", (network.networks.3.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.3.ssid ?? "") != ""
@@ -2610,10 +2682,12 @@ variants:
                       (network.networks.4.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.4.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.4.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.4.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_4"
               wrap: "word"
-              bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.4.ssid ?? \"\"), \"  \", fmt((network.networks.4.rssi ?? 0), 0), \" dBm\", (network.networks.4.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.4.ssid ?? "") != ""
@@ -2633,10 +2707,12 @@ variants:
                       (network.networks.5.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.5.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.5.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.5.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_5"
               wrap: "word"
-              bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.5.ssid ?? \"\"), \"  \", fmt((network.networks.5.rssi ?? 0), 0), \" dBm\", (network.networks.5.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.5.ssid ?? "") != ""
@@ -2656,10 +2732,12 @@ variants:
                       (network.networks.6.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.6.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.6.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.6.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_6"
               wrap: "word"
-              bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.6.ssid ?? \"\"), \"  \", fmt((network.networks.6.rssi ?? 0), 0), \" dBm\", (network.networks.6.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.6.ssid ?? "") != ""
@@ -2679,10 +2757,12 @@ variants:
                       (network.networks.7.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.7.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.7.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.7.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_7"
               wrap: "word"
-              bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.7.ssid ?? \"\"), \"  \", fmt((network.networks.7.rssi ?? 0), 0), \" dBm\", (network.networks.7.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.7.ssid ?? "") != ""
@@ -2702,10 +2782,12 @@ variants:
                       (network.networks.8.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.8.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.8.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.8.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_8"
               wrap: "word"
-              bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.8.ssid ?? \"\"), \"  \", fmt((network.networks.8.rssi ?? 0), 0), \" dBm\", (network.networks.8.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.8.ssid ?? "") != ""
@@ -2725,10 +2807,12 @@ variants:
                       (network.networks.9.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.9.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.9.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.9.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_9"
               wrap: "word"
-              bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.9.ssid ?? \"\"), \"  \", fmt((network.networks.9.rssi ?? 0), 0), \" dBm\", (network.networks.9.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.9.ssid ?? "") != ""
@@ -2748,10 +2832,12 @@ variants:
                       (network.networks.10.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.10.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.10.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.10.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_10"
               wrap: "word"
-              bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.10.ssid ?? \"\"), \"  \", fmt((network.networks.10.rssi ?? 0), 0), \" dBm\", (network.networks.10.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.10.ssid ?? "") != ""
@@ -2771,10 +2857,12 @@ variants:
                       (network.networks.11.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.11.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.11.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.11.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_11"
               wrap: "word"
-              bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.11.ssid ?? \"\"), \"  \", fmt((network.networks.11.rssi ?? 0), 0), \" dBm\", (network.networks.11.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.11.ssid ?? "") != ""
@@ -2794,10 +2882,12 @@ variants:
                       (network.networks.12.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.12.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.12.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.12.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_12"
               wrap: "word"
-              bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.12.ssid ?? \"\"), \"  \", fmt((network.networks.12.rssi ?? 0), 0), \" dBm\", (network.networks.12.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.12.ssid ?? "") != ""
@@ -2817,10 +2907,12 @@ variants:
                       (network.networks.13.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.13.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.13.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.13.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_13"
               wrap: "word"
-              bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.13.ssid ?? \"\"), \"  \", fmt((network.networks.13.rssi ?? 0), 0), \" dBm\", (network.networks.13.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.13.ssid ?? "") != ""
@@ -2840,10 +2932,12 @@ variants:
                       (network.networks.14.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.14.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.14.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.14.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_14"
               wrap: "word"
-              bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.14.ssid ?? \"\"), \"  \", fmt((network.networks.14.rssi ?? 0), 0), \" dBm\", (network.networks.14.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.14.ssid ?? "") != ""
@@ -2863,10 +2957,12 @@ variants:
                       (network.networks.15.ssid ?? "") != (settings.wifi.ssid ??
                       "") || (network.networks.15.secure ?? false) == false
                   - {kind: "set_setting", key: "wifi.ssid", value_expr: "(network.networks.15.ssid ?? \"\")"}
+                  - {kind: "set_state", scope: "session", key: "return_focus", value: {expr: "(network.networks.15.secure ?? false) ? \"wifi_password\" : \"wifi_connect\""}}
                   - {kind: "back"}
               id: "network_slot_15"
               wrap: "word"
-              bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" *\" : \"\")"}
+              max_lines: 3
+              bindings: {text: "concat((network.networks.15.ssid ?? \"\"), \"  \", fmt((network.networks.15.rssi ?? 0), 0), \" dBm\", (network.networks.15.secure ?? false) ? \" · secured\" : \" · open\")"}
               visible_when: >-
                 !(network.scanning ?? false) && !((network.scan_error ?? "") !=
                 "") && (network.networks.15.ssid ?? "") != ""
@@ -2887,3 +2983,4 @@ variants:
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}
+  smoothie-control:simulated-print: true

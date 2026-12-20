@@ -25,6 +25,10 @@ root:
       id: "shared_title"
       text: "Interfaces"
       text_align: "center"
+      a11y:
+        label: "Panel settings · Interfaces"
+      max_lines: 1
+      overflow: "ellipsis"
       layout:
         height: 28
         shrink: 0
@@ -32,6 +36,58 @@ root:
         background: "transparent"
         foreground: "foreground"
         text_role: "tiny_title"
+      bindings:
+        text: >-
+          (settings.interfaces.loading ?? "") != "" ? concat("Loading ",
+          ((settings.interfaces.entries.0.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.0.title ?? "") != "" ?
+          settings.interfaces.entries.0.title :
+          ((settings.interfaces.entries.1.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.1.title ?? "") != "" ?
+          settings.interfaces.entries.1.title :
+          ((settings.interfaces.entries.2.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.2.title ?? "") != "" ?
+          settings.interfaces.entries.2.title :
+          ((settings.interfaces.entries.3.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.3.title ?? "") != "" ?
+          settings.interfaces.entries.3.title :
+          ((settings.interfaces.entries.4.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.4.title ?? "") != "" ?
+          settings.interfaces.entries.4.title :
+          ((settings.interfaces.entries.5.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.5.title ?? "") != "" ?
+          settings.interfaces.entries.5.title :
+          ((settings.interfaces.entries.6.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.6.title ?? "") != "" ?
+          settings.interfaces.entries.6.title :
+          ((settings.interfaces.entries.7.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.7.title ?? "") != "" ?
+          settings.interfaces.entries.7.title :
+          ((settings.interfaces.entries.8.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.8.title ?? "") != "" ?
+          settings.interfaces.entries.8.title :
+          ((settings.interfaces.entries.9.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.9.title ?? "") != "" ?
+          settings.interfaces.entries.9.title :
+          ((settings.interfaces.entries.10.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.10.title ?? "") != "" ?
+          settings.interfaces.entries.10.title :
+          ((settings.interfaces.entries.11.id ?? "") ==
+          (settings.interfaces.loading ?? "") &&
+          (settings.interfaces.entries.11.title ?? "") != "" ?
+          settings.interfaces.entries.11.title : (settings.interfaces.loading ??
+          ""))))))))))))), "…") : "Interfaces"
     -
       kind: "container"
       id: "shared_interfaces"
@@ -113,7 +169,11 @@ root:
           visible_when: >-
             0 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.0.id ?? "") != "" &&
-            (settings.interfaces.entries.0.description ?? "") != ""
+            (settings.interfaces.entries.0.description ?? "") != "" &&
+            settings.interfaces.entries.0.description !=
+            ((settings.interfaces.entries.0.title ?? "") == "" ?
+            settings.interfaces.entries.0.id :
+            settings.interfaces.entries.0.title)
           bindings:
             text: "settings.interfaces.entries.0.description ?? \"\""
           wrap: "word"
@@ -129,7 +189,10 @@ root:
           text: ""
           visible_when: >-
             0 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.0.id ?? "") != ""
+            (settings.interfaces.entries.0.id ?? "") != "" &&
+            (((settings.interfaces.entries.0.title ?? "") != "" &&
+            (settings.interfaces.entries.1.title ?? "") ==
+            settings.interfaces.entries.0.title))
           bindings:
             text: "settings.interfaces.entries.0.id ?? \"\""
           wrap: "char"
@@ -179,7 +242,11 @@ root:
           visible_when: >-
             1 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.1.id ?? "") != "" &&
-            (settings.interfaces.entries.1.description ?? "") != ""
+            (settings.interfaces.entries.1.description ?? "") != "" &&
+            settings.interfaces.entries.1.description !=
+            ((settings.interfaces.entries.1.title ?? "") == "" ?
+            settings.interfaces.entries.1.id :
+            settings.interfaces.entries.1.title)
           bindings:
             text: "settings.interfaces.entries.1.description ?? \"\""
           wrap: "word"
@@ -195,7 +262,13 @@ root:
           text: ""
           visible_when: >-
             1 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.1.id ?? "") != ""
+            (settings.interfaces.entries.1.id ?? "") != "" &&
+            (((settings.interfaces.entries.1.title ?? "") != "" &&
+            (settings.interfaces.entries.0.title ?? "") ==
+            settings.interfaces.entries.1.title) ||
+            ((settings.interfaces.entries.1.title ?? "") != "" &&
+            (settings.interfaces.entries.2.title ?? "") ==
+            settings.interfaces.entries.1.title))
           bindings:
             text: "settings.interfaces.entries.1.id ?? \"\""
           wrap: "char"
@@ -245,7 +318,11 @@ root:
           visible_when: >-
             2 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.2.id ?? "") != "" &&
-            (settings.interfaces.entries.2.description ?? "") != ""
+            (settings.interfaces.entries.2.description ?? "") != "" &&
+            settings.interfaces.entries.2.description !=
+            ((settings.interfaces.entries.2.title ?? "") == "" ?
+            settings.interfaces.entries.2.id :
+            settings.interfaces.entries.2.title)
           bindings:
             text: "settings.interfaces.entries.2.description ?? \"\""
           wrap: "word"
@@ -261,7 +338,13 @@ root:
           text: ""
           visible_when: >-
             2 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.2.id ?? "") != ""
+            (settings.interfaces.entries.2.id ?? "") != "" &&
+            (((settings.interfaces.entries.2.title ?? "") != "" &&
+            (settings.interfaces.entries.1.title ?? "") ==
+            settings.interfaces.entries.2.title) ||
+            ((settings.interfaces.entries.2.title ?? "") != "" &&
+            (settings.interfaces.entries.3.title ?? "") ==
+            settings.interfaces.entries.2.title))
           bindings:
             text: "settings.interfaces.entries.2.id ?? \"\""
           wrap: "char"
@@ -311,7 +394,11 @@ root:
           visible_when: >-
             3 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.3.id ?? "") != "" &&
-            (settings.interfaces.entries.3.description ?? "") != ""
+            (settings.interfaces.entries.3.description ?? "") != "" &&
+            settings.interfaces.entries.3.description !=
+            ((settings.interfaces.entries.3.title ?? "") == "" ?
+            settings.interfaces.entries.3.id :
+            settings.interfaces.entries.3.title)
           bindings:
             text: "settings.interfaces.entries.3.description ?? \"\""
           wrap: "word"
@@ -327,7 +414,13 @@ root:
           text: ""
           visible_when: >-
             3 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.3.id ?? "") != ""
+            (settings.interfaces.entries.3.id ?? "") != "" &&
+            (((settings.interfaces.entries.3.title ?? "") != "" &&
+            (settings.interfaces.entries.2.title ?? "") ==
+            settings.interfaces.entries.3.title) ||
+            ((settings.interfaces.entries.3.title ?? "") != "" &&
+            (settings.interfaces.entries.4.title ?? "") ==
+            settings.interfaces.entries.3.title))
           bindings:
             text: "settings.interfaces.entries.3.id ?? \"\""
           wrap: "char"
@@ -377,7 +470,11 @@ root:
           visible_when: >-
             4 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.4.id ?? "") != "" &&
-            (settings.interfaces.entries.4.description ?? "") != ""
+            (settings.interfaces.entries.4.description ?? "") != "" &&
+            settings.interfaces.entries.4.description !=
+            ((settings.interfaces.entries.4.title ?? "") == "" ?
+            settings.interfaces.entries.4.id :
+            settings.interfaces.entries.4.title)
           bindings:
             text: "settings.interfaces.entries.4.description ?? \"\""
           wrap: "word"
@@ -393,7 +490,13 @@ root:
           text: ""
           visible_when: >-
             4 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.4.id ?? "") != ""
+            (settings.interfaces.entries.4.id ?? "") != "" &&
+            (((settings.interfaces.entries.4.title ?? "") != "" &&
+            (settings.interfaces.entries.3.title ?? "") ==
+            settings.interfaces.entries.4.title) ||
+            ((settings.interfaces.entries.4.title ?? "") != "" &&
+            (settings.interfaces.entries.5.title ?? "") ==
+            settings.interfaces.entries.4.title))
           bindings:
             text: "settings.interfaces.entries.4.id ?? \"\""
           wrap: "char"
@@ -443,7 +546,11 @@ root:
           visible_when: >-
             5 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.5.id ?? "") != "" &&
-            (settings.interfaces.entries.5.description ?? "") != ""
+            (settings.interfaces.entries.5.description ?? "") != "" &&
+            settings.interfaces.entries.5.description !=
+            ((settings.interfaces.entries.5.title ?? "") == "" ?
+            settings.interfaces.entries.5.id :
+            settings.interfaces.entries.5.title)
           bindings:
             text: "settings.interfaces.entries.5.description ?? \"\""
           wrap: "word"
@@ -459,7 +566,13 @@ root:
           text: ""
           visible_when: >-
             5 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.5.id ?? "") != ""
+            (settings.interfaces.entries.5.id ?? "") != "" &&
+            (((settings.interfaces.entries.5.title ?? "") != "" &&
+            (settings.interfaces.entries.4.title ?? "") ==
+            settings.interfaces.entries.5.title) ||
+            ((settings.interfaces.entries.5.title ?? "") != "" &&
+            (settings.interfaces.entries.6.title ?? "") ==
+            settings.interfaces.entries.5.title))
           bindings:
             text: "settings.interfaces.entries.5.id ?? \"\""
           wrap: "char"
@@ -509,7 +622,11 @@ root:
           visible_when: >-
             6 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.6.id ?? "") != "" &&
-            (settings.interfaces.entries.6.description ?? "") != ""
+            (settings.interfaces.entries.6.description ?? "") != "" &&
+            settings.interfaces.entries.6.description !=
+            ((settings.interfaces.entries.6.title ?? "") == "" ?
+            settings.interfaces.entries.6.id :
+            settings.interfaces.entries.6.title)
           bindings:
             text: "settings.interfaces.entries.6.description ?? \"\""
           wrap: "word"
@@ -525,7 +642,13 @@ root:
           text: ""
           visible_when: >-
             6 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.6.id ?? "") != ""
+            (settings.interfaces.entries.6.id ?? "") != "" &&
+            (((settings.interfaces.entries.6.title ?? "") != "" &&
+            (settings.interfaces.entries.5.title ?? "") ==
+            settings.interfaces.entries.6.title) ||
+            ((settings.interfaces.entries.6.title ?? "") != "" &&
+            (settings.interfaces.entries.7.title ?? "") ==
+            settings.interfaces.entries.6.title))
           bindings:
             text: "settings.interfaces.entries.6.id ?? \"\""
           wrap: "char"
@@ -575,7 +698,11 @@ root:
           visible_when: >-
             7 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.7.id ?? "") != "" &&
-            (settings.interfaces.entries.7.description ?? "") != ""
+            (settings.interfaces.entries.7.description ?? "") != "" &&
+            settings.interfaces.entries.7.description !=
+            ((settings.interfaces.entries.7.title ?? "") == "" ?
+            settings.interfaces.entries.7.id :
+            settings.interfaces.entries.7.title)
           bindings:
             text: "settings.interfaces.entries.7.description ?? \"\""
           wrap: "word"
@@ -591,7 +718,13 @@ root:
           text: ""
           visible_when: >-
             7 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.7.id ?? "") != ""
+            (settings.interfaces.entries.7.id ?? "") != "" &&
+            (((settings.interfaces.entries.7.title ?? "") != "" &&
+            (settings.interfaces.entries.6.title ?? "") ==
+            settings.interfaces.entries.7.title) ||
+            ((settings.interfaces.entries.7.title ?? "") != "" &&
+            (settings.interfaces.entries.8.title ?? "") ==
+            settings.interfaces.entries.7.title))
           bindings:
             text: "settings.interfaces.entries.7.id ?? \"\""
           wrap: "char"
@@ -641,7 +774,11 @@ root:
           visible_when: >-
             8 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.8.id ?? "") != "" &&
-            (settings.interfaces.entries.8.description ?? "") != ""
+            (settings.interfaces.entries.8.description ?? "") != "" &&
+            settings.interfaces.entries.8.description !=
+            ((settings.interfaces.entries.8.title ?? "") == "" ?
+            settings.interfaces.entries.8.id :
+            settings.interfaces.entries.8.title)
           bindings:
             text: "settings.interfaces.entries.8.description ?? \"\""
           wrap: "word"
@@ -657,7 +794,13 @@ root:
           text: ""
           visible_when: >-
             8 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.8.id ?? "") != ""
+            (settings.interfaces.entries.8.id ?? "") != "" &&
+            (((settings.interfaces.entries.8.title ?? "") != "" &&
+            (settings.interfaces.entries.7.title ?? "") ==
+            settings.interfaces.entries.8.title) ||
+            ((settings.interfaces.entries.8.title ?? "") != "" &&
+            (settings.interfaces.entries.9.title ?? "") ==
+            settings.interfaces.entries.8.title))
           bindings:
             text: "settings.interfaces.entries.8.id ?? \"\""
           wrap: "char"
@@ -707,7 +850,11 @@ root:
           visible_when: >-
             9 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.9.id ?? "") != "" &&
-            (settings.interfaces.entries.9.description ?? "") != ""
+            (settings.interfaces.entries.9.description ?? "") != "" &&
+            settings.interfaces.entries.9.description !=
+            ((settings.interfaces.entries.9.title ?? "") == "" ?
+            settings.interfaces.entries.9.id :
+            settings.interfaces.entries.9.title)
           bindings:
             text: "settings.interfaces.entries.9.description ?? \"\""
           wrap: "word"
@@ -723,7 +870,13 @@ root:
           text: ""
           visible_when: >-
             9 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.9.id ?? "") != ""
+            (settings.interfaces.entries.9.id ?? "") != "" &&
+            (((settings.interfaces.entries.9.title ?? "") != "" &&
+            (settings.interfaces.entries.8.title ?? "") ==
+            settings.interfaces.entries.9.title) ||
+            ((settings.interfaces.entries.9.title ?? "") != "" &&
+            (settings.interfaces.entries.10.title ?? "") ==
+            settings.interfaces.entries.9.title))
           bindings:
             text: "settings.interfaces.entries.9.id ?? \"\""
           wrap: "char"
@@ -773,7 +926,11 @@ root:
           visible_when: >-
             10 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.10.id ?? "") != "" &&
-            (settings.interfaces.entries.10.description ?? "") != ""
+            (settings.interfaces.entries.10.description ?? "") != "" &&
+            settings.interfaces.entries.10.description !=
+            ((settings.interfaces.entries.10.title ?? "") == "" ?
+            settings.interfaces.entries.10.id :
+            settings.interfaces.entries.10.title)
           bindings:
             text: "settings.interfaces.entries.10.description ?? \"\""
           wrap: "word"
@@ -789,7 +946,13 @@ root:
           text: ""
           visible_when: >-
             10 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.10.id ?? "") != ""
+            (settings.interfaces.entries.10.id ?? "") != "" &&
+            (((settings.interfaces.entries.10.title ?? "") != "" &&
+            (settings.interfaces.entries.9.title ?? "") ==
+            settings.interfaces.entries.10.title) ||
+            ((settings.interfaces.entries.10.title ?? "") != "" &&
+            (settings.interfaces.entries.11.title ?? "") ==
+            settings.interfaces.entries.10.title))
           bindings:
             text: "settings.interfaces.entries.10.id ?? \"\""
           wrap: "char"
@@ -839,7 +1002,11 @@ root:
           visible_when: >-
             11 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.11.id ?? "") != "" &&
-            (settings.interfaces.entries.11.description ?? "") != ""
+            (settings.interfaces.entries.11.description ?? "") != "" &&
+            settings.interfaces.entries.11.description !=
+            ((settings.interfaces.entries.11.title ?? "") == "" ?
+            settings.interfaces.entries.11.id :
+            settings.interfaces.entries.11.title)
           bindings:
             text: "settings.interfaces.entries.11.description ?? \"\""
           wrap: "word"
@@ -855,7 +1022,13 @@ root:
           text: ""
           visible_when: >-
             11 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.11.id ?? "") != ""
+            (settings.interfaces.entries.11.id ?? "") != "" &&
+            (((settings.interfaces.entries.11.title ?? "") != "" &&
+            (settings.interfaces.entries.10.title ?? "") ==
+            settings.interfaces.entries.11.title) ||
+            ((settings.interfaces.entries.11.title ?? "") != "" &&
+            (settings.interfaces.entries.12.title ?? "") ==
+            settings.interfaces.entries.11.title))
           bindings:
             text: "settings.interfaces.entries.11.id ?? \"\""
           wrap: "char"
@@ -905,7 +1078,11 @@ root:
           visible_when: >-
             12 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.12.id ?? "") != "" &&
-            (settings.interfaces.entries.12.description ?? "") != ""
+            (settings.interfaces.entries.12.description ?? "") != "" &&
+            settings.interfaces.entries.12.description !=
+            ((settings.interfaces.entries.12.title ?? "") == "" ?
+            settings.interfaces.entries.12.id :
+            settings.interfaces.entries.12.title)
           bindings:
             text: "settings.interfaces.entries.12.description ?? \"\""
           wrap: "word"
@@ -921,7 +1098,13 @@ root:
           text: ""
           visible_when: >-
             12 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.12.id ?? "") != ""
+            (settings.interfaces.entries.12.id ?? "") != "" &&
+            (((settings.interfaces.entries.12.title ?? "") != "" &&
+            (settings.interfaces.entries.11.title ?? "") ==
+            settings.interfaces.entries.12.title) ||
+            ((settings.interfaces.entries.12.title ?? "") != "" &&
+            (settings.interfaces.entries.13.title ?? "") ==
+            settings.interfaces.entries.12.title))
           bindings:
             text: "settings.interfaces.entries.12.id ?? \"\""
           wrap: "char"
@@ -971,7 +1154,11 @@ root:
           visible_when: >-
             13 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.13.id ?? "") != "" &&
-            (settings.interfaces.entries.13.description ?? "") != ""
+            (settings.interfaces.entries.13.description ?? "") != "" &&
+            settings.interfaces.entries.13.description !=
+            ((settings.interfaces.entries.13.title ?? "") == "" ?
+            settings.interfaces.entries.13.id :
+            settings.interfaces.entries.13.title)
           bindings:
             text: "settings.interfaces.entries.13.description ?? \"\""
           wrap: "word"
@@ -987,7 +1174,13 @@ root:
           text: ""
           visible_when: >-
             13 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.13.id ?? "") != ""
+            (settings.interfaces.entries.13.id ?? "") != "" &&
+            (((settings.interfaces.entries.13.title ?? "") != "" &&
+            (settings.interfaces.entries.12.title ?? "") ==
+            settings.interfaces.entries.13.title) ||
+            ((settings.interfaces.entries.13.title ?? "") != "" &&
+            (settings.interfaces.entries.14.title ?? "") ==
+            settings.interfaces.entries.13.title))
           bindings:
             text: "settings.interfaces.entries.13.id ?? \"\""
           wrap: "char"
@@ -1037,7 +1230,11 @@ root:
           visible_when: >-
             14 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.14.id ?? "") != "" &&
-            (settings.interfaces.entries.14.description ?? "") != ""
+            (settings.interfaces.entries.14.description ?? "") != "" &&
+            settings.interfaces.entries.14.description !=
+            ((settings.interfaces.entries.14.title ?? "") == "" ?
+            settings.interfaces.entries.14.id :
+            settings.interfaces.entries.14.title)
           bindings:
             text: "settings.interfaces.entries.14.description ?? \"\""
           wrap: "word"
@@ -1053,7 +1250,13 @@ root:
           text: ""
           visible_when: >-
             14 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.14.id ?? "") != ""
+            (settings.interfaces.entries.14.id ?? "") != "" &&
+            (((settings.interfaces.entries.14.title ?? "") != "" &&
+            (settings.interfaces.entries.13.title ?? "") ==
+            settings.interfaces.entries.14.title) ||
+            ((settings.interfaces.entries.14.title ?? "") != "" &&
+            (settings.interfaces.entries.15.title ?? "") ==
+            settings.interfaces.entries.14.title))
           bindings:
             text: "settings.interfaces.entries.14.id ?? \"\""
           wrap: "char"
@@ -1103,7 +1306,11 @@ root:
           visible_when: >-
             15 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.15.id ?? "") != "" &&
-            (settings.interfaces.entries.15.description ?? "") != ""
+            (settings.interfaces.entries.15.description ?? "") != "" &&
+            settings.interfaces.entries.15.description !=
+            ((settings.interfaces.entries.15.title ?? "") == "" ?
+            settings.interfaces.entries.15.id :
+            settings.interfaces.entries.15.title)
           bindings:
             text: "settings.interfaces.entries.15.description ?? \"\""
           wrap: "word"
@@ -1119,7 +1326,13 @@ root:
           text: ""
           visible_when: >-
             15 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.15.id ?? "") != ""
+            (settings.interfaces.entries.15.id ?? "") != "" &&
+            (((settings.interfaces.entries.15.title ?? "") != "" &&
+            (settings.interfaces.entries.14.title ?? "") ==
+            settings.interfaces.entries.15.title) ||
+            ((settings.interfaces.entries.15.title ?? "") != "" &&
+            (settings.interfaces.entries.16.title ?? "") ==
+            settings.interfaces.entries.15.title))
           bindings:
             text: "settings.interfaces.entries.15.id ?? \"\""
           wrap: "char"
@@ -1169,7 +1382,11 @@ root:
           visible_when: >-
             16 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.16.id ?? "") != "" &&
-            (settings.interfaces.entries.16.description ?? "") != ""
+            (settings.interfaces.entries.16.description ?? "") != "" &&
+            settings.interfaces.entries.16.description !=
+            ((settings.interfaces.entries.16.title ?? "") == "" ?
+            settings.interfaces.entries.16.id :
+            settings.interfaces.entries.16.title)
           bindings:
             text: "settings.interfaces.entries.16.description ?? \"\""
           wrap: "word"
@@ -1185,7 +1402,13 @@ root:
           text: ""
           visible_when: >-
             16 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.16.id ?? "") != ""
+            (settings.interfaces.entries.16.id ?? "") != "" &&
+            (((settings.interfaces.entries.16.title ?? "") != "" &&
+            (settings.interfaces.entries.15.title ?? "") ==
+            settings.interfaces.entries.16.title) ||
+            ((settings.interfaces.entries.16.title ?? "") != "" &&
+            (settings.interfaces.entries.17.title ?? "") ==
+            settings.interfaces.entries.16.title))
           bindings:
             text: "settings.interfaces.entries.16.id ?? \"\""
           wrap: "char"
@@ -1235,7 +1458,11 @@ root:
           visible_when: >-
             17 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.17.id ?? "") != "" &&
-            (settings.interfaces.entries.17.description ?? "") != ""
+            (settings.interfaces.entries.17.description ?? "") != "" &&
+            settings.interfaces.entries.17.description !=
+            ((settings.interfaces.entries.17.title ?? "") == "" ?
+            settings.interfaces.entries.17.id :
+            settings.interfaces.entries.17.title)
           bindings:
             text: "settings.interfaces.entries.17.description ?? \"\""
           wrap: "word"
@@ -1251,7 +1478,13 @@ root:
           text: ""
           visible_when: >-
             17 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.17.id ?? "") != ""
+            (settings.interfaces.entries.17.id ?? "") != "" &&
+            (((settings.interfaces.entries.17.title ?? "") != "" &&
+            (settings.interfaces.entries.16.title ?? "") ==
+            settings.interfaces.entries.17.title) ||
+            ((settings.interfaces.entries.17.title ?? "") != "" &&
+            (settings.interfaces.entries.18.title ?? "") ==
+            settings.interfaces.entries.17.title))
           bindings:
             text: "settings.interfaces.entries.17.id ?? \"\""
           wrap: "char"
@@ -1301,7 +1534,11 @@ root:
           visible_when: >-
             18 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.18.id ?? "") != "" &&
-            (settings.interfaces.entries.18.description ?? "") != ""
+            (settings.interfaces.entries.18.description ?? "") != "" &&
+            settings.interfaces.entries.18.description !=
+            ((settings.interfaces.entries.18.title ?? "") == "" ?
+            settings.interfaces.entries.18.id :
+            settings.interfaces.entries.18.title)
           bindings:
             text: "settings.interfaces.entries.18.description ?? \"\""
           wrap: "word"
@@ -1317,7 +1554,13 @@ root:
           text: ""
           visible_when: >-
             18 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.18.id ?? "") != ""
+            (settings.interfaces.entries.18.id ?? "") != "" &&
+            (((settings.interfaces.entries.18.title ?? "") != "" &&
+            (settings.interfaces.entries.17.title ?? "") ==
+            settings.interfaces.entries.18.title) ||
+            ((settings.interfaces.entries.18.title ?? "") != "" &&
+            (settings.interfaces.entries.19.title ?? "") ==
+            settings.interfaces.entries.18.title))
           bindings:
             text: "settings.interfaces.entries.18.id ?? \"\""
           wrap: "char"
@@ -1367,7 +1610,11 @@ root:
           visible_when: >-
             19 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.19.id ?? "") != "" &&
-            (settings.interfaces.entries.19.description ?? "") != ""
+            (settings.interfaces.entries.19.description ?? "") != "" &&
+            settings.interfaces.entries.19.description !=
+            ((settings.interfaces.entries.19.title ?? "") == "" ?
+            settings.interfaces.entries.19.id :
+            settings.interfaces.entries.19.title)
           bindings:
             text: "settings.interfaces.entries.19.description ?? \"\""
           wrap: "word"
@@ -1383,7 +1630,13 @@ root:
           text: ""
           visible_when: >-
             19 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.19.id ?? "") != ""
+            (settings.interfaces.entries.19.id ?? "") != "" &&
+            (((settings.interfaces.entries.19.title ?? "") != "" &&
+            (settings.interfaces.entries.18.title ?? "") ==
+            settings.interfaces.entries.19.title) ||
+            ((settings.interfaces.entries.19.title ?? "") != "" &&
+            (settings.interfaces.entries.20.title ?? "") ==
+            settings.interfaces.entries.19.title))
           bindings:
             text: "settings.interfaces.entries.19.id ?? \"\""
           wrap: "char"
@@ -1433,7 +1686,11 @@ root:
           visible_when: >-
             20 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.20.id ?? "") != "" &&
-            (settings.interfaces.entries.20.description ?? "") != ""
+            (settings.interfaces.entries.20.description ?? "") != "" &&
+            settings.interfaces.entries.20.description !=
+            ((settings.interfaces.entries.20.title ?? "") == "" ?
+            settings.interfaces.entries.20.id :
+            settings.interfaces.entries.20.title)
           bindings:
             text: "settings.interfaces.entries.20.description ?? \"\""
           wrap: "word"
@@ -1449,7 +1706,13 @@ root:
           text: ""
           visible_when: >-
             20 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.20.id ?? "") != ""
+            (settings.interfaces.entries.20.id ?? "") != "" &&
+            (((settings.interfaces.entries.20.title ?? "") != "" &&
+            (settings.interfaces.entries.19.title ?? "") ==
+            settings.interfaces.entries.20.title) ||
+            ((settings.interfaces.entries.20.title ?? "") != "" &&
+            (settings.interfaces.entries.21.title ?? "") ==
+            settings.interfaces.entries.20.title))
           bindings:
             text: "settings.interfaces.entries.20.id ?? \"\""
           wrap: "char"
@@ -1499,7 +1762,11 @@ root:
           visible_when: >-
             21 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.21.id ?? "") != "" &&
-            (settings.interfaces.entries.21.description ?? "") != ""
+            (settings.interfaces.entries.21.description ?? "") != "" &&
+            settings.interfaces.entries.21.description !=
+            ((settings.interfaces.entries.21.title ?? "") == "" ?
+            settings.interfaces.entries.21.id :
+            settings.interfaces.entries.21.title)
           bindings:
             text: "settings.interfaces.entries.21.description ?? \"\""
           wrap: "word"
@@ -1515,7 +1782,13 @@ root:
           text: ""
           visible_when: >-
             21 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.21.id ?? "") != ""
+            (settings.interfaces.entries.21.id ?? "") != "" &&
+            (((settings.interfaces.entries.21.title ?? "") != "" &&
+            (settings.interfaces.entries.20.title ?? "") ==
+            settings.interfaces.entries.21.title) ||
+            ((settings.interfaces.entries.21.title ?? "") != "" &&
+            (settings.interfaces.entries.22.title ?? "") ==
+            settings.interfaces.entries.21.title))
           bindings:
             text: "settings.interfaces.entries.21.id ?? \"\""
           wrap: "char"
@@ -1565,7 +1838,11 @@ root:
           visible_when: >-
             22 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.22.id ?? "") != "" &&
-            (settings.interfaces.entries.22.description ?? "") != ""
+            (settings.interfaces.entries.22.description ?? "") != "" &&
+            settings.interfaces.entries.22.description !=
+            ((settings.interfaces.entries.22.title ?? "") == "" ?
+            settings.interfaces.entries.22.id :
+            settings.interfaces.entries.22.title)
           bindings:
             text: "settings.interfaces.entries.22.description ?? \"\""
           wrap: "word"
@@ -1581,7 +1858,13 @@ root:
           text: ""
           visible_when: >-
             22 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.22.id ?? "") != ""
+            (settings.interfaces.entries.22.id ?? "") != "" &&
+            (((settings.interfaces.entries.22.title ?? "") != "" &&
+            (settings.interfaces.entries.21.title ?? "") ==
+            settings.interfaces.entries.22.title) ||
+            ((settings.interfaces.entries.22.title ?? "") != "" &&
+            (settings.interfaces.entries.23.title ?? "") ==
+            settings.interfaces.entries.22.title))
           bindings:
             text: "settings.interfaces.entries.22.id ?? \"\""
           wrap: "char"
@@ -1631,7 +1914,11 @@ root:
           visible_when: >-
             23 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.23.id ?? "") != "" &&
-            (settings.interfaces.entries.23.description ?? "") != ""
+            (settings.interfaces.entries.23.description ?? "") != "" &&
+            settings.interfaces.entries.23.description !=
+            ((settings.interfaces.entries.23.title ?? "") == "" ?
+            settings.interfaces.entries.23.id :
+            settings.interfaces.entries.23.title)
           bindings:
             text: "settings.interfaces.entries.23.description ?? \"\""
           wrap: "word"
@@ -1647,7 +1934,13 @@ root:
           text: ""
           visible_when: >-
             23 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.23.id ?? "") != ""
+            (settings.interfaces.entries.23.id ?? "") != "" &&
+            (((settings.interfaces.entries.23.title ?? "") != "" &&
+            (settings.interfaces.entries.22.title ?? "") ==
+            settings.interfaces.entries.23.title) ||
+            ((settings.interfaces.entries.23.title ?? "") != "" &&
+            (settings.interfaces.entries.24.title ?? "") ==
+            settings.interfaces.entries.23.title))
           bindings:
             text: "settings.interfaces.entries.23.id ?? \"\""
           wrap: "char"
@@ -1697,7 +1990,11 @@ root:
           visible_when: >-
             24 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.24.id ?? "") != "" &&
-            (settings.interfaces.entries.24.description ?? "") != ""
+            (settings.interfaces.entries.24.description ?? "") != "" &&
+            settings.interfaces.entries.24.description !=
+            ((settings.interfaces.entries.24.title ?? "") == "" ?
+            settings.interfaces.entries.24.id :
+            settings.interfaces.entries.24.title)
           bindings:
             text: "settings.interfaces.entries.24.description ?? \"\""
           wrap: "word"
@@ -1713,7 +2010,13 @@ root:
           text: ""
           visible_when: >-
             24 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.24.id ?? "") != ""
+            (settings.interfaces.entries.24.id ?? "") != "" &&
+            (((settings.interfaces.entries.24.title ?? "") != "" &&
+            (settings.interfaces.entries.23.title ?? "") ==
+            settings.interfaces.entries.24.title) ||
+            ((settings.interfaces.entries.24.title ?? "") != "" &&
+            (settings.interfaces.entries.25.title ?? "") ==
+            settings.interfaces.entries.24.title))
           bindings:
             text: "settings.interfaces.entries.24.id ?? \"\""
           wrap: "char"
@@ -1763,7 +2066,11 @@ root:
           visible_when: >-
             25 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.25.id ?? "") != "" &&
-            (settings.interfaces.entries.25.description ?? "") != ""
+            (settings.interfaces.entries.25.description ?? "") != "" &&
+            settings.interfaces.entries.25.description !=
+            ((settings.interfaces.entries.25.title ?? "") == "" ?
+            settings.interfaces.entries.25.id :
+            settings.interfaces.entries.25.title)
           bindings:
             text: "settings.interfaces.entries.25.description ?? \"\""
           wrap: "word"
@@ -1779,7 +2086,13 @@ root:
           text: ""
           visible_when: >-
             25 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.25.id ?? "") != ""
+            (settings.interfaces.entries.25.id ?? "") != "" &&
+            (((settings.interfaces.entries.25.title ?? "") != "" &&
+            (settings.interfaces.entries.24.title ?? "") ==
+            settings.interfaces.entries.25.title) ||
+            ((settings.interfaces.entries.25.title ?? "") != "" &&
+            (settings.interfaces.entries.26.title ?? "") ==
+            settings.interfaces.entries.25.title))
           bindings:
             text: "settings.interfaces.entries.25.id ?? \"\""
           wrap: "char"
@@ -1829,7 +2142,11 @@ root:
           visible_when: >-
             26 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.26.id ?? "") != "" &&
-            (settings.interfaces.entries.26.description ?? "") != ""
+            (settings.interfaces.entries.26.description ?? "") != "" &&
+            settings.interfaces.entries.26.description !=
+            ((settings.interfaces.entries.26.title ?? "") == "" ?
+            settings.interfaces.entries.26.id :
+            settings.interfaces.entries.26.title)
           bindings:
             text: "settings.interfaces.entries.26.description ?? \"\""
           wrap: "word"
@@ -1845,7 +2162,13 @@ root:
           text: ""
           visible_when: >-
             26 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.26.id ?? "") != ""
+            (settings.interfaces.entries.26.id ?? "") != "" &&
+            (((settings.interfaces.entries.26.title ?? "") != "" &&
+            (settings.interfaces.entries.25.title ?? "") ==
+            settings.interfaces.entries.26.title) ||
+            ((settings.interfaces.entries.26.title ?? "") != "" &&
+            (settings.interfaces.entries.27.title ?? "") ==
+            settings.interfaces.entries.26.title))
           bindings:
             text: "settings.interfaces.entries.26.id ?? \"\""
           wrap: "char"
@@ -1895,7 +2218,11 @@ root:
           visible_when: >-
             27 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.27.id ?? "") != "" &&
-            (settings.interfaces.entries.27.description ?? "") != ""
+            (settings.interfaces.entries.27.description ?? "") != "" &&
+            settings.interfaces.entries.27.description !=
+            ((settings.interfaces.entries.27.title ?? "") == "" ?
+            settings.interfaces.entries.27.id :
+            settings.interfaces.entries.27.title)
           bindings:
             text: "settings.interfaces.entries.27.description ?? \"\""
           wrap: "word"
@@ -1911,7 +2238,13 @@ root:
           text: ""
           visible_when: >-
             27 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.27.id ?? "") != ""
+            (settings.interfaces.entries.27.id ?? "") != "" &&
+            (((settings.interfaces.entries.27.title ?? "") != "" &&
+            (settings.interfaces.entries.26.title ?? "") ==
+            settings.interfaces.entries.27.title) ||
+            ((settings.interfaces.entries.27.title ?? "") != "" &&
+            (settings.interfaces.entries.28.title ?? "") ==
+            settings.interfaces.entries.27.title))
           bindings:
             text: "settings.interfaces.entries.27.id ?? \"\""
           wrap: "char"
@@ -1961,7 +2294,11 @@ root:
           visible_when: >-
             28 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.28.id ?? "") != "" &&
-            (settings.interfaces.entries.28.description ?? "") != ""
+            (settings.interfaces.entries.28.description ?? "") != "" &&
+            settings.interfaces.entries.28.description !=
+            ((settings.interfaces.entries.28.title ?? "") == "" ?
+            settings.interfaces.entries.28.id :
+            settings.interfaces.entries.28.title)
           bindings:
             text: "settings.interfaces.entries.28.description ?? \"\""
           wrap: "word"
@@ -1977,7 +2314,13 @@ root:
           text: ""
           visible_when: >-
             28 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.28.id ?? "") != ""
+            (settings.interfaces.entries.28.id ?? "") != "" &&
+            (((settings.interfaces.entries.28.title ?? "") != "" &&
+            (settings.interfaces.entries.27.title ?? "") ==
+            settings.interfaces.entries.28.title) ||
+            ((settings.interfaces.entries.28.title ?? "") != "" &&
+            (settings.interfaces.entries.29.title ?? "") ==
+            settings.interfaces.entries.28.title))
           bindings:
             text: "settings.interfaces.entries.28.id ?? \"\""
           wrap: "char"
@@ -2027,7 +2370,11 @@ root:
           visible_when: >-
             29 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.29.id ?? "") != "" &&
-            (settings.interfaces.entries.29.description ?? "") != ""
+            (settings.interfaces.entries.29.description ?? "") != "" &&
+            settings.interfaces.entries.29.description !=
+            ((settings.interfaces.entries.29.title ?? "") == "" ?
+            settings.interfaces.entries.29.id :
+            settings.interfaces.entries.29.title)
           bindings:
             text: "settings.interfaces.entries.29.description ?? \"\""
           wrap: "word"
@@ -2043,7 +2390,13 @@ root:
           text: ""
           visible_when: >-
             29 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.29.id ?? "") != ""
+            (settings.interfaces.entries.29.id ?? "") != "" &&
+            (((settings.interfaces.entries.29.title ?? "") != "" &&
+            (settings.interfaces.entries.28.title ?? "") ==
+            settings.interfaces.entries.29.title) ||
+            ((settings.interfaces.entries.29.title ?? "") != "" &&
+            (settings.interfaces.entries.30.title ?? "") ==
+            settings.interfaces.entries.29.title))
           bindings:
             text: "settings.interfaces.entries.29.id ?? \"\""
           wrap: "char"
@@ -2093,7 +2446,11 @@ root:
           visible_when: >-
             30 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.30.id ?? "") != "" &&
-            (settings.interfaces.entries.30.description ?? "") != ""
+            (settings.interfaces.entries.30.description ?? "") != "" &&
+            settings.interfaces.entries.30.description !=
+            ((settings.interfaces.entries.30.title ?? "") == "" ?
+            settings.interfaces.entries.30.id :
+            settings.interfaces.entries.30.title)
           bindings:
             text: "settings.interfaces.entries.30.description ?? \"\""
           wrap: "word"
@@ -2109,7 +2466,13 @@ root:
           text: ""
           visible_when: >-
             30 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.30.id ?? "") != ""
+            (settings.interfaces.entries.30.id ?? "") != "" &&
+            (((settings.interfaces.entries.30.title ?? "") != "" &&
+            (settings.interfaces.entries.29.title ?? "") ==
+            settings.interfaces.entries.30.title) ||
+            ((settings.interfaces.entries.30.title ?? "") != "" &&
+            (settings.interfaces.entries.31.title ?? "") ==
+            settings.interfaces.entries.30.title))
           bindings:
             text: "settings.interfaces.entries.30.id ?? \"\""
           wrap: "char"
@@ -2159,7 +2522,11 @@ root:
           visible_when: >-
             31 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.31.id ?? "") != "" &&
-            (settings.interfaces.entries.31.description ?? "") != ""
+            (settings.interfaces.entries.31.description ?? "") != "" &&
+            settings.interfaces.entries.31.description !=
+            ((settings.interfaces.entries.31.title ?? "") == "" ?
+            settings.interfaces.entries.31.id :
+            settings.interfaces.entries.31.title)
           bindings:
             text: "settings.interfaces.entries.31.description ?? \"\""
           wrap: "word"
@@ -2175,7 +2542,13 @@ root:
           text: ""
           visible_when: >-
             31 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.31.id ?? "") != ""
+            (settings.interfaces.entries.31.id ?? "") != "" &&
+            (((settings.interfaces.entries.31.title ?? "") != "" &&
+            (settings.interfaces.entries.30.title ?? "") ==
+            settings.interfaces.entries.31.title) ||
+            ((settings.interfaces.entries.31.title ?? "") != "" &&
+            (settings.interfaces.entries.32.title ?? "") ==
+            settings.interfaces.entries.31.title))
           bindings:
             text: "settings.interfaces.entries.31.id ?? \"\""
           wrap: "char"
@@ -2225,7 +2598,11 @@ root:
           visible_when: >-
             32 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.32.id ?? "") != "" &&
-            (settings.interfaces.entries.32.description ?? "") != ""
+            (settings.interfaces.entries.32.description ?? "") != "" &&
+            settings.interfaces.entries.32.description !=
+            ((settings.interfaces.entries.32.title ?? "") == "" ?
+            settings.interfaces.entries.32.id :
+            settings.interfaces.entries.32.title)
           bindings:
             text: "settings.interfaces.entries.32.description ?? \"\""
           wrap: "word"
@@ -2241,7 +2618,13 @@ root:
           text: ""
           visible_when: >-
             32 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.32.id ?? "") != ""
+            (settings.interfaces.entries.32.id ?? "") != "" &&
+            (((settings.interfaces.entries.32.title ?? "") != "" &&
+            (settings.interfaces.entries.31.title ?? "") ==
+            settings.interfaces.entries.32.title) ||
+            ((settings.interfaces.entries.32.title ?? "") != "" &&
+            (settings.interfaces.entries.33.title ?? "") ==
+            settings.interfaces.entries.32.title))
           bindings:
             text: "settings.interfaces.entries.32.id ?? \"\""
           wrap: "char"
@@ -2291,7 +2674,11 @@ root:
           visible_when: >-
             33 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.33.id ?? "") != "" &&
-            (settings.interfaces.entries.33.description ?? "") != ""
+            (settings.interfaces.entries.33.description ?? "") != "" &&
+            settings.interfaces.entries.33.description !=
+            ((settings.interfaces.entries.33.title ?? "") == "" ?
+            settings.interfaces.entries.33.id :
+            settings.interfaces.entries.33.title)
           bindings:
             text: "settings.interfaces.entries.33.description ?? \"\""
           wrap: "word"
@@ -2307,7 +2694,13 @@ root:
           text: ""
           visible_when: >-
             33 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.33.id ?? "") != ""
+            (settings.interfaces.entries.33.id ?? "") != "" &&
+            (((settings.interfaces.entries.33.title ?? "") != "" &&
+            (settings.interfaces.entries.32.title ?? "") ==
+            settings.interfaces.entries.33.title) ||
+            ((settings.interfaces.entries.33.title ?? "") != "" &&
+            (settings.interfaces.entries.34.title ?? "") ==
+            settings.interfaces.entries.33.title))
           bindings:
             text: "settings.interfaces.entries.33.id ?? \"\""
           wrap: "char"
@@ -2357,7 +2750,11 @@ root:
           visible_when: >-
             34 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.34.id ?? "") != "" &&
-            (settings.interfaces.entries.34.description ?? "") != ""
+            (settings.interfaces.entries.34.description ?? "") != "" &&
+            settings.interfaces.entries.34.description !=
+            ((settings.interfaces.entries.34.title ?? "") == "" ?
+            settings.interfaces.entries.34.id :
+            settings.interfaces.entries.34.title)
           bindings:
             text: "settings.interfaces.entries.34.description ?? \"\""
           wrap: "word"
@@ -2373,7 +2770,13 @@ root:
           text: ""
           visible_when: >-
             34 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.34.id ?? "") != ""
+            (settings.interfaces.entries.34.id ?? "") != "" &&
+            (((settings.interfaces.entries.34.title ?? "") != "" &&
+            (settings.interfaces.entries.33.title ?? "") ==
+            settings.interfaces.entries.34.title) ||
+            ((settings.interfaces.entries.34.title ?? "") != "" &&
+            (settings.interfaces.entries.35.title ?? "") ==
+            settings.interfaces.entries.34.title))
           bindings:
             text: "settings.interfaces.entries.34.id ?? \"\""
           wrap: "char"
@@ -2423,7 +2826,11 @@ root:
           visible_when: >-
             35 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.35.id ?? "") != "" &&
-            (settings.interfaces.entries.35.description ?? "") != ""
+            (settings.interfaces.entries.35.description ?? "") != "" &&
+            settings.interfaces.entries.35.description !=
+            ((settings.interfaces.entries.35.title ?? "") == "" ?
+            settings.interfaces.entries.35.id :
+            settings.interfaces.entries.35.title)
           bindings:
             text: "settings.interfaces.entries.35.description ?? \"\""
           wrap: "word"
@@ -2439,7 +2846,13 @@ root:
           text: ""
           visible_when: >-
             35 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.35.id ?? "") != ""
+            (settings.interfaces.entries.35.id ?? "") != "" &&
+            (((settings.interfaces.entries.35.title ?? "") != "" &&
+            (settings.interfaces.entries.34.title ?? "") ==
+            settings.interfaces.entries.35.title) ||
+            ((settings.interfaces.entries.35.title ?? "") != "" &&
+            (settings.interfaces.entries.36.title ?? "") ==
+            settings.interfaces.entries.35.title))
           bindings:
             text: "settings.interfaces.entries.35.id ?? \"\""
           wrap: "char"
@@ -2489,7 +2902,11 @@ root:
           visible_when: >-
             36 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.36.id ?? "") != "" &&
-            (settings.interfaces.entries.36.description ?? "") != ""
+            (settings.interfaces.entries.36.description ?? "") != "" &&
+            settings.interfaces.entries.36.description !=
+            ((settings.interfaces.entries.36.title ?? "") == "" ?
+            settings.interfaces.entries.36.id :
+            settings.interfaces.entries.36.title)
           bindings:
             text: "settings.interfaces.entries.36.description ?? \"\""
           wrap: "word"
@@ -2505,7 +2922,13 @@ root:
           text: ""
           visible_when: >-
             36 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.36.id ?? "") != ""
+            (settings.interfaces.entries.36.id ?? "") != "" &&
+            (((settings.interfaces.entries.36.title ?? "") != "" &&
+            (settings.interfaces.entries.35.title ?? "") ==
+            settings.interfaces.entries.36.title) ||
+            ((settings.interfaces.entries.36.title ?? "") != "" &&
+            (settings.interfaces.entries.37.title ?? "") ==
+            settings.interfaces.entries.36.title))
           bindings:
             text: "settings.interfaces.entries.36.id ?? \"\""
           wrap: "char"
@@ -2555,7 +2978,11 @@ root:
           visible_when: >-
             37 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.37.id ?? "") != "" &&
-            (settings.interfaces.entries.37.description ?? "") != ""
+            (settings.interfaces.entries.37.description ?? "") != "" &&
+            settings.interfaces.entries.37.description !=
+            ((settings.interfaces.entries.37.title ?? "") == "" ?
+            settings.interfaces.entries.37.id :
+            settings.interfaces.entries.37.title)
           bindings:
             text: "settings.interfaces.entries.37.description ?? \"\""
           wrap: "word"
@@ -2571,7 +2998,13 @@ root:
           text: ""
           visible_when: >-
             37 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.37.id ?? "") != ""
+            (settings.interfaces.entries.37.id ?? "") != "" &&
+            (((settings.interfaces.entries.37.title ?? "") != "" &&
+            (settings.interfaces.entries.36.title ?? "") ==
+            settings.interfaces.entries.37.title) ||
+            ((settings.interfaces.entries.37.title ?? "") != "" &&
+            (settings.interfaces.entries.38.title ?? "") ==
+            settings.interfaces.entries.37.title))
           bindings:
             text: "settings.interfaces.entries.37.id ?? \"\""
           wrap: "char"
@@ -2621,7 +3054,11 @@ root:
           visible_when: >-
             38 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.38.id ?? "") != "" &&
-            (settings.interfaces.entries.38.description ?? "") != ""
+            (settings.interfaces.entries.38.description ?? "") != "" &&
+            settings.interfaces.entries.38.description !=
+            ((settings.interfaces.entries.38.title ?? "") == "" ?
+            settings.interfaces.entries.38.id :
+            settings.interfaces.entries.38.title)
           bindings:
             text: "settings.interfaces.entries.38.description ?? \"\""
           wrap: "word"
@@ -2637,7 +3074,13 @@ root:
           text: ""
           visible_when: >-
             38 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.38.id ?? "") != ""
+            (settings.interfaces.entries.38.id ?? "") != "" &&
+            (((settings.interfaces.entries.38.title ?? "") != "" &&
+            (settings.interfaces.entries.37.title ?? "") ==
+            settings.interfaces.entries.38.title) ||
+            ((settings.interfaces.entries.38.title ?? "") != "" &&
+            (settings.interfaces.entries.39.title ?? "") ==
+            settings.interfaces.entries.38.title))
           bindings:
             text: "settings.interfaces.entries.38.id ?? \"\""
           wrap: "char"
@@ -2687,7 +3130,11 @@ root:
           visible_when: >-
             39 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.39.id ?? "") != "" &&
-            (settings.interfaces.entries.39.description ?? "") != ""
+            (settings.interfaces.entries.39.description ?? "") != "" &&
+            settings.interfaces.entries.39.description !=
+            ((settings.interfaces.entries.39.title ?? "") == "" ?
+            settings.interfaces.entries.39.id :
+            settings.interfaces.entries.39.title)
           bindings:
             text: "settings.interfaces.entries.39.description ?? \"\""
           wrap: "word"
@@ -2703,7 +3150,13 @@ root:
           text: ""
           visible_when: >-
             39 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.39.id ?? "") != ""
+            (settings.interfaces.entries.39.id ?? "") != "" &&
+            (((settings.interfaces.entries.39.title ?? "") != "" &&
+            (settings.interfaces.entries.38.title ?? "") ==
+            settings.interfaces.entries.39.title) ||
+            ((settings.interfaces.entries.39.title ?? "") != "" &&
+            (settings.interfaces.entries.40.title ?? "") ==
+            settings.interfaces.entries.39.title))
           bindings:
             text: "settings.interfaces.entries.39.id ?? \"\""
           wrap: "char"
@@ -2753,7 +3206,11 @@ root:
           visible_when: >-
             40 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.40.id ?? "") != "" &&
-            (settings.interfaces.entries.40.description ?? "") != ""
+            (settings.interfaces.entries.40.description ?? "") != "" &&
+            settings.interfaces.entries.40.description !=
+            ((settings.interfaces.entries.40.title ?? "") == "" ?
+            settings.interfaces.entries.40.id :
+            settings.interfaces.entries.40.title)
           bindings:
             text: "settings.interfaces.entries.40.description ?? \"\""
           wrap: "word"
@@ -2769,7 +3226,13 @@ root:
           text: ""
           visible_when: >-
             40 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.40.id ?? "") != ""
+            (settings.interfaces.entries.40.id ?? "") != "" &&
+            (((settings.interfaces.entries.40.title ?? "") != "" &&
+            (settings.interfaces.entries.39.title ?? "") ==
+            settings.interfaces.entries.40.title) ||
+            ((settings.interfaces.entries.40.title ?? "") != "" &&
+            (settings.interfaces.entries.41.title ?? "") ==
+            settings.interfaces.entries.40.title))
           bindings:
             text: "settings.interfaces.entries.40.id ?? \"\""
           wrap: "char"
@@ -2819,7 +3282,11 @@ root:
           visible_when: >-
             41 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.41.id ?? "") != "" &&
-            (settings.interfaces.entries.41.description ?? "") != ""
+            (settings.interfaces.entries.41.description ?? "") != "" &&
+            settings.interfaces.entries.41.description !=
+            ((settings.interfaces.entries.41.title ?? "") == "" ?
+            settings.interfaces.entries.41.id :
+            settings.interfaces.entries.41.title)
           bindings:
             text: "settings.interfaces.entries.41.description ?? \"\""
           wrap: "word"
@@ -2835,7 +3302,13 @@ root:
           text: ""
           visible_when: >-
             41 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.41.id ?? "") != ""
+            (settings.interfaces.entries.41.id ?? "") != "" &&
+            (((settings.interfaces.entries.41.title ?? "") != "" &&
+            (settings.interfaces.entries.40.title ?? "") ==
+            settings.interfaces.entries.41.title) ||
+            ((settings.interfaces.entries.41.title ?? "") != "" &&
+            (settings.interfaces.entries.42.title ?? "") ==
+            settings.interfaces.entries.41.title))
           bindings:
             text: "settings.interfaces.entries.41.id ?? \"\""
           wrap: "char"
@@ -2885,7 +3358,11 @@ root:
           visible_when: >-
             42 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.42.id ?? "") != "" &&
-            (settings.interfaces.entries.42.description ?? "") != ""
+            (settings.interfaces.entries.42.description ?? "") != "" &&
+            settings.interfaces.entries.42.description !=
+            ((settings.interfaces.entries.42.title ?? "") == "" ?
+            settings.interfaces.entries.42.id :
+            settings.interfaces.entries.42.title)
           bindings:
             text: "settings.interfaces.entries.42.description ?? \"\""
           wrap: "word"
@@ -2901,7 +3378,13 @@ root:
           text: ""
           visible_when: >-
             42 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.42.id ?? "") != ""
+            (settings.interfaces.entries.42.id ?? "") != "" &&
+            (((settings.interfaces.entries.42.title ?? "") != "" &&
+            (settings.interfaces.entries.41.title ?? "") ==
+            settings.interfaces.entries.42.title) ||
+            ((settings.interfaces.entries.42.title ?? "") != "" &&
+            (settings.interfaces.entries.43.title ?? "") ==
+            settings.interfaces.entries.42.title))
           bindings:
             text: "settings.interfaces.entries.42.id ?? \"\""
           wrap: "char"
@@ -2951,7 +3434,11 @@ root:
           visible_when: >-
             43 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.43.id ?? "") != "" &&
-            (settings.interfaces.entries.43.description ?? "") != ""
+            (settings.interfaces.entries.43.description ?? "") != "" &&
+            settings.interfaces.entries.43.description !=
+            ((settings.interfaces.entries.43.title ?? "") == "" ?
+            settings.interfaces.entries.43.id :
+            settings.interfaces.entries.43.title)
           bindings:
             text: "settings.interfaces.entries.43.description ?? \"\""
           wrap: "word"
@@ -2967,7 +3454,13 @@ root:
           text: ""
           visible_when: >-
             43 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.43.id ?? "") != ""
+            (settings.interfaces.entries.43.id ?? "") != "" &&
+            (((settings.interfaces.entries.43.title ?? "") != "" &&
+            (settings.interfaces.entries.42.title ?? "") ==
+            settings.interfaces.entries.43.title) ||
+            ((settings.interfaces.entries.43.title ?? "") != "" &&
+            (settings.interfaces.entries.44.title ?? "") ==
+            settings.interfaces.entries.43.title))
           bindings:
             text: "settings.interfaces.entries.43.id ?? \"\""
           wrap: "char"
@@ -3017,7 +3510,11 @@ root:
           visible_when: >-
             44 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.44.id ?? "") != "" &&
-            (settings.interfaces.entries.44.description ?? "") != ""
+            (settings.interfaces.entries.44.description ?? "") != "" &&
+            settings.interfaces.entries.44.description !=
+            ((settings.interfaces.entries.44.title ?? "") == "" ?
+            settings.interfaces.entries.44.id :
+            settings.interfaces.entries.44.title)
           bindings:
             text: "settings.interfaces.entries.44.description ?? \"\""
           wrap: "word"
@@ -3033,7 +3530,13 @@ root:
           text: ""
           visible_when: >-
             44 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.44.id ?? "") != ""
+            (settings.interfaces.entries.44.id ?? "") != "" &&
+            (((settings.interfaces.entries.44.title ?? "") != "" &&
+            (settings.interfaces.entries.43.title ?? "") ==
+            settings.interfaces.entries.44.title) ||
+            ((settings.interfaces.entries.44.title ?? "") != "" &&
+            (settings.interfaces.entries.45.title ?? "") ==
+            settings.interfaces.entries.44.title))
           bindings:
             text: "settings.interfaces.entries.44.id ?? \"\""
           wrap: "char"
@@ -3083,7 +3586,11 @@ root:
           visible_when: >-
             45 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.45.id ?? "") != "" &&
-            (settings.interfaces.entries.45.description ?? "") != ""
+            (settings.interfaces.entries.45.description ?? "") != "" &&
+            settings.interfaces.entries.45.description !=
+            ((settings.interfaces.entries.45.title ?? "") == "" ?
+            settings.interfaces.entries.45.id :
+            settings.interfaces.entries.45.title)
           bindings:
             text: "settings.interfaces.entries.45.description ?? \"\""
           wrap: "word"
@@ -3099,7 +3606,13 @@ root:
           text: ""
           visible_when: >-
             45 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.45.id ?? "") != ""
+            (settings.interfaces.entries.45.id ?? "") != "" &&
+            (((settings.interfaces.entries.45.title ?? "") != "" &&
+            (settings.interfaces.entries.44.title ?? "") ==
+            settings.interfaces.entries.45.title) ||
+            ((settings.interfaces.entries.45.title ?? "") != "" &&
+            (settings.interfaces.entries.46.title ?? "") ==
+            settings.interfaces.entries.45.title))
           bindings:
             text: "settings.interfaces.entries.45.id ?? \"\""
           wrap: "char"
@@ -3149,7 +3662,11 @@ root:
           visible_when: >-
             46 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.46.id ?? "") != "" &&
-            (settings.interfaces.entries.46.description ?? "") != ""
+            (settings.interfaces.entries.46.description ?? "") != "" &&
+            settings.interfaces.entries.46.description !=
+            ((settings.interfaces.entries.46.title ?? "") == "" ?
+            settings.interfaces.entries.46.id :
+            settings.interfaces.entries.46.title)
           bindings:
             text: "settings.interfaces.entries.46.description ?? \"\""
           wrap: "word"
@@ -3165,7 +3682,13 @@ root:
           text: ""
           visible_when: >-
             46 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.46.id ?? "") != ""
+            (settings.interfaces.entries.46.id ?? "") != "" &&
+            (((settings.interfaces.entries.46.title ?? "") != "" &&
+            (settings.interfaces.entries.45.title ?? "") ==
+            settings.interfaces.entries.46.title) ||
+            ((settings.interfaces.entries.46.title ?? "") != "" &&
+            (settings.interfaces.entries.47.title ?? "") ==
+            settings.interfaces.entries.46.title))
           bindings:
             text: "settings.interfaces.entries.46.id ?? \"\""
           wrap: "char"
@@ -3215,7 +3738,11 @@ root:
           visible_when: >-
             47 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.47.id ?? "") != "" &&
-            (settings.interfaces.entries.47.description ?? "") != ""
+            (settings.interfaces.entries.47.description ?? "") != "" &&
+            settings.interfaces.entries.47.description !=
+            ((settings.interfaces.entries.47.title ?? "") == "" ?
+            settings.interfaces.entries.47.id :
+            settings.interfaces.entries.47.title)
           bindings:
             text: "settings.interfaces.entries.47.description ?? \"\""
           wrap: "word"
@@ -3231,7 +3758,13 @@ root:
           text: ""
           visible_when: >-
             47 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.47.id ?? "") != ""
+            (settings.interfaces.entries.47.id ?? "") != "" &&
+            (((settings.interfaces.entries.47.title ?? "") != "" &&
+            (settings.interfaces.entries.46.title ?? "") ==
+            settings.interfaces.entries.47.title) ||
+            ((settings.interfaces.entries.47.title ?? "") != "" &&
+            (settings.interfaces.entries.48.title ?? "") ==
+            settings.interfaces.entries.47.title))
           bindings:
             text: "settings.interfaces.entries.47.id ?? \"\""
           wrap: "char"
@@ -3281,7 +3814,11 @@ root:
           visible_when: >-
             48 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.48.id ?? "") != "" &&
-            (settings.interfaces.entries.48.description ?? "") != ""
+            (settings.interfaces.entries.48.description ?? "") != "" &&
+            settings.interfaces.entries.48.description !=
+            ((settings.interfaces.entries.48.title ?? "") == "" ?
+            settings.interfaces.entries.48.id :
+            settings.interfaces.entries.48.title)
           bindings:
             text: "settings.interfaces.entries.48.description ?? \"\""
           wrap: "word"
@@ -3297,7 +3834,13 @@ root:
           text: ""
           visible_when: >-
             48 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.48.id ?? "") != ""
+            (settings.interfaces.entries.48.id ?? "") != "" &&
+            (((settings.interfaces.entries.48.title ?? "") != "" &&
+            (settings.interfaces.entries.47.title ?? "") ==
+            settings.interfaces.entries.48.title) ||
+            ((settings.interfaces.entries.48.title ?? "") != "" &&
+            (settings.interfaces.entries.49.title ?? "") ==
+            settings.interfaces.entries.48.title))
           bindings:
             text: "settings.interfaces.entries.48.id ?? \"\""
           wrap: "char"
@@ -3347,7 +3890,11 @@ root:
           visible_when: >-
             49 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.49.id ?? "") != "" &&
-            (settings.interfaces.entries.49.description ?? "") != ""
+            (settings.interfaces.entries.49.description ?? "") != "" &&
+            settings.interfaces.entries.49.description !=
+            ((settings.interfaces.entries.49.title ?? "") == "" ?
+            settings.interfaces.entries.49.id :
+            settings.interfaces.entries.49.title)
           bindings:
             text: "settings.interfaces.entries.49.description ?? \"\""
           wrap: "word"
@@ -3363,7 +3910,13 @@ root:
           text: ""
           visible_when: >-
             49 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.49.id ?? "") != ""
+            (settings.interfaces.entries.49.id ?? "") != "" &&
+            (((settings.interfaces.entries.49.title ?? "") != "" &&
+            (settings.interfaces.entries.48.title ?? "") ==
+            settings.interfaces.entries.49.title) ||
+            ((settings.interfaces.entries.49.title ?? "") != "" &&
+            (settings.interfaces.entries.50.title ?? "") ==
+            settings.interfaces.entries.49.title))
           bindings:
             text: "settings.interfaces.entries.49.id ?? \"\""
           wrap: "char"
@@ -3413,7 +3966,11 @@ root:
           visible_when: >-
             50 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.50.id ?? "") != "" &&
-            (settings.interfaces.entries.50.description ?? "") != ""
+            (settings.interfaces.entries.50.description ?? "") != "" &&
+            settings.interfaces.entries.50.description !=
+            ((settings.interfaces.entries.50.title ?? "") == "" ?
+            settings.interfaces.entries.50.id :
+            settings.interfaces.entries.50.title)
           bindings:
             text: "settings.interfaces.entries.50.description ?? \"\""
           wrap: "word"
@@ -3429,7 +3986,13 @@ root:
           text: ""
           visible_when: >-
             50 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.50.id ?? "") != ""
+            (settings.interfaces.entries.50.id ?? "") != "" &&
+            (((settings.interfaces.entries.50.title ?? "") != "" &&
+            (settings.interfaces.entries.49.title ?? "") ==
+            settings.interfaces.entries.50.title) ||
+            ((settings.interfaces.entries.50.title ?? "") != "" &&
+            (settings.interfaces.entries.51.title ?? "") ==
+            settings.interfaces.entries.50.title))
           bindings:
             text: "settings.interfaces.entries.50.id ?? \"\""
           wrap: "char"
@@ -3479,7 +4042,11 @@ root:
           visible_when: >-
             51 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.51.id ?? "") != "" &&
-            (settings.interfaces.entries.51.description ?? "") != ""
+            (settings.interfaces.entries.51.description ?? "") != "" &&
+            settings.interfaces.entries.51.description !=
+            ((settings.interfaces.entries.51.title ?? "") == "" ?
+            settings.interfaces.entries.51.id :
+            settings.interfaces.entries.51.title)
           bindings:
             text: "settings.interfaces.entries.51.description ?? \"\""
           wrap: "word"
@@ -3495,7 +4062,13 @@ root:
           text: ""
           visible_when: >-
             51 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.51.id ?? "") != ""
+            (settings.interfaces.entries.51.id ?? "") != "" &&
+            (((settings.interfaces.entries.51.title ?? "") != "" &&
+            (settings.interfaces.entries.50.title ?? "") ==
+            settings.interfaces.entries.51.title) ||
+            ((settings.interfaces.entries.51.title ?? "") != "" &&
+            (settings.interfaces.entries.52.title ?? "") ==
+            settings.interfaces.entries.51.title))
           bindings:
             text: "settings.interfaces.entries.51.id ?? \"\""
           wrap: "char"
@@ -3545,7 +4118,11 @@ root:
           visible_when: >-
             52 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.52.id ?? "") != "" &&
-            (settings.interfaces.entries.52.description ?? "") != ""
+            (settings.interfaces.entries.52.description ?? "") != "" &&
+            settings.interfaces.entries.52.description !=
+            ((settings.interfaces.entries.52.title ?? "") == "" ?
+            settings.interfaces.entries.52.id :
+            settings.interfaces.entries.52.title)
           bindings:
             text: "settings.interfaces.entries.52.description ?? \"\""
           wrap: "word"
@@ -3561,7 +4138,13 @@ root:
           text: ""
           visible_when: >-
             52 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.52.id ?? "") != ""
+            (settings.interfaces.entries.52.id ?? "") != "" &&
+            (((settings.interfaces.entries.52.title ?? "") != "" &&
+            (settings.interfaces.entries.51.title ?? "") ==
+            settings.interfaces.entries.52.title) ||
+            ((settings.interfaces.entries.52.title ?? "") != "" &&
+            (settings.interfaces.entries.53.title ?? "") ==
+            settings.interfaces.entries.52.title))
           bindings:
             text: "settings.interfaces.entries.52.id ?? \"\""
           wrap: "char"
@@ -3611,7 +4194,11 @@ root:
           visible_when: >-
             53 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.53.id ?? "") != "" &&
-            (settings.interfaces.entries.53.description ?? "") != ""
+            (settings.interfaces.entries.53.description ?? "") != "" &&
+            settings.interfaces.entries.53.description !=
+            ((settings.interfaces.entries.53.title ?? "") == "" ?
+            settings.interfaces.entries.53.id :
+            settings.interfaces.entries.53.title)
           bindings:
             text: "settings.interfaces.entries.53.description ?? \"\""
           wrap: "word"
@@ -3627,7 +4214,13 @@ root:
           text: ""
           visible_when: >-
             53 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.53.id ?? "") != ""
+            (settings.interfaces.entries.53.id ?? "") != "" &&
+            (((settings.interfaces.entries.53.title ?? "") != "" &&
+            (settings.interfaces.entries.52.title ?? "") ==
+            settings.interfaces.entries.53.title) ||
+            ((settings.interfaces.entries.53.title ?? "") != "" &&
+            (settings.interfaces.entries.54.title ?? "") ==
+            settings.interfaces.entries.53.title))
           bindings:
             text: "settings.interfaces.entries.53.id ?? \"\""
           wrap: "char"
@@ -3677,7 +4270,11 @@ root:
           visible_when: >-
             54 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.54.id ?? "") != "" &&
-            (settings.interfaces.entries.54.description ?? "") != ""
+            (settings.interfaces.entries.54.description ?? "") != "" &&
+            settings.interfaces.entries.54.description !=
+            ((settings.interfaces.entries.54.title ?? "") == "" ?
+            settings.interfaces.entries.54.id :
+            settings.interfaces.entries.54.title)
           bindings:
             text: "settings.interfaces.entries.54.description ?? \"\""
           wrap: "word"
@@ -3693,7 +4290,13 @@ root:
           text: ""
           visible_when: >-
             54 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.54.id ?? "") != ""
+            (settings.interfaces.entries.54.id ?? "") != "" &&
+            (((settings.interfaces.entries.54.title ?? "") != "" &&
+            (settings.interfaces.entries.53.title ?? "") ==
+            settings.interfaces.entries.54.title) ||
+            ((settings.interfaces.entries.54.title ?? "") != "" &&
+            (settings.interfaces.entries.55.title ?? "") ==
+            settings.interfaces.entries.54.title))
           bindings:
             text: "settings.interfaces.entries.54.id ?? \"\""
           wrap: "char"
@@ -3743,7 +4346,11 @@ root:
           visible_when: >-
             55 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.55.id ?? "") != "" &&
-            (settings.interfaces.entries.55.description ?? "") != ""
+            (settings.interfaces.entries.55.description ?? "") != "" &&
+            settings.interfaces.entries.55.description !=
+            ((settings.interfaces.entries.55.title ?? "") == "" ?
+            settings.interfaces.entries.55.id :
+            settings.interfaces.entries.55.title)
           bindings:
             text: "settings.interfaces.entries.55.description ?? \"\""
           wrap: "word"
@@ -3759,7 +4366,13 @@ root:
           text: ""
           visible_when: >-
             55 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.55.id ?? "") != ""
+            (settings.interfaces.entries.55.id ?? "") != "" &&
+            (((settings.interfaces.entries.55.title ?? "") != "" &&
+            (settings.interfaces.entries.54.title ?? "") ==
+            settings.interfaces.entries.55.title) ||
+            ((settings.interfaces.entries.55.title ?? "") != "" &&
+            (settings.interfaces.entries.56.title ?? "") ==
+            settings.interfaces.entries.55.title))
           bindings:
             text: "settings.interfaces.entries.55.id ?? \"\""
           wrap: "char"
@@ -3809,7 +4422,11 @@ root:
           visible_when: >-
             56 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.56.id ?? "") != "" &&
-            (settings.interfaces.entries.56.description ?? "") != ""
+            (settings.interfaces.entries.56.description ?? "") != "" &&
+            settings.interfaces.entries.56.description !=
+            ((settings.interfaces.entries.56.title ?? "") == "" ?
+            settings.interfaces.entries.56.id :
+            settings.interfaces.entries.56.title)
           bindings:
             text: "settings.interfaces.entries.56.description ?? \"\""
           wrap: "word"
@@ -3825,7 +4442,13 @@ root:
           text: ""
           visible_when: >-
             56 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.56.id ?? "") != ""
+            (settings.interfaces.entries.56.id ?? "") != "" &&
+            (((settings.interfaces.entries.56.title ?? "") != "" &&
+            (settings.interfaces.entries.55.title ?? "") ==
+            settings.interfaces.entries.56.title) ||
+            ((settings.interfaces.entries.56.title ?? "") != "" &&
+            (settings.interfaces.entries.57.title ?? "") ==
+            settings.interfaces.entries.56.title))
           bindings:
             text: "settings.interfaces.entries.56.id ?? \"\""
           wrap: "char"
@@ -3875,7 +4498,11 @@ root:
           visible_when: >-
             57 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.57.id ?? "") != "" &&
-            (settings.interfaces.entries.57.description ?? "") != ""
+            (settings.interfaces.entries.57.description ?? "") != "" &&
+            settings.interfaces.entries.57.description !=
+            ((settings.interfaces.entries.57.title ?? "") == "" ?
+            settings.interfaces.entries.57.id :
+            settings.interfaces.entries.57.title)
           bindings:
             text: "settings.interfaces.entries.57.description ?? \"\""
           wrap: "word"
@@ -3891,7 +4518,13 @@ root:
           text: ""
           visible_when: >-
             57 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.57.id ?? "") != ""
+            (settings.interfaces.entries.57.id ?? "") != "" &&
+            (((settings.interfaces.entries.57.title ?? "") != "" &&
+            (settings.interfaces.entries.56.title ?? "") ==
+            settings.interfaces.entries.57.title) ||
+            ((settings.interfaces.entries.57.title ?? "") != "" &&
+            (settings.interfaces.entries.58.title ?? "") ==
+            settings.interfaces.entries.57.title))
           bindings:
             text: "settings.interfaces.entries.57.id ?? \"\""
           wrap: "char"
@@ -3941,7 +4574,11 @@ root:
           visible_when: >-
             58 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.58.id ?? "") != "" &&
-            (settings.interfaces.entries.58.description ?? "") != ""
+            (settings.interfaces.entries.58.description ?? "") != "" &&
+            settings.interfaces.entries.58.description !=
+            ((settings.interfaces.entries.58.title ?? "") == "" ?
+            settings.interfaces.entries.58.id :
+            settings.interfaces.entries.58.title)
           bindings:
             text: "settings.interfaces.entries.58.description ?? \"\""
           wrap: "word"
@@ -3957,7 +4594,13 @@ root:
           text: ""
           visible_when: >-
             58 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.58.id ?? "") != ""
+            (settings.interfaces.entries.58.id ?? "") != "" &&
+            (((settings.interfaces.entries.58.title ?? "") != "" &&
+            (settings.interfaces.entries.57.title ?? "") ==
+            settings.interfaces.entries.58.title) ||
+            ((settings.interfaces.entries.58.title ?? "") != "" &&
+            (settings.interfaces.entries.59.title ?? "") ==
+            settings.interfaces.entries.58.title))
           bindings:
             text: "settings.interfaces.entries.58.id ?? \"\""
           wrap: "char"
@@ -4007,7 +4650,11 @@ root:
           visible_when: >-
             59 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.59.id ?? "") != "" &&
-            (settings.interfaces.entries.59.description ?? "") != ""
+            (settings.interfaces.entries.59.description ?? "") != "" &&
+            settings.interfaces.entries.59.description !=
+            ((settings.interfaces.entries.59.title ?? "") == "" ?
+            settings.interfaces.entries.59.id :
+            settings.interfaces.entries.59.title)
           bindings:
             text: "settings.interfaces.entries.59.description ?? \"\""
           wrap: "word"
@@ -4023,7 +4670,13 @@ root:
           text: ""
           visible_when: >-
             59 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.59.id ?? "") != ""
+            (settings.interfaces.entries.59.id ?? "") != "" &&
+            (((settings.interfaces.entries.59.title ?? "") != "" &&
+            (settings.interfaces.entries.58.title ?? "") ==
+            settings.interfaces.entries.59.title) ||
+            ((settings.interfaces.entries.59.title ?? "") != "" &&
+            (settings.interfaces.entries.60.title ?? "") ==
+            settings.interfaces.entries.59.title))
           bindings:
             text: "settings.interfaces.entries.59.id ?? \"\""
           wrap: "char"
@@ -4073,7 +4726,11 @@ root:
           visible_when: >-
             60 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.60.id ?? "") != "" &&
-            (settings.interfaces.entries.60.description ?? "") != ""
+            (settings.interfaces.entries.60.description ?? "") != "" &&
+            settings.interfaces.entries.60.description !=
+            ((settings.interfaces.entries.60.title ?? "") == "" ?
+            settings.interfaces.entries.60.id :
+            settings.interfaces.entries.60.title)
           bindings:
             text: "settings.interfaces.entries.60.description ?? \"\""
           wrap: "word"
@@ -4089,7 +4746,13 @@ root:
           text: ""
           visible_when: >-
             60 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.60.id ?? "") != ""
+            (settings.interfaces.entries.60.id ?? "") != "" &&
+            (((settings.interfaces.entries.60.title ?? "") != "" &&
+            (settings.interfaces.entries.59.title ?? "") ==
+            settings.interfaces.entries.60.title) ||
+            ((settings.interfaces.entries.60.title ?? "") != "" &&
+            (settings.interfaces.entries.61.title ?? "") ==
+            settings.interfaces.entries.60.title))
           bindings:
             text: "settings.interfaces.entries.60.id ?? \"\""
           wrap: "char"
@@ -4139,7 +4802,11 @@ root:
           visible_when: >-
             61 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.61.id ?? "") != "" &&
-            (settings.interfaces.entries.61.description ?? "") != ""
+            (settings.interfaces.entries.61.description ?? "") != "" &&
+            settings.interfaces.entries.61.description !=
+            ((settings.interfaces.entries.61.title ?? "") == "" ?
+            settings.interfaces.entries.61.id :
+            settings.interfaces.entries.61.title)
           bindings:
             text: "settings.interfaces.entries.61.description ?? \"\""
           wrap: "word"
@@ -4155,7 +4822,13 @@ root:
           text: ""
           visible_when: >-
             61 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.61.id ?? "") != ""
+            (settings.interfaces.entries.61.id ?? "") != "" &&
+            (((settings.interfaces.entries.61.title ?? "") != "" &&
+            (settings.interfaces.entries.60.title ?? "") ==
+            settings.interfaces.entries.61.title) ||
+            ((settings.interfaces.entries.61.title ?? "") != "" &&
+            (settings.interfaces.entries.62.title ?? "") ==
+            settings.interfaces.entries.61.title))
           bindings:
             text: "settings.interfaces.entries.61.id ?? \"\""
           wrap: "char"
@@ -4205,7 +4878,11 @@ root:
           visible_when: >-
             62 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.62.id ?? "") != "" &&
-            (settings.interfaces.entries.62.description ?? "") != ""
+            (settings.interfaces.entries.62.description ?? "") != "" &&
+            settings.interfaces.entries.62.description !=
+            ((settings.interfaces.entries.62.title ?? "") == "" ?
+            settings.interfaces.entries.62.id :
+            settings.interfaces.entries.62.title)
           bindings:
             text: "settings.interfaces.entries.62.description ?? \"\""
           wrap: "word"
@@ -4221,7 +4898,13 @@ root:
           text: ""
           visible_when: >-
             62 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.62.id ?? "") != ""
+            (settings.interfaces.entries.62.id ?? "") != "" &&
+            (((settings.interfaces.entries.62.title ?? "") != "" &&
+            (settings.interfaces.entries.61.title ?? "") ==
+            settings.interfaces.entries.62.title) ||
+            ((settings.interfaces.entries.62.title ?? "") != "" &&
+            (settings.interfaces.entries.63.title ?? "") ==
+            settings.interfaces.entries.62.title))
           bindings:
             text: "settings.interfaces.entries.62.id ?? \"\""
           wrap: "char"
@@ -4271,7 +4954,11 @@ root:
           visible_when: >-
             63 < (settings.interfaces.count ?? 0) &&
             (settings.interfaces.entries.63.id ?? "") != "" &&
-            (settings.interfaces.entries.63.description ?? "") != ""
+            (settings.interfaces.entries.63.description ?? "") != "" &&
+            settings.interfaces.entries.63.description !=
+            ((settings.interfaces.entries.63.title ?? "") == "" ?
+            settings.interfaces.entries.63.id :
+            settings.interfaces.entries.63.title)
           bindings:
             text: "settings.interfaces.entries.63.description ?? \"\""
           wrap: "word"
@@ -4287,7 +4974,10 @@ root:
           text: ""
           visible_when: >-
             63 < (settings.interfaces.count ?? 0) &&
-            (settings.interfaces.entries.63.id ?? "") != ""
+            (settings.interfaces.entries.63.id ?? "") != "" &&
+            (((settings.interfaces.entries.63.title ?? "") != "" &&
+            (settings.interfaces.entries.62.title ?? "") ==
+            settings.interfaces.entries.63.title))
           bindings:
             text: "settings.interfaces.entries.63.id ?? \"\""
           wrap: "char"
@@ -4299,26 +4989,63 @@ root:
           style:
             foreground: "muted"
             text_role: "caption"
+      enabled_when: "(settings.interfaces.loading ?? \"\") == \"\""
       layout:
         direction: "column"
         grow: 1
         overflow: "scroll"
         gap: 4
     -
-      kind: "button"
-      id: "shared_back"
-      text: "Back"
+      kind: "container"
+      id: "shared_footer"
+      children:
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          asset: "shared/device-v1/responsive/icons/arrow-left.png"
+          layout:
+            height: 36
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "tiny_button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+        -
+          kind: "button"
+          id: "shared_stop"
+          text: "Stop"
+          asset: "shared/device-v1/responsive/icons/player-stop.png"
+          layout:
+            height: 36
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "danger_surface"
+            foreground: "error"
+            text_role: "tiny_button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
       layout:
-        height: 28
+        direction: "row"
+        gap: 6
         shrink: 0
+        height: 36
       style:
-        background: "raised"
-        foreground: "foreground"
-        text_role: "button"
-      events:
-        activate:
-          -
-            kind: "back"
+        background: "transparent"
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail:

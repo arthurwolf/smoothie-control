@@ -72,6 +72,16 @@ def _style_button(node, klass, in_footer):
     style = node.setdefault('style', {})
     target = _navigation(node)
     label = node.get('text', '')
+    # A file destination names the browser. Actions such as choosing another
+    # file retain their verbs, as do numbered workflow steps.
+    if target == 'jobs' and label in {'Artwork', 'Drawings', 'Prints', 'Programs', 'Jobs', 'Machine SD'}:
+        node['text'] = label = 'Files'
+        node.setdefault('a11y', {})['label'] = 'Files on the controller'
+    # Identical status requests share a caption even when reached through different menus.
+    # Preserve the authored accessible name and leave file, alarm and homing queries distinct.
+    if any(action.get('intent', {}).get('kind') == 'refresh_status' for action in _actions(node)):
+        node.setdefault('a11y', {}).setdefault('label', label)
+        node['text'] = label = 'Refresh'
     # A round footer sits on the shortest chord: its two words must stay on one line.
     # The compact root also serves the 240 px round display, whose footer chord has no room for a symbol and a long label.
     long_compact = in_footer and klass == 'compact' and len(str(node.get('text', ''))) >= 8
@@ -201,13 +211,16 @@ def _chunks(children, columns):
             for start in range(0, len(slots), columns)]
 
 
-def _menu_columns(content, klass):
+def _menu_columns(content, klass, key):
     """Arrange a page that is only a list of buttons in columns when it has many entries."""
     children = content.get('children', [])
     if not children or any(child.get('kind') != 'button' or child.get('layout', {}).get('position') == 'absolute'
                            for child in children):
         return
     columns = next((count for above, count in _MENU_COLUMNS[klass] if len(_slots(children)) > above), 1)
+    if key == 'coordinate-systems':
+        # Align the G codes with the selector, leaving full-width rows on narrow panels.
+        columns = {'short': 5, 'roomy': 3, 'workspace': 3}.get(klass, 1)
     # Four short destinations form two balanced rows on a panel. Keep long
     # labels, commands and conditional alternatives in their authored order.
     tiles = (klass == 'roomy' and len(children) == 4 and
@@ -566,11 +579,102 @@ def add_round_twins(screen, budget):
             twins.append(twin)
             position += 1
         position += 1
-    if not twins or len(json.dumps(screen, ensure_ascii=False, separators=(',', ':')).encode()) > budget:
+    # The 360 px circle is the main round panel: the rectangle root's footer does not fit its bottom chord,
+    # so a round twin gets the same extra allowance as the short twin, short of the decode limit.
+    if (not twins or len(json.dumps(screen, ensure_ascii=False, separators=(',', ':')).encode()) > budget * 1.7
+            or document_cost(screen) > DECODE_BUDGET - 40000):
         for twin in twins:
             variants.remove(twin)
         return []
     return twins
+
+
+def _round_readings(root):
+    """Heater cards on a 360 px circle: a reading such as "Hotend 215 → 220 °C" needs two lines and no symbol."""
+    for node in _walk(root):
+        if node.get('kind') == 'button' and '· no data' in str(node.get('bindings', {}).get('text', '')):
+            node.pop('asset', None)
+            node.pop('icon_stack', None)
+            node.update(wrap='word', max_lines=2, overflow='ellipsis', text_align='center')
+            node.setdefault('style', {})['text_role'] = 'label'
+            card = node.setdefault('layout', {})
+            card['height'] = max(card.get('height', 0) if isinstance(card.get('height'), (int, float)) else 0, 40)
+            card['min_height'] = 40  # two 14 px lines
+
+
+def add_narrow_twins(screen, budget):
+    """Give a page whose default root is the only one for a 172 px wide panel a narrow root, when its footer holds three or more buttons."""
+    import json
+    from copy import deepcopy
+    variants = screen.setdefault('variants', [])
+    root = screen.get('root')
+    footer = (root or {}).get('children', [None])[-1] or {}
+    if (root is None or any(_fits(variant, 172, 640, 'rect') for variant in variants)
+            or footer.get('layout', {}).get('direction') != 'row'
+            or sum(child.get('kind') == 'button' for child in footer.get('children', [])) < 3):
+        return []
+    twin = {'max_width': 319, 'priority': 10, 'root': deepcopy(root)}
+    variants.append(twin)
+    if (len(json.dumps(screen, ensure_ascii=False, separators=(',', ':')).encode()) > budget * 1.7
+            or document_cost(screen) > DECODE_BUDGET - 40000):
+        variants.remove(twin)
+        _wrap_default[0] = True  # no room for a narrow root: the default footer wraps instead
+        return []
+    return [twin]
+
+
+_wrap_default = [False]
+
+
+def _wrap_footer(root):
+    """Let footer buttons that do not fit side by side continue on a second line (wide panels keep one line)."""
+    footer = root.get('children', [None])[-1] or {}
+    layout = footer.get('layout', {})
+    buttons = footer.get('children', [])
+    if layout.get('direction') != 'row' or not all(child.get('kind') == 'button' for child in buttons):
+        return
+    height = layout.pop('height', None)
+    layout['wrap'] = True
+    for button in buttons:
+        button_layout = button.setdefault('layout', {})
+        # Each button starts at an estimate of its caption and symbol, then lines share the free space.
+        # Later passes may rename a button, so no estimate is below 100 px.
+        button_layout['basis'] = max(100, round(9 * len(str(button.get('text', ''))) + (26 if button.get('asset') else 0) + 16))
+        button_layout.setdefault('grow', 1)
+        if isinstance(height, (int, float)):
+            button_layout.setdefault('height', height)
+        button.update(wrap='none', max_lines=1)
+
+
+def _split_footer(root):
+    """Put the middle actions of a three-or-more button footer on their own row above Back and Stop.
+
+    A 172 px wide panel leaves about 30 px of text room per button when three share one row.
+    """
+    footer = root.get('children', [None])[-1]
+    if not footer or footer.get('kind') != 'container':
+        return
+    layout = footer.get('layout', {})
+    buttons = footer.get('children', [])
+    if (layout.get('direction', 'column') != 'row' or len(buttons) < 3 or layout.get('wrap')
+            or not all(child.get('kind') == 'button' for child in buttons)):
+        return
+    height = layout.get('height')
+    gap = layout.get('gap', 4)
+    row = {key: value for key, value in layout.items() if key not in ('height', 'min_height', 'max_height')}
+    if isinstance(height, (int, float)):
+        row['height'] = height
+    middle = {'kind': 'container', 'id': str(footer.get('id', 'footer')) + '-actions', 'layout': dict(row),
+              'children': buttons[1:-1]}
+    ends = {'kind': 'container', 'id': str(footer.get('id', 'footer')) + '-ends', 'layout': dict(row),
+            'children': [buttons[0], buttons[-1]]}
+    for part in (middle, ends):
+        if 'style' in footer:
+            part['style'] = {'background': 'transparent'}
+    footer['layout'] = {**{key: value for key, value in layout.items() if key in ('shrink', 'grow', 'padding')},
+                        'direction': 'column', 'gap': gap,
+                        **({'height': 2 * height + gap} if isinstance(height, (int, float)) else {})}
+    footer['children'] = [middle, ends]
 
 
 def _roles(root, klass):
@@ -628,7 +732,7 @@ def document_cost(value):
     return 2 + sum(len(key.encode()) + 2 + document_cost(item) for key, item in value.items())
 
 
-def polish_root(root, klass):
+def polish_root(root, klass, key):
     _serial[0] = 0
     _plain_backgrounds(root)
     header, content, footer = _body(root)
@@ -640,7 +744,7 @@ def polish_root(root, klass):
     if header is not None:
         _header(header, klass)
     if content is not None and _level[0] != 'bare':
-        _menu_columns(content, klass)
+        _menu_columns(content, klass, key)
         _share_height(content, klass)
         _readouts(root, klass, content)
         _even_button_rows(root)
@@ -706,6 +810,16 @@ def _dense_cards(body, key):
 
 def _task_layout(root, key, klass):
     """Tune the working pane only. Keep the system rail and fixed exits stable."""
+    if key == 'jog-axis':
+        # The distance and its action are peers. Keep navigation subordinate
+        # even when the column has surplus height on a portrait display.
+        height = max(48 if klass in ('roomy', 'workspace') else 28, _HEIGHTS[klass][0])
+        for item in _walk(root):
+            layout = item.get('layout', {})
+            if item.get('kind') == 'number_input' or item.get('text') == 'Move by distance':
+                layout.update(height=height, min_height=height)
+            elif item.get('kind') == 'button' and _navigation(item) in ('homing', 'jog-axis') and layout.get('grow'):
+                layout['max_height'] = max(height, layout.get('min_height', 0))
     if klass not in ('roomy', 'compact', 'workspace'):
         return
     _, body, _ = _body(root)
@@ -821,17 +935,27 @@ def _task_layout(root, key, klass):
 
 
 def _polish(screen, budget, key):
+    _wrap_default[0] = False
     if _level[0] == 'full':
         add_workspace_twins(screen, budget)
         add_round_twins(screen, budget)
         add_short_twins(screen, budget)
+        add_narrow_twins(screen, budget)
     _roomy_serves_round[0] = not any(layout_class(variant) == 'round_large' for variant in screen.get('variants', []))
     if 'root' in screen:
-        polish_root(screen['root'], 'roomy')
+        polish_root(screen['root'], 'roomy', key)
         _task_layout(screen['root'], key, 'roomy')
     for variant in screen.get('variants', []):
-        polish_root(variant['root'], layout_class(variant))
+        polish_root(variant['root'], layout_class(variant), key)
         _task_layout(variant['root'], key, layout_class(variant))
+    for variant in screen.get('variants', []):
+        klass = layout_class(variant)
+        if klass == 'compact':
+            _split_footer(variant['root'])
+        if key == 'home' and _fits(variant, 360, 360, 'round'):
+            _round_readings(variant['root'])
+    if _wrap_default[0] and 'root' in screen:
+        _wrap_footer(screen['root'])
 
 
 def polish_screen(screen, budget=108000, dashboard=False, prune=None, key=''):

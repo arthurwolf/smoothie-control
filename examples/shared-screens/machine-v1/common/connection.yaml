@@ -79,9 +79,11 @@ root:
           bindings:
             text: >-
               (machine.connection_state ?? "disconnected") == "connected" ?
-              concat("Connected · ", text(machine.machine_state ?? "state
-              unknown")) : (machine.connection_state ?? "disconnected") ==
-              "connecting" ? "Connecting to controller…" :
+              ((machine.machine_state ?? "") == "" || machine.machine_state ==
+              "unknown" || machine.machine_state == "Unknown" ? "Connected ·
+              waiting for status" : concat("Connected · ",
+              text(machine.machine_state))) : (machine.connection_state ??
+              "disconnected") == "connecting" ? "Connecting to controller…" :
               (machine.connection_state ?? "disconnected") == "closing" ?
               "Disconnecting from controller…" : (machine.connection_state ??
               "disconnected") == "error" ? "Controller connection failed" :
@@ -116,7 +118,7 @@ root:
           text_align: "center"
         -
           kind: "text"
-          text: "Choose a controller in host connection settings."
+          text: "No controller selected"
           wrap: "word"
           layout:
             height: "auto"
@@ -133,12 +135,14 @@ root:
               live.controller_profile.endpoint, " · Smoothieware ",
               live.controller_profile.generation) : "Profile loads at startup.")
               : ((machine.connection_state ?? "disconnected") == "connected" ?
-              "Connected." : (machine.connection_state ?? "disconnected") ==
-              "connecting" || (machine.connection_state ?? "disconnected") ==
-              "closing" ? "Wait for the connection to settle." : "Choose a
-              controller in host connection settings.")
+              "" : (machine.connection_state ?? "disconnected") == "connecting"
+              || (machine.connection_state ?? "disconnected") == "closing" ?
+              "Connection changing" : "No controller selected")
           id: "n7"
           text_align: "center"
+          visible_when: >-
+            (capabilities.target_pi ?? false) || (machine.connection_state ??
+            "disconnected") != "connected"
         -
           kind: "button"
           text: "Controller setup"
@@ -191,9 +195,15 @@ root:
                       kind: "refresh_status"
               id: "n9"
               asset: "shared/icons/refresh.png"
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "button"
-              text: "Config"
+              text: "Detect"
               layout:
                 shrink: 0
                 grow: 1
@@ -213,28 +223,6 @@ root:
                     mode: "push"
               id: "n10"
               asset: "shared/icons/search.png"
-            -
-              kind: "button"
-              text: "Review"
-              layout:
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "button"
-                background: "surface"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Connection review"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "shared/machine-v1/connection/review.yaml"
-                    mode: "push"
-              id: "n11"
-              asset: "shared/icons/plug-connected.png"
           layout:
             direction: "row"
             gap: 6
@@ -246,6 +234,85 @@ root:
           id: "n8"
           style:
             background: "transparent"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          id: "n8-details"
+          style:
+            background: "transparent"
+          children:
+            -
+              kind: "button"
+              text: "Overview"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Connection overview"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/review.yaml"
+                    mode: "push"
+              id: "n11"
+              asset: "shared/icons/plug-connected.png"
+            -
+              kind: "button"
+              text: "Alarms"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/diagnostics/alarms.yaml"
+                    mode: "push"
+              id: "n12"
+              text_align: "start"
+              asset: "shared/icons/alert-triangle.png"
+        -
+          kind: "text"
+          text: "Configuration"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "body"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              (at(machine.capabilities, "query.machine_config") ?? null) == null
+              ? "Configuration support not reported" : (at(machine.capabilities,
+              "query.machine_config") ?? null) == false ? "Configuration read
+              unsupported" : (machine.interface_profile.status ?? "unknown") ==
+              "loading" ? "Reading configuration…" :
+              (machine.interface_profile.status ?? "unknown") == "error" ? "Read
+              failed · retry" : (machine.interface_profile.status ?? "unknown")
+              == "ready" ? "Configuration read" : "Ready to read configuration"
+          id: "n13"
         -
           kind: "button"
           text: "Check controller firmware"
@@ -275,10 +342,10 @@ root:
             !(capabilities.target_pi ?? false) && (machine.connection_state ??
             "disconnected") == "connected" && at(machine.capabilities,
             "query.firmware_identity") == true
-          id: "n12"
+          id: "n14"
         -
           kind: "text"
-          text: "XY map and rotary unavailable"
+          text: "XY map or rotary available"
           wrap: "word"
           layout:
             height: "auto"
@@ -287,29 +354,13 @@ root:
             text_role: "body"
             foreground: "foreground"
             background: "transparent"
-          bindings:
-            text: >-
-              ((machine.capabilities.move_absolute_xy ?? false) ||
-              (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map or
-              rotary available" : "XY map and rotary unavailable"
           visible_when: >-
             !(capabilities.target_pi ?? false) && (machine.connection_state ??
             "disconnected") == "connected" && at(machine.capabilities,
-            "query.firmware_identity") == true
-          id: "n13"
-        -
-          kind: "text"
-          text: "Network is set in the host."
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "caption"
-            foreground: "muted"
-            background: "transparent"
-          id: "n14"
-          visible_when: "!(capabilities.target_pi ?? false)"
+            "query.firmware_identity") == true &&
+            ((machine.capabilities.move_absolute_xy ?? false) ||
+            (at(machine.capabilities, "jog.rotary") ?? false))
+          id: "n15"
       layout:
         gap: 12
         grow: 1
@@ -339,7 +390,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n16"
+          id: "n18"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -360,7 +411,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n17"
+          id: "n19"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -369,7 +420,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n15"
+      id: "n17"
   layout:
     width:
       percent: 100
@@ -453,10 +504,12 @@ variants:
               bindings:
                 text: >-
                   (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting to controller…" :
-                  (machine.connection_state ?? "disconnected") == "closing" ?
+                  ((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown" ?
+                  "Connected · waiting for status" : concat("Connected · ",
+                  text(machine.machine_state))) : (machine.connection_state ??
+                  "disconnected") == "connecting" ? "Connecting to controller…"
+                  : (machine.connection_state ?? "disconnected") == "closing" ?
                   "Disconnecting from controller…" : (machine.connection_state
                   ?? "disconnected") == "error" ? "Controller connection failed"
                   : "Controller disconnected"
@@ -491,7 +544,7 @@ variants:
               text_align: "center"
             -
               kind: "text"
-              text: "Choose a controller in host connection settings."
+              text: "No controller selected"
               wrap: "word"
               layout:
                 height: "auto"
@@ -508,12 +561,15 @@ variants:
                   live.controller_profile.endpoint, " · Smoothieware ",
                   live.controller_profile.generation) : "Profile loads at
                   startup.") : ((machine.connection_state ?? "disconnected") ==
-                  "connected" ? "Connected." : (machine.connection_state ??
+                  "connected" ? "" : (machine.connection_state ??
                   "disconnected") == "connecting" || (machine.connection_state
-                  ?? "disconnected") == "closing" ? "Wait for the connection to
-                  settle." : "Choose a controller in host connection settings.")
+                  ?? "disconnected") == "closing" ? "Connection changing" : "No
+                  controller selected")
               id: "n7"
               text_align: "center"
+              visible_when: >-
+                (capabilities.target_pi ?? false) || (machine.connection_state
+                ?? "disconnected") != "connected"
             -
               kind: "button"
               text: "Controller setup"
@@ -566,15 +622,21 @@ variants:
                           kind: "refresh_status"
                   id: "n9"
                   asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
                 -
                   kind: "button"
-                  text: "Config"
+                  text: "Detect"
                   layout:
                     shrink: 0
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "large_button"
+                    text_role: "medium_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
@@ -588,28 +650,6 @@ variants:
                         mode: "push"
                   id: "n10"
                   asset: "shared/icons/search.png"
-                -
-                  kind: "button"
-                  text: "Review"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "large_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 11
-                  a11y:
-                    label: "Connection review"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "shared/machine-v1/connection/review.yaml"
-                        mode: "push"
-                  id: "n11"
-                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 8
@@ -621,6 +661,86 @@ variants:
               id: "n8"
               style:
                 background: "transparent"
+            -
+              kind: "container"
+              layout:
+                direction: "row"
+                gap: 8
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 104
+                grow: 1
+              id: "n8-details"
+              style:
+                background: "transparent"
+              children:
+                -
+                  kind: "button"
+                  text: "Overview"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Connection overview"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/connection/review.yaml"
+                        mode: "push"
+                  id: "n11"
+                  asset: "shared/icons/plug-connected.png"
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  text_align: "start"
+                  asset: "shared/icons/alert-triangle.png"
+            -
+              kind: "text"
+              text: "Configuration"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "medium_body"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  null ? "Configuration support not reported" :
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  false ? "Configuration read unsupported" :
+                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "unknown") == "error" ? "Read failed · retry" :
+                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+                  "Configuration read" : "Ready to read configuration"
+              id: "n13"
             -
               kind: "button"
               text: "Check controller firmware"
@@ -650,10 +770,10 @@ variants:
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
                 "query.firmware_identity") == true
-              id: "n12"
+              id: "n14"
             -
               kind: "text"
-              text: "XY map and rotary unavailable"
+              text: "XY map or rotary available"
               wrap: "word"
               layout:
                 height: "auto"
@@ -662,29 +782,13 @@ variants:
                 text_role: "medium_body"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n13"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "medium_caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n14"
-              visible_when: "!(capabilities.target_pi ?? false)"
+                "query.firmware_identity") == true &&
+                ((machine.capabilities.move_absolute_xy ?? false) ||
+                (at(machine.capabilities, "jog.rotary") ?? false))
+              id: "n15"
           layout:
             gap: 17
             grow: 1
@@ -714,7 +818,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n18"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -735,7 +839,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n19"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -744,7 +848,7 @@ variants:
             height: 56
           style:
             background: "transparent"
-          id: "n15"
+          id: "n17"
       layout:
         width:
           percent: 100
@@ -812,10 +916,12 @@ variants:
               bindings:
                 text: >-
                   (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting to controller…" :
-                  (machine.connection_state ?? "disconnected") == "closing" ?
+                  ((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown" ?
+                  "Connected · waiting for status" : concat("Connected · ",
+                  text(machine.machine_state))) : (machine.connection_state ??
+                  "disconnected") == "connecting" ? "Connecting to controller…"
+                  : (machine.connection_state ?? "disconnected") == "closing" ?
                   "Disconnecting from controller…" : (machine.connection_state
                   ?? "disconnected") == "error" ? "Controller connection failed"
                   : "Controller disconnected"
@@ -850,7 +956,7 @@ variants:
               text_align: "center"
             -
               kind: "text"
-              text: "Choose a controller in host connection settings."
+              text: "No controller selected"
               wrap: "word"
               layout:
                 height: "auto"
@@ -867,12 +973,15 @@ variants:
                   live.controller_profile.endpoint, " · Smoothieware ",
                   live.controller_profile.generation) : "Profile loads at
                   startup.") : ((machine.connection_state ?? "disconnected") ==
-                  "connected" ? "Connected." : (machine.connection_state ??
+                  "connected" ? "" : (machine.connection_state ??
                   "disconnected") == "connecting" || (machine.connection_state
-                  ?? "disconnected") == "closing" ? "Wait for the connection to
-                  settle." : "Choose a controller in host connection settings.")
+                  ?? "disconnected") == "closing" ? "Connection changing" : "No
+                  controller selected")
               id: "n7"
               text_align: "center"
+              visible_when: >-
+                (capabilities.target_pi ?? false) || (machine.connection_state
+                ?? "disconnected") != "connected"
             -
               kind: "button"
               text: "Controller setup"
@@ -933,16 +1042,21 @@ variants:
                   overflow: "ellipsis"
                   asset: "shared/icons/refresh.png"
                   icon_stack: false
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
                 -
                   kind: "button"
-                  text: "Config"
+                  text: "Detect"
                   layout:
                     shrink: 0
                     grow: 1
                     basis: 0
-                    min_height: 40
                   style:
-                    text_role: "section"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -959,40 +1073,6 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/search.png"
-                  icon_stack: false
-                  extensions:
-                    smoothie:font-size: 20
-                    smoothie:icon-size: 29
-                -
-                  kind: "button"
-                  text: "Review"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                    min_height: 40
-                  style:
-                    text_role: "section"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Connection review"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "shared/machine-v1/connection/review.yaml"
-                        mode: "push"
-                  id: "n11"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  asset: "shared/icons/plug-connected.png"
-                  icon_stack: false
-                  extensions:
-                    smoothie:font-size: 20
-                    smoothie:icon-size: 29
               layout:
                 direction: "column"
                 gap: 8
@@ -1004,6 +1084,92 @@ variants:
               id: "n8"
               style:
                 background: "transparent"
+            -
+              kind: "container"
+              layout:
+                direction: "column"
+                gap: 8
+                shrink: 0
+                basis: 168
+                min_height: 144
+                max_height: 216
+                grow: 1
+              id: "n8-details"
+              style:
+                background: "transparent"
+              children:
+                -
+                  kind: "button"
+                  text: "Overview"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Connection overview"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/connection/review.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  asset: "shared/icons/plug-connected.png"
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/alert-triangle.png"
+            -
+              kind: "text"
+              text: "Configuration"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  null ? "Configuration support not reported" :
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  false ? "Configuration read unsupported" :
+                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "unknown") == "error" ? "Read failed · retry" :
+                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+                  "Configuration read" : "Ready to read configuration"
+              id: "n13"
             -
               kind: "button"
               text: "Check controller firmware"
@@ -1033,13 +1199,13 @@ variants:
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
                 "query.firmware_identity") == true
-              id: "n12"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
             -
               kind: "text"
-              text: "XY map and rotary unavailable"
+              text: "XY map or rotary available"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1048,29 +1214,13 @@ variants:
                 text_role: "caption"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n13"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n14"
-              visible_when: "!(capabilities.target_pi ?? false)"
+                "query.firmware_identity") == true &&
+                ((machine.capabilities.move_absolute_xy ?? false) ||
+                (at(machine.capabilities, "jog.rotary") ?? false))
+              id: "n15"
           layout:
             gap: 10
             grow: 1
@@ -1099,7 +1249,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1123,7 +1273,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1135,7 +1285,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n15"
+          id: "n17"
       layout:
         width:
           percent: 100
@@ -1213,10 +1363,12 @@ variants:
               bindings:
                 text: >-
                   (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting to controller…" :
-                  (machine.connection_state ?? "disconnected") == "closing" ?
+                  ((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown" ?
+                  "Connected · waiting for status" : concat("Connected · ",
+                  text(machine.machine_state))) : (machine.connection_state ??
+                  "disconnected") == "connecting" ? "Connecting to controller…"
+                  : (machine.connection_state ?? "disconnected") == "closing" ?
                   "Disconnecting from controller…" : (machine.connection_state
                   ?? "disconnected") == "error" ? "Controller connection failed"
                   : "Controller disconnected"
@@ -1251,7 +1403,7 @@ variants:
               text_align: "center"
             -
               kind: "text"
-              text: "Choose a controller in host connection settings."
+              text: "No controller selected"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1268,12 +1420,15 @@ variants:
                   live.controller_profile.endpoint, " · Smoothieware ",
                   live.controller_profile.generation) : "Profile loads at
                   startup.") : ((machine.connection_state ?? "disconnected") ==
-                  "connected" ? "Connected." : (machine.connection_state ??
+                  "connected" ? "" : (machine.connection_state ??
                   "disconnected") == "connecting" || (machine.connection_state
-                  ?? "disconnected") == "closing" ? "Wait for the connection to
-                  settle." : "Choose a controller in host connection settings.")
+                  ?? "disconnected") == "closing" ? "Connection changing" : "No
+                  controller selected")
               id: "n6"
               text_align: "center"
+              visible_when: >-
+                (capabilities.target_pi ?? false) || (machine.connection_state
+                ?? "disconnected") != "connected"
             -
               kind: "button"
               text: "Controller setup"
@@ -1331,9 +1486,15 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
                 -
                   kind: "button"
-                  text: "Config"
+                  text: "Detect"
                   layout:
                     shrink: 0
                     grow: 1
@@ -1356,31 +1517,6 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/search.png"
-                -
-                  kind: "button"
-                  text: "Review"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Connection review"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "shared/machine-v1/connection/review.yaml"
-                        mode: "push"
-                  id: "n10"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1392,6 +1528,92 @@ variants:
               id: "n7"
               style:
                 background: "transparent"
+            -
+              kind: "container"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              id: "n7-details"
+              style:
+                background: "transparent"
+              children:
+                -
+                  kind: "button"
+                  text: "Overview"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Connection overview"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/connection/review.yaml"
+                        mode: "push"
+                  id: "n10"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  asset: "shared/icons/plug-connected.png"
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/alert-triangle.png"
+            -
+              kind: "text"
+              text: "Configuration"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  null ? "Configuration support not reported" :
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  false ? "Configuration read unsupported" :
+                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "unknown") == "error" ? "Read failed · retry" :
+                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+                  "Configuration read" : "Ready to read configuration"
+              id: "n12"
             -
               kind: "button"
               text: "Check controller firmware"
@@ -1421,13 +1643,13 @@ variants:
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
                 "query.firmware_identity") == true
-              id: "n11"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
             -
               kind: "text"
-              text: "XY map and rotary unavailable"
+              text: "XY map or rotary available"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1436,29 +1658,13 @@ variants:
                 text_role: "tiny_button"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n12"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                foreground: "muted"
-                background: "transparent"
-              id: "n13"
-              visible_when: "!(capabilities.target_pi ?? false)"
+                "query.firmware_identity") == true &&
+                ((machine.capabilities.move_absolute_xy ?? false) ||
+                (at(machine.capabilities, "jog.rotary") ?? false))
+              id: "n14"
           layout:
             gap: 4
             grow: 1
@@ -1487,7 +1693,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n15"
+              id: "n17"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1510,7 +1716,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n16"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1521,7 +1727,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n14"
+          id: "n16"
       layout:
         width:
           percent: 100
@@ -1603,10 +1809,12 @@ variants:
               bindings:
                 text: >-
                   (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting to controller…" :
-                  (machine.connection_state ?? "disconnected") == "closing" ?
+                  ((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown" ?
+                  "Connected · waiting for status" : concat("Connected · ",
+                  text(machine.machine_state))) : (machine.connection_state ??
+                  "disconnected") == "connecting" ? "Connecting to controller…"
+                  : (machine.connection_state ?? "disconnected") == "closing" ?
                   "Disconnecting from controller…" : (machine.connection_state
                   ?? "disconnected") == "error" ? "Controller connection failed"
                   : "Controller disconnected"
@@ -1641,7 +1849,7 @@ variants:
               text_align: "center"
             -
               kind: "text"
-              text: "Choose a controller in host connection settings."
+              text: "No controller selected"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1658,12 +1866,15 @@ variants:
                   live.controller_profile.endpoint, " · Smoothieware ",
                   live.controller_profile.generation) : "Profile loads at
                   startup.") : ((machine.connection_state ?? "disconnected") ==
-                  "connected" ? "Connected." : (machine.connection_state ??
+                  "connected" ? "" : (machine.connection_state ??
                   "disconnected") == "connecting" || (machine.connection_state
-                  ?? "disconnected") == "closing" ? "Wait for the connection to
-                  settle." : "Choose a controller in host connection settings.")
+                  ?? "disconnected") == "closing" ? "Connection changing" : "No
+                  controller selected")
               id: "n7"
               text_align: "center"
+              visible_when: >-
+                (capabilities.target_pi ?? false) || (machine.connection_state
+                ?? "disconnected") != "connected"
             -
               kind: "button"
               text: "Controller setup"
@@ -1722,15 +1933,21 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
                 -
                   kind: "button"
-                  text: "Config"
+                  text: "Detect"
                   layout:
                     shrink: 0
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "caption"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -1747,31 +1964,6 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/search.png"
-                -
-                  kind: "button"
-                  text: "Review"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "caption"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Connection review"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "shared/machine-v1/connection/review.yaml"
-                        mode: "push"
-                  id: "n11"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -1783,6 +1975,92 @@ variants:
               id: "n8"
               style:
                 background: "transparent"
+            -
+              kind: "container"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              id: "n8-details"
+              style:
+                background: "transparent"
+              children:
+                -
+                  kind: "button"
+                  text: "Overview"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Connection overview"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/connection/review.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  asset: "shared/icons/plug-connected.png"
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/alert-triangle.png"
+            -
+              kind: "text"
+              text: "Configuration"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  null ? "Configuration support not reported" :
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  false ? "Configuration read unsupported" :
+                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "unknown") == "error" ? "Read failed · retry" :
+                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+                  "Configuration read" : "Ready to read configuration"
+              id: "n13"
             -
               kind: "button"
               text: "Check controller firmware"
@@ -1812,13 +2090,13 @@ variants:
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
                 "query.firmware_identity") == true
-              id: "n12"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
             -
               kind: "text"
-              text: "XY map and rotary unavailable"
+              text: "XY map or rotary available"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1827,29 +2105,13 @@ variants:
                 text_role: "caption"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n13"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n14"
-              visible_when: "!(capabilities.target_pi ?? false)"
+                "query.firmware_identity") == true &&
+                ((machine.capabilities.move_absolute_xy ?? false) ||
+                (at(machine.capabilities, "jog.rotary") ?? false))
+              id: "n15"
           layout:
             gap: 4
             grow: 1
@@ -1878,7 +2140,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n18"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1902,7 +2164,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n19"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1914,7 +2176,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n15"
+          id: "n17"
       layout:
         width:
           percent: 100
@@ -1980,10 +2242,12 @@ variants:
               bindings:
                 text: >-
                   (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting to controller…" :
-                  (machine.connection_state ?? "disconnected") == "closing" ?
+                  ((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown" ?
+                  "Connected · waiting for status" : concat("Connected · ",
+                  text(machine.machine_state))) : (machine.connection_state ??
+                  "disconnected") == "connecting" ? "Connecting to controller…"
+                  : (machine.connection_state ?? "disconnected") == "closing" ?
                   "Disconnecting from controller…" : (machine.connection_state
                   ?? "disconnected") == "error" ? "Controller connection failed"
                   : "Controller disconnected"
@@ -2018,7 +2282,7 @@ variants:
               text_align: "center"
             -
               kind: "text"
-              text: "Choose a controller in host connection settings."
+              text: "No controller selected"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2035,12 +2299,15 @@ variants:
                   live.controller_profile.endpoint, " · Smoothieware ",
                   live.controller_profile.generation) : "Profile loads at
                   startup.") : ((machine.connection_state ?? "disconnected") ==
-                  "connected" ? "Connected." : (machine.connection_state ??
+                  "connected" ? "" : (machine.connection_state ??
                   "disconnected") == "connecting" || (machine.connection_state
-                  ?? "disconnected") == "closing" ? "Wait for the connection to
-                  settle." : "Choose a controller in host connection settings.")
+                  ?? "disconnected") == "closing" ? "Connection changing" : "No
+                  controller selected")
               id: "n7"
               text_align: "center"
+              visible_when: >-
+                (capabilities.target_pi ?? false) || (machine.connection_state
+                ?? "disconnected") != "connected"
             -
               kind: "button"
               text: "Controller setup"
@@ -2097,9 +2364,15 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
                 -
                   kind: "button"
-                  text: "Config"
+                  text: "Detect"
                   layout:
                     shrink: 0
                     grow: 1
@@ -2121,30 +2394,6 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   asset: "shared/icons/search.png"
-                -
-                  kind: "button"
-                  text: "Review"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Connection review"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "shared/machine-v1/connection/review.yaml"
-                        mode: "push"
-                  id: "n11"
-                  wrap: "none"
-                  max_lines: 1
-                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2156,6 +2405,90 @@ variants:
               id: "n8"
               style:
                 background: "transparent"
+            -
+              kind: "container"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              id: "n8-details"
+              style:
+                background: "transparent"
+              children:
+                -
+                  kind: "button"
+                  text: "Overview"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Connection overview"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/connection/review.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  asset: "shared/icons/plug-connected.png"
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  text_align: "start"
+                  asset: "shared/icons/alert-triangle.png"
+            -
+              kind: "text"
+              text: "Configuration"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  null ? "Configuration support not reported" :
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  false ? "Configuration read unsupported" :
+                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "unknown") == "error" ? "Read failed · retry" :
+                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+                  "Configuration read" : "Ready to read configuration"
+              id: "n13"
             -
               kind: "button"
               text: "Check controller firmware"
@@ -2185,12 +2518,12 @@ variants:
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
                 "query.firmware_identity") == true
-              id: "n12"
+              id: "n14"
               wrap: "none"
               max_lines: 1
             -
               kind: "text"
-              text: "XY map and rotary unavailable"
+              text: "XY map or rotary available"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2199,30 +2532,13 @@ variants:
                 text_role: "caption"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n13"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n14"
-              visible_when: "!(capabilities.target_pi ?? false)"
-              text_align: "center"
+                "query.firmware_identity") == true &&
+                ((machine.capabilities.move_absolute_xy ?? false) ||
+                (at(machine.capabilities, "jog.rotary") ?? false))
+              id: "n15"
           layout:
             gap: 8
             grow: 1
@@ -2251,7 +2567,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n18"
               wrap: "none"
               max_lines: 1
             -
@@ -2273,7 +2589,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n19"
               wrap: "none"
               max_lines: 1
           layout:
@@ -2283,7 +2599,7 @@ variants:
             height: 32
           style:
             background: "transparent"
-          id: "n15"
+          id: "n17"
       layout:
         width:
           percent: 100
@@ -2353,10 +2669,12 @@ variants:
               bindings:
                 text: >-
                   (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting to controller…" :
-                  (machine.connection_state ?? "disconnected") == "closing" ?
+                  ((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown" ?
+                  "Connected · waiting for status" : concat("Connected · ",
+                  text(machine.machine_state))) : (machine.connection_state ??
+                  "disconnected") == "connecting" ? "Connecting to controller…"
+                  : (machine.connection_state ?? "disconnected") == "closing" ?
                   "Disconnecting from controller…" : (machine.connection_state
                   ?? "disconnected") == "error" ? "Controller connection failed"
                   : "Controller disconnected"
@@ -2392,6 +2710,35 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  text_align: "start"
+                  asset: "shared/icons/alert-triangle.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -2408,13 +2755,13 @@ variants:
               children:
                 -
                   kind: "button"
-                  text: "Config"
+                  text: "Detect"
                   layout:
                     shrink: 0
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "caption"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -2433,18 +2780,18 @@ variants:
                   asset: "shared/icons/search.png"
                 -
                   kind: "button"
-                  text: "Review"
+                  text: "Overview"
                   layout:
                     shrink: 0
                     grow: 1
                     basis: 0
                   style:
-                    text_role: "caption"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Connection review"
+                    label: "Connection overview"
                   events:
                     activate:
                       -
@@ -2495,7 +2842,7 @@ variants:
               visible_when: "capabilities.target_pi ?? false"
             -
               kind: "text"
-              text: "Choose a controller in host connection settings."
+              text: "No controller selected"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2512,11 +2859,14 @@ variants:
                   live.controller_profile.endpoint, " · Smoothieware ",
                   live.controller_profile.generation) : "Profile loads at
                   startup.") : ((machine.connection_state ?? "disconnected") ==
-                  "connected" ? "Connected." : (machine.connection_state ??
+                  "connected" ? "" : (machine.connection_state ??
                   "disconnected") == "connecting" || (machine.connection_state
-                  ?? "disconnected") == "closing" ? "Wait for the connection to
-                  settle." : "Choose a controller in host connection settings.")
+                  ?? "disconnected") == "closing" ? "Connection changing" : "No
+                  controller selected")
               id: "n7"
+              visible_when: >-
+                (capabilities.target_pi ?? false) || (machine.connection_state
+                ?? "disconnected") != "connected"
             -
               kind: "button"
               text: "Controller setup"
@@ -2543,6 +2893,29 @@ variants:
               max_lines: 1
               text_align: "start"
               asset: "shared/icons/cpu.png"
+            -
+              kind: "text"
+              text: "Configuration"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  null ? "Configuration support not reported" :
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  false ? "Configuration read unsupported" :
+                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "unknown") == "error" ? "Read failed · retry" :
+                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+                  "Configuration read" : "Ready to read configuration"
+              id: "n13"
             -
               kind: "button"
               text: "Check controller firmware"
@@ -2572,12 +2945,12 @@ variants:
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
                 "query.firmware_identity") == true
-              id: "n12"
+              id: "n14"
               wrap: "none"
               max_lines: 1
             -
               kind: "text"
-              text: "XY map and rotary unavailable"
+              text: "XY map or rotary available"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2586,29 +2959,13 @@ variants:
                 text_role: "caption"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n13"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n14"
-              visible_when: "!(capabilities.target_pi ?? false)"
+                "query.firmware_identity") == true &&
+                ((machine.capabilities.move_absolute_xy ?? false) ||
+                (at(machine.capabilities, "jog.rotary") ?? false))
+              id: "n15"
           layout:
             gap: 4
             grow: 1
@@ -2637,7 +2994,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n18"
               wrap: "none"
               max_lines: 1
             -
@@ -2659,7 +3016,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n19"
               wrap: "none"
               max_lines: 1
           layout:
@@ -2669,7 +3026,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n15"
+          id: "n17"
       layout:
         width:
           percent: 100
@@ -2739,12 +3096,15 @@ variants:
               bindings:
                 text: >-
                   (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting…" : (machine.connection_state ??
-                  "disconnected") == "closing" ? "Disconnecting…" :
-                  (machine.connection_state ?? "disconnected") == "error" ?
-                  "Connection failed" : "Disconnected"
+                  ((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown" ?
+                  "Connected · waiting for status" : concat("Connected · ",
+                  text(machine.machine_state))) : (machine.connection_state ??
+                  "disconnected") == "connecting" ? "Connecting…" :
+                  (machine.connection_state ?? "disconnected") == "closing" ?
+                  "Disconnecting…" : (machine.connection_state ??
+                  "disconnected") == "error" ? "Connection failed" :
+                  "Disconnected"
               id: "n6"
               text_align: "center"
             -
@@ -2752,7 +3112,7 @@ variants:
               children:
                 -
                   kind: "button"
-                  text: "Config"
+                  text: "Detect"
                   layout:
                     shrink: 0
                     grow: 1
@@ -2777,7 +3137,7 @@ variants:
                   asset: "shared/icons/search.png"
                 -
                   kind: "button"
-                  text: "Review"
+                  text: "Overview"
                   layout:
                     shrink: 0
                     grow: 1
@@ -2788,7 +3148,7 @@ variants:
                     foreground: "foreground"
                     radius: 8
                   a11y:
-                    label: "Connection review"
+                    label: "Connection overview"
                   events:
                     activate:
                       -
@@ -2841,6 +3201,35 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  text_align: "start"
+                  asset: "shared/icons/alert-triangle.png"
               layout:
                 direction: "row"
                 gap: 2
@@ -2880,7 +3269,7 @@ variants:
               visible_when: "capabilities.target_pi ?? false"
             -
               kind: "text"
-              text: "Choose a controller in host connection settings."
+              text: "No controller selected"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2897,11 +3286,14 @@ variants:
                   live.controller_profile.endpoint, " · Smoothieware ",
                   live.controller_profile.generation) : "Profile loads at
                   startup.") : ((machine.connection_state ?? "disconnected") ==
-                  "connected" ? "Connected." : (machine.connection_state ??
+                  "connected" ? "" : (machine.connection_state ??
                   "disconnected") == "connecting" || (machine.connection_state
                   ?? "disconnected") == "closing" ? "Wait for the connection." :
-                  "Choose a controller in host connection settings.")
+                  "No controller selected")
               id: "n7"
+              visible_when: >-
+                (capabilities.target_pi ?? false) || (machine.connection_state
+                ?? "disconnected") != "connected"
             -
               kind: "button"
               text: "Controller setup"
@@ -2928,6 +3320,29 @@ variants:
               max_lines: 1
               text_align: "start"
               asset: "shared/icons/cpu.png"
+            -
+              kind: "text"
+              text: "Configuration"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  null ? "Configuration support not reported" :
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  false ? "Configuration read unsupported" :
+                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "unknown") == "error" ? "Read failed · retry" :
+                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+                  "Configuration read" : "Ready to read configuration"
+              id: "n13"
             -
               kind: "button"
               text: "Check controller firmware"
@@ -2957,12 +3372,12 @@ variants:
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
                 "query.firmware_identity") == true
-              id: "n12"
+              id: "n14"
               wrap: "none"
               max_lines: 1
             -
               kind: "text"
-              text: "XY map and rotary unavailable"
+              text: "XY map or rotary available"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2971,29 +3386,13 @@ variants:
                 text_role: "caption"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n13"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n14"
-              visible_when: "!(capabilities.target_pi ?? false)"
+                "query.firmware_identity") == true &&
+                ((machine.capabilities.move_absolute_xy ?? false) ||
+                (at(machine.capabilities, "jog.rotary") ?? false))
+              id: "n15"
           layout:
             gap: 1
             grow: 1
@@ -3022,7 +3421,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n18"
               wrap: "none"
               max_lines: 1
             -
@@ -3044,7 +3443,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n19"
               wrap: "none"
               max_lines: 1
           layout:
@@ -3054,7 +3453,7 @@ variants:
             height: 22
           style:
             background: "transparent"
-          id: "n15"
+          id: "n17"
       layout:
         width:
           percent: 100
@@ -3122,10 +3521,12 @@ variants:
               bindings:
                 text: >-
                   (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting to controller…" :
-                  (machine.connection_state ?? "disconnected") == "closing" ?
+                  ((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown" ?
+                  "Connected · waiting for status" : concat("Connected · ",
+                  text(machine.machine_state))) : (machine.connection_state ??
+                  "disconnected") == "connecting" ? "Connecting to controller…"
+                  : (machine.connection_state ?? "disconnected") == "closing" ?
                   "Disconnecting from controller…" : (machine.connection_state
                   ?? "disconnected") == "error" ? "Controller connection failed"
                   : "Controller disconnected"
@@ -3160,7 +3561,7 @@ variants:
               text_align: "center"
             -
               kind: "text"
-              text: "Choose a controller in host connection settings."
+              text: "No controller selected"
               wrap: "word"
               layout:
                 height: "auto"
@@ -3177,12 +3578,15 @@ variants:
                   live.controller_profile.endpoint, " · Smoothieware ",
                   live.controller_profile.generation) : "Profile loads at
                   startup.") : ((machine.connection_state ?? "disconnected") ==
-                  "connected" ? "Connected." : (machine.connection_state ??
+                  "connected" ? "" : (machine.connection_state ??
                   "disconnected") == "connecting" || (machine.connection_state
-                  ?? "disconnected") == "closing" ? "Wait for the connection to
-                  settle." : "Choose a controller in host connection settings.")
+                  ?? "disconnected") == "closing" ? "Connection changing" : "No
+                  controller selected")
               id: "n7"
               text_align: "center"
+              visible_when: >-
+                (capabilities.target_pi ?? false) || (machine.connection_state
+                ?? "disconnected") != "connected"
             -
               kind: "button"
               text: "Controller setup"
@@ -3239,9 +3643,15 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
                 -
                   kind: "button"
-                  text: "Config"
+                  text: "Detect"
                   layout:
                     shrink: 0
                     grow: 1
@@ -3263,30 +3673,6 @@ variants:
                   wrap: "none"
                   max_lines: 1
                   asset: "shared/icons/search.png"
-                -
-                  kind: "button"
-                  text: "Review"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Connection review"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "shared/machine-v1/connection/review.yaml"
-                        mode: "push"
-                  id: "n11"
-                  wrap: "none"
-                  max_lines: 1
-                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -3298,6 +3684,90 @@ variants:
               id: "n8"
               style:
                 background: "transparent"
+            -
+              kind: "container"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              id: "n8-details"
+              style:
+                background: "transparent"
+              children:
+                -
+                  kind: "button"
+                  text: "Overview"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Connection overview"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/connection/review.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  asset: "shared/icons/plug-connected.png"
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  text_align: "start"
+                  asset: "shared/icons/alert-triangle.png"
+            -
+              kind: "text"
+              text: "Configuration"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  null ? "Configuration support not reported" :
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  false ? "Configuration read unsupported" :
+                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "unknown") == "error" ? "Read failed · retry" :
+                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+                  "Configuration read" : "Ready to read configuration"
+              id: "n13"
             -
               kind: "button"
               text: "Check controller firmware"
@@ -3327,12 +3797,12 @@ variants:
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
                 "query.firmware_identity") == true
-              id: "n12"
+              id: "n14"
               wrap: "none"
               max_lines: 1
             -
               kind: "text"
-              text: "XY map and rotary unavailable"
+              text: "XY map or rotary available"
               wrap: "word"
               layout:
                 height: "auto"
@@ -3341,30 +3811,13 @@ variants:
                 text_role: "caption"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n13"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n14"
-              visible_when: "!(capabilities.target_pi ?? false)"
-              text_align: "center"
+                "query.firmware_identity") == true &&
+                ((machine.capabilities.move_absolute_xy ?? false) ||
+                (at(machine.capabilities, "jog.rotary") ?? false))
+              id: "n15"
           layout:
             gap: 8
             grow: 1
@@ -3393,7 +3846,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n18"
               wrap: "none"
               max_lines: 1
             -
@@ -3415,7 +3868,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n19"
               wrap: "none"
               max_lines: 1
           layout:
@@ -3425,7 +3878,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n15"
+          id: "n17"
       layout:
         width:
           percent: 100
@@ -3507,10 +3960,12 @@ variants:
               bindings:
                 text: >-
                   (machine.connection_state ?? "disconnected") == "connected" ?
-                  concat("Connected · ", text(machine.machine_state ?? "state
-                  unknown")) : (machine.connection_state ?? "disconnected") ==
-                  "connecting" ? "Connecting to controller…" :
-                  (machine.connection_state ?? "disconnected") == "closing" ?
+                  ((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown" ?
+                  "Connected · waiting for status" : concat("Connected · ",
+                  text(machine.machine_state))) : (machine.connection_state ??
+                  "disconnected") == "connecting" ? "Connecting to controller…"
+                  : (machine.connection_state ?? "disconnected") == "closing" ?
                   "Disconnecting from controller…" : (machine.connection_state
                   ?? "disconnected") == "error" ? "Controller connection failed"
                   : "Controller disconnected"
@@ -3545,7 +4000,7 @@ variants:
               text_align: "center"
             -
               kind: "text"
-              text: "Choose a controller in host connection settings."
+              text: "No controller selected"
               wrap: "word"
               layout:
                 height: "auto"
@@ -3562,12 +4017,15 @@ variants:
                   live.controller_profile.endpoint, " · Smoothieware ",
                   live.controller_profile.generation) : "Profile loads at
                   startup.") : ((machine.connection_state ?? "disconnected") ==
-                  "connected" ? "Connected." : (machine.connection_state ??
+                  "connected" ? "" : (machine.connection_state ??
                   "disconnected") == "connecting" || (machine.connection_state
-                  ?? "disconnected") == "closing" ? "Wait for the connection to
-                  settle." : "Choose a controller in host connection settings.")
+                  ?? "disconnected") == "closing" ? "Connection changing" : "No
+                  controller selected")
               id: "n7"
               text_align: "center"
+              visible_when: >-
+                (capabilities.target_pi ?? false) || (machine.connection_state
+                ?? "disconnected") != "connected"
             -
               kind: "button"
               text: "Controller setup"
@@ -3626,9 +4084,15 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
                 -
                   kind: "button"
-                  text: "Config"
+                  text: "Detect"
                   layout:
                     shrink: 0
                     grow: 1
@@ -3651,31 +4115,6 @@ variants:
                   max_lines: 1
                   overflow: "ellipsis"
                   asset: "shared/icons/search.png"
-                -
-                  kind: "button"
-                  text: "Review"
-                  layout:
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    text_role: "tiny_button"
-                    background: "surface"
-                    foreground: "foreground"
-                    radius: 8
-                  a11y:
-                    label: "Connection review"
-                  events:
-                    activate:
-                      -
-                        kind: "navigate"
-                        target: "shared/machine-v1/connection/review.yaml"
-                        mode: "push"
-                  id: "n11"
-                  wrap: "none"
-                  max_lines: 1
-                  overflow: "ellipsis"
-                  asset: "shared/icons/plug-connected.png"
               layout:
                 direction: "row"
                 gap: 6
@@ -3687,6 +4126,92 @@ variants:
               id: "n8"
               style:
                 background: "transparent"
+            -
+              kind: "container"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              id: "n8-details"
+              style:
+                background: "transparent"
+              children:
+                -
+                  kind: "button"
+                  text: "Overview"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Connection overview"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/connection/review.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  asset: "shared/icons/plug-connected.png"
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/alert-triangle.png"
+            -
+              kind: "text"
+              text: "Configuration"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  null ? "Configuration support not reported" :
+                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+                  false ? "Configuration read unsupported" :
+                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "unknown") == "error" ? "Read failed · retry" :
+                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+                  "Configuration read" : "Ready to read configuration"
+              id: "n13"
             -
               kind: "button"
               text: "Check controller firmware"
@@ -3716,13 +4241,13 @@ variants:
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
                 "query.firmware_identity") == true
-              id: "n12"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
             -
               kind: "text"
-              text: "XY map and rotary unavailable"
+              text: "XY map or rotary available"
               wrap: "word"
               layout:
                 height: "auto"
@@ -3731,29 +4256,13 @@ variants:
                 text_role: "caption"
                 foreground: "foreground"
                 background: "transparent"
-              bindings:
-                text: >-
-                  ((machine.capabilities.move_absolute_xy ?? false) ||
-                  (at(machine.capabilities, "jog.rotary") ?? false)) ? "XY map
-                  or rotary available" : "XY map and rotary unavailable"
               visible_when: >-
                 !(capabilities.target_pi ?? false) && (machine.connection_state
                 ?? "disconnected") == "connected" && at(machine.capabilities,
-                "query.firmware_identity") == true
-              id: "n13"
-            -
-              kind: "text"
-              text: "Network is set in the host."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
-              id: "n14"
-              visible_when: "!(capabilities.target_pi ?? false)"
+                "query.firmware_identity") == true &&
+                ((machine.capabilities.move_absolute_xy ?? false) ||
+                (at(machine.capabilities, "jog.rotary") ?? false))
+              id: "n15"
           layout:
             gap: 4
             grow: 1
@@ -3780,7 +4289,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n16"
+              id: "n18"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -3802,7 +4311,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n17"
+              id: "n19"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -3812,7 +4321,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n15"
+          id: "n17"
       layout:
         direction: "row"
         width:
@@ -3830,3 +4339,5 @@ extensions:
     home: "home.yaml"
     icons: "shared/icons/"
     machine_status: true
+state_defaults:
+  status_refresh_delivery: ""

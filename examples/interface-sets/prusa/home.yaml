@@ -65,7 +65,7 @@ root:
       children:
         -
           kind: "text"
-          text: "Unknown"
+          text: "Not reported"
           wrap: "word"
           layout:
             height: "auto"
@@ -75,7 +75,10 @@ root:
             foreground: "muted"
             background: "transparent"
           bindings:
-            text: "text(machine.machine_state ?? \"Unknown\")"
+            text: >-
+              (((machine.machine_state ?? "") == "" || machine.machine_state ==
+              "unknown" || machine.machine_state == "Unknown") ? "Waiting for
+              status" : text(machine.machine_state))
           max_lines: 1
           overflow: "ellipsis"
           id: "n6"
@@ -89,7 +92,7 @@ root:
               children:
                 -
                   kind: "button"
-                  text: "Print"
+                  text: "Choose file"
                   layout:
                     shrink: 0
                     grow: 1
@@ -109,6 +112,58 @@ root:
                   id: "n8"
                   asset: "shared/icons/folder.png"
                   icon_stack: true
+                  visible_when: >-
+                    !(((machine.job.state ?? "") == "running" ||
+                    (machine.job.state ?? "") == "paused" || (machine.job.state
+                    ?? "") == "suspended" || (machine.job.state ?? "") ==
+                    "starting" || (machine.job.state ?? "") == "pause_requested"
+                    || (machine.job.state ?? "") == "resume_requested" ||
+                    (machine.job.state ?? "") == "cancelling"))
+                -
+                  kind: "button"
+                  text: "Job"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "job.yaml"
+                        mode: "push"
+                  id: "n8-job"
+                  asset: "shared/icons/list-details.png"
+                  icon_stack: true
+                  bindings:
+                    text: >-
+                      (machine.job.state ?? "") == "running" &&
+                      (machine.job.percent.validity ?? "") == "known" &&
+                      (machine.job.percent.value ?? null) != null ? concat("Job
+                      · ", text(round(machine.job.percent.value)), "%") :
+                      (machine.job.state ?? "") == "running" ? "Job running" :
+                      (machine.job.state ?? "") == "paused" ? "Job paused" :
+                      (machine.job.state ?? "") == "suspended" ? "Job suspended"
+                      : (machine.job.state ?? "") == "starting" ? "Job starting"
+                      : (machine.job.state ?? "") == "pause_requested" ? "Job
+                      pausing" : (machine.job.state ?? "") == "resume_requested"
+                      ? "Job resuming" : (machine.job.state ?? "") ==
+                      "cancelling" ? "Job cancelling" : "Job"
+                  a11y:
+                    label: "Current job"
+                  visible_when: >-
+                    ((machine.job.state ?? "") == "running" ||
+                    (machine.job.state ?? "") == "paused" || (machine.job.state
+                    ?? "") == "suspended" || (machine.job.state ?? "") ==
+                    "starting" || (machine.job.state ?? "") == "pause_requested"
+                    || (machine.job.state ?? "") == "resume_requested" ||
+                    (machine.job.state ?? "") == "cancelling")
                 -
                   kind: "button"
                   text: "Preheat"
@@ -342,29 +397,6 @@ root:
       children:
         -
           kind: "button"
-          text: "Setup"
-          layout:
-            height: 32
-            shrink: 0
-            grow: 1
-            basis: 0
-          style:
-            text_role: "caption"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-          a11y:
-            label: "Interface settings and machine health"
-          events:
-            activate:
-              -
-                kind: "navigate"
-                target: "settings.yaml"
-                mode: "push"
-          id: "n17"
-          asset: "shared/icons/settings.png"
-        -
-          kind: "button"
           text: "Stop"
           layout:
             height: 32
@@ -463,7 +495,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -473,7 +505,10 @@ variants:
                 foreground: "muted"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown") ? "Waiting
+                  for status" : text(machine.machine_state))
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
@@ -487,7 +522,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Print"
+                      text: "Choose file"
                       layout:
                         shrink: 0
                         grow: 1
@@ -507,6 +542,62 @@ variants:
                       id: "n8"
                       asset: "shared/icons/folder.png"
                       icon_stack: true
+                      visible_when: >-
+                        !(((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling"))
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "medium_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      id: "n8-job"
+                      asset: "shared/icons/list-details.png"
+                      icon_stack: true
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      a11y:
+                        label: "Current job"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Preheat"
@@ -740,29 +831,6 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
-              layout:
-                height: 45
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "medium_caption"
-                background: "raised"
-                foreground: "foreground"
-                radius: 11
-              a11y:
-                label: "Interface settings and machine health"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "settings.yaml"
-                    mode: "push"
-              id: "n17"
-              asset: "shared/icons/settings.png"
-            -
-              kind: "button"
               text: "Stop"
               layout:
                 height: 45
@@ -854,7 +922,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -864,7 +932,10 @@ variants:
                 foreground: "muted"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown") ? "Waiting
+                  for status" : text(machine.machine_state))
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
@@ -878,7 +949,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Print"
+                      text: "Choose file"
                       layout:
                         shrink: 0
                         grow: 1
@@ -901,6 +972,65 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       icon_stack: true
+                      visible_when: >-
+                        !(((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling"))
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      id: "n8-job"
+                      asset: "shared/icons/list-details.png"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      icon_stack: true
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      a11y:
+                        label: "Current job"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Preheat"
@@ -1157,32 +1287,6 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Interface settings and machine health"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "settings.yaml"
-                    mode: "push"
-              id: "n17"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "shared/icons/settings.png"
-            -
-              kind: "button"
               text: "Stop"
               layout:
                 height: 28
@@ -1281,7 +1385,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1291,7 +1395,10 @@ variants:
                 foreground: "muted"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown") ? "Waiting
+                  for status" : text(machine.machine_state))
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
@@ -1305,7 +1412,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Print"
+                      text: "Choose file"
                       layout:
                         shrink: 0
                         grow: 1
@@ -1327,10 +1434,70 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      icon_stack: false
                       extensions:
                         smoothie:font-size: 16
                         smoothie:icon-size: 23
+                      visible_when: >-
+                        !(((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling"))
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      id: "n8-job"
+                      asset: "shared/icons/list-details.png"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      extensions:
+                        smoothie:font-size: 16
+                        smoothie:icon-size: 23
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      a11y:
+                        label: "Current job"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Preheat"
@@ -1608,32 +1775,6 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Interface settings and machine health"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "settings.yaml"
-                    mode: "push"
-              id: "n17"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "shared/icons/settings.png"
-            -
-              kind: "button"
               text: "Stop"
               layout:
                 height: 28
@@ -1724,7 +1865,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1734,7 +1875,10 @@ variants:
                 foreground: "muted"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown") ? "Waiting
+                  for status" : text(machine.machine_state))
               max_lines: 1
               overflow: "ellipsis"
               id: "n5"
@@ -1748,7 +1892,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Print"
+                      text: "Choose file"
                       layout:
                         shrink: 0
                         grow: 1
@@ -1770,6 +1914,64 @@ variants:
                       max_lines: 1
                       overflow: "ellipsis"
                       asset: "shared/icons/folder.png"
+                      visible_when: >-
+                        !(((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling"))
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      id: "n7-job"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      asset: "shared/icons/list-details.png"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      a11y:
+                        label: "Current job"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Preheat"
@@ -1835,7 +2037,7 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
-                      asset: "shared/icons/line-dashed.png"
+                      asset: "shared/icons/stack-2.png"
                     -
                       kind: "button"
                       text: "Control"
@@ -2017,31 +2219,6 @@ variants:
           children:
             -
               kind: "button"
-              text: "Setup"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Interface settings and machine health"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "settings.yaml"
-                    mode: "push"
-              id: "n16"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-            -
-              kind: "button"
               text: "Stop"
               layout:
                 height: 18
@@ -2141,7 +2318,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2151,7 +2328,10 @@ variants:
                 foreground: "muted"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown") ? "Waiting
+                  for status" : text(machine.machine_state))
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
@@ -2165,7 +2345,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Print"
+                      text: "Choose file"
                       layout:
                         shrink: 0
                         grow: 1
@@ -2187,6 +2367,64 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
+                      visible_when: >-
+                        !(((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling"))
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      id: "n8-job"
+                      asset: "shared/icons/list-details.png"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      a11y:
+                        label: "Current job"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Preheat"
@@ -2434,32 +2672,6 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "button"
-              text: "Setup"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Interface settings and machine health"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "settings.yaml"
-                    mode: "push"
-              id: "n17"
-              wrap: "none"
-              max_lines: 1
-              overflow: "ellipsis"
-              asset: "shared/icons/settings.png"
             -
               kind: "button"
               text: "Stop"
@@ -2557,7 +2769,7 @@ variants:
           children:
             -
               kind: "text"
-              text: "Unknown"
+              text: "Not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -2567,7 +2779,10 @@ variants:
                 foreground: "muted"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Unknown\")"
+                text: >-
+                  (((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown") ? "Waiting
+                  for status" : text(machine.machine_state))
               max_lines: 1
               overflow: "ellipsis"
               id: "n6"
@@ -2581,7 +2796,7 @@ variants:
                   children:
                     -
                       kind: "button"
-                      text: "Print"
+                      text: "Choose file"
                       layout:
                         shrink: 0
                         grow: 1
@@ -2603,6 +2818,64 @@ variants:
                       wrap: "none"
                       max_lines: 1
                       overflow: "ellipsis"
+                      visible_when: >-
+                        !(((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling"))
+                    -
+                      kind: "button"
+                      text: "Job"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "job.yaml"
+                            mode: "push"
+                      id: "n8-job"
+                      asset: "shared/icons/list-details.png"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      bindings:
+                        text: >-
+                          (machine.job.state ?? "") == "running" &&
+                          (machine.job.percent.validity ?? "") == "known" &&
+                          (machine.job.percent.value ?? null) != null ?
+                          concat("Job · ",
+                          text(round(machine.job.percent.value)), "%") :
+                          (machine.job.state ?? "") == "running" ? "Job running"
+                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+                          : (machine.job.state ?? "") == "suspended" ? "Job
+                          suspended" : (machine.job.state ?? "") == "starting" ?
+                          "Job starting" : (machine.job.state ?? "") ==
+                          "pause_requested" ? "Job pausing" : (machine.job.state
+                          ?? "") == "resume_requested" ? "Job resuming" :
+                          (machine.job.state ?? "") == "cancelling" ? "Job
+                          cancelling" : "Job"
+                      a11y:
+                        label: "Current job"
+                      visible_when: >-
+                        ((machine.job.state ?? "") == "running" ||
+                        (machine.job.state ?? "") == "paused" ||
+                        (machine.job.state ?? "") == "suspended" ||
+                        (machine.job.state ?? "") == "starting" ||
+                        (machine.job.state ?? "") == "pause_requested" ||
+                        (machine.job.state ?? "") == "resume_requested" ||
+                        (machine.job.state ?? "") == "cancelling")
                     -
                       kind: "button"
                       text: "Preheat"
@@ -2850,30 +3123,6 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "button"
-              text: "Setup"
-              layout:
-                basis: 0
-                grow: 1
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Interface settings and machine health"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "settings.yaml"
-                    mode: "push"
-              id: "n17"
-              asset: "shared/icons/settings.png"
-              icon_stack: true
-              wrap: "none"
-              max_lines: 1
             -
               kind: "button"
               text: "Stop"

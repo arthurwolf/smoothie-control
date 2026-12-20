@@ -3,13 +3,14 @@ Run with Python 3 from any directory. No application/dependency execution.
 YAML output uses a deterministic restricted subset; manifest digests follow bytes.
 """
 from pathlib import Path
+from session_tasks import session_tasks
 from copy import deepcopy
 import json, hashlib, shutil, re
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'examples'))
 from yaml_scalars import can_fold, scalar_lines
 from short_display import apply_short_display
-from button_sizes import apply_button_sizes
+from button_sizes import apply_button_sizes, controls
 from parametric_nodes import arguments_condition, guard_node, merge_body, route_alias, select_value
 ROOT=Path(__file__).resolve().parent.parent
 CONTENT=json.loads((ROOT/'source/content.json').read_text())
@@ -36,6 +37,9 @@ for name,(title,parameter,versions) in PARAMETRIC_SCREENS.items():
  first=next(iter(versions.values()))
  CONTENT[name]={'title':title,'parent':CONTENT[first]['parent']}
  for value,legacy in versions.items():PARAMETRIC_ROUTES[legacy]=(name,{parameter:value})
+# The Stop button of the shared settings pages opens stop.yaml in every interface.
+CONTENT['stop']={'title':'Stop print?','parent':CONTENT['stop-confirm']['parent']}
+PARAMETRIC_ROUTES['stop']=('stop-confirm',{'job_screen':'history'})
 # Screens that read and write the host-owned settings, network and live roots (docs/wifi-setup/DESIGN.md).
 HOST_SCREENS={'wifi','wifi-networks','display-settings','live-iss'}
 SETTINGS_DETOURS={'motion','extrusion','wifi','display-settings','live-iss','about'}
@@ -227,9 +231,9 @@ def hx_pair(id,first,second,compact,tiny):
  return r
 
 NETWORK_STATE_COLOR="(network.state ?? 'off') == 'connected' ? 'success' : (network.state ?? 'off') == 'connecting' ? 'warning' : (network.state ?? 'off') == 'failed' ? 'error' : (network.state ?? 'off') == 'no_credentials' ? 'warning' : 'disabled'"
-NETWORK_STATE_TEXT='(network.state ?? "") == "connected" ? "Connected" : (network.state ?? "") == "connecting" ? "Connecting..." : (network.state ?? "") == "failed" ? "Connection failed" : (network.state ?? "") == "disconnected" ? "Disconnected" : (network.state ?? "") == "no_credentials" ? "No network chosen" : (network.state ?? "") == "off" ? "Radio off" : "Status unknown"'
+NETWORK_STATE_TEXT='(network.state ?? "") == "connected" ? "Connected" : (network.state ?? "") == "connecting" ? "Connecting..." : (network.state ?? "") == "failed" ? "Connection failed" : (network.state ?? "") == "disconnected" ? "Disconnected" : (network.state ?? "") == "no_credentials" ? ((settings.wifi.ssid ?? "") == "" ? "No network chosen" : "Password required") : (network.state ?? "") == "off" ? "Radio off" : "Status unknown"'
 INTERNET_COLOR="(network.internet ?? 'unknown') == 'online' ? 'success' : (network.internet ?? 'unknown') == 'checking' ? 'warning' : (network.internet ?? 'unknown') == 'offline' ? 'error' : 'disabled'"
-INTERNET_TEXT='(network.internet ?? "unknown") == "online" ? "Internet: online" : (network.internet ?? "unknown") == "checking" ? "Internet: checking..." : (network.internet ?? "unknown") == "offline" ? "Internet: offline" : "Internet: unknown"'
+INTERNET_TEXT='(network.internet ?? "unknown") == "online" ? "Internet · online" : (network.internet ?? "unknown") == "checking" ? "Internet · checking…" : (network.internet ?? "unknown") == "offline" ? "Internet · offline" : "Internet · not checked"'
 ISS_ONLINE='(network.internet ?? "unknown") == "online"'
 ISS_ENABLED='(settings.live.enabled ?? true)'
 ISS_OK=f'{ISS_ENABLED} && {ISS_ONLINE} && (live.status ?? "idle") == "ok"'
@@ -240,12 +244,13 @@ def wifi_body(compact,tiny):
  status['layout'].update(grow=1,basis=0)
  if compact and not tiny:status['style']['text_role']='label'
  state=hx_row('wifi_state_row',[hx_dot('wifi_state_dot','Connection state indicator',NETWORK_STATE_COLOR,compact,tiny),status],compact,tiny)
- internet=hx_row('wifi_internet_row',[hx_dot('wifi_internet_dot','Internet state indicator',INTERNET_COLOR,compact,tiny),hx_text('wifi_internet_text','Internet: unknown',compact,tiny,INTERNET_TEXT)],compact,tiny)
+ internet=hx_row('wifi_internet_row',[hx_dot('wifi_internet_dot','Internet state indicator',INTERNET_COLOR,compact,tiny),hx_text('wifi_internet_text','Internet · not checked',compact,tiny,INTERNET_TEXT)],compact,tiny)
  internet['children'][1]['layout'].update(grow=1,basis=0)
  # Details come after the controls: on a small panel only what fits is reachable with next/previous, and the controls matter most.
  card=hx_card('wifi_status_card',[
-  hx_text('wifi_ssid_text','Network: -',compact,tiny,'concat("Network: ", network.ssid ?? "-")'),
-  hx_text('wifi_ip_text','IP address: -',compact,tiny,'concat("IP address: ", network.ip ?? "-")'),
+  hx_text('wifi_ssid_text','No active network',compact,tiny,
+          'network.state == "connected" ? concat("Connected to ", network.ssid ?? "unknown") : "No active network"'),
+  hx_text('wifi_ip_text','No IP address',compact,tiny,'(network.ip ?? "") != "" ? concat("IP address: ", network.ip) : "No IP address"'),
   hx_row('wifi_signal_row',[hx_bars(compact,tiny),
    hx_text('wifi_signal_text','Signal: -',compact,tiny,'(network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal: ", fmt(network.rssi, 0), " dBm")'),
   ],compact,tiny),
@@ -257,11 +262,30 @@ def wifi_body(compact,tiny):
  ssid=hx_text_input('wifi_ssid','Network name','wifi.ssid',compact,tiny,32,'ssid',placeholder='Wi-Fi name' if compact else 'Network name')
  password=hx_text_input('wifi_password','Password','wifi.password',compact,tiny,63,'password',secret=True,placeholder='Password')
  def command(id,label,key):
-  b=hx_button(id,label,'wifi',compact,tiny);b['events']={'activate':[{'kind':'set_setting','key':key,'value':True}]};return b
+  b=hx_button(id,label,'wifi',compact,tiny)
+  b['asset']='icons/%s.png'%{'wifi_disconnect':'plug-x','wifi_test':'activity','wifi_forget':'trash'}.get(id,'wifi')
+  b['events']={'activate':[{'kind':'set_setting','key':key,'value':True}]}
+  if id=='wifi_disconnect':b['enabled_when']='network.state == "connected" || network.state == "connecting"'
+  if id=='wifi_connect':
+   b['enabled_when']='(settings.wifi.enabled ?? true) && (settings.wifi.ssid ?? "") != "" && network.state != "connecting"'
+   b['bindings']={'text':'network.state == "connected" && network.ssid == settings.wifi.ssid ? "Reconnect" : "Connect"'}
+   b['style'].update(background='accent',foreground='on_accent')
+   b['a11y']['disabled_reason']='Turn Wi-Fi on and choose a network first.'
+  if id=='wifi_test':
+   b['bindings']={'text':'(live.ip_test ?? "") == "checking" ? "Testing…" : "Test Wi-Fi"'}
+   b['enabled_when']='(live.ip_test ?? "") != "checking"'
+  if id in ('wifi_disconnect','wifi_forget'):
+   b['style'].update(background='transparent',foreground='foreground')
+  if id=='wifi_forget':b['enabled_when']='(settings.wifi.ssid ?? "") != ""'
+  return b
  forget=command('wifi_forget','Forget','network.forget')
  forget['events']['activate']=[{'kind':'set_setting','key':'wifi.password','value':''},{'kind':'set_setting','key':'wifi.ssid','value':''}]
  radio=hx_switch('wifi_enabled','Wi-Fi','wifi.enabled','true',compact,tiny)
- return [state,
+ selected=hx_text('wifi_selected','No network chosen',compact,tiny,
+                  'concat("Selected · ", settings.wifi.ssid ?? "")',
+                  visible='(settings.wifi.ssid ?? "") != "" && (network.state != "connected" || network.ssid != settings.wifi.ssid)')
+ selected['wrap']='word'
+ return [state,selected,
   hx_pair('wifi_action_row',radio,hx_scan_button(compact,tiny),compact,tiny),
   connection_error,save_error,hx_pair('wifi_entry_row',ssid,password,compact,tiny),
   hx_pair('wifi_connection_row',command('wifi_connect','Connect','network.connect'),command('wifi_disconnect','Disconnect','network.disconnect'),compact,tiny),
@@ -281,29 +305,40 @@ def networks_body(compact,tiny):
   hx_text('networks_header','Scanning for networks…',compact,tiny,visible=scanning),
   hx_text('networks_error','',compact,tiny,'concat("Scan failed: ", network.scan_error ?? "", ".")',visible=f'!{scanning} && ({scan_failed})'),
   hx_text('networks_empty','No networks found.',compact,tiny,visible=f'{results_ready} && ({empty})'),
-  *([] if tiny else [hx_text('networks_security_legend','* = secured network',compact,tiny,visible=f'{results_ready} && !({empty})')])]
+ ]
  for message in nodes[2:4]:message['wrap']='word'
  for i in range(16):
   ssid='(network.networks.%d.ssid ?? "")'%i;rssi='(network.networks.%d.rssi ?? 0)'%i;secure='(network.networks.%d.secure ?? false)'%i
   # A network name may occupy 32 bytes; leave room for the wrapped name,
   # signal and security marker alongside the icon on narrow panels.
-  slot=button('Network','wifi',height=48 if tiny else 112 if compact else 76,role=z['button_role']);slot['id']='network_slot_%d'%i;slot['wrap']='char'
-  slot['bindings']={'text':'concat(%s, "  ", fmt(%s, 0), " dBm", %s ? " *" : "")'%(ssid,rssi,secure)}
+  slot=button('Network','wifi',height=48 if tiny else 112 if compact else 76,role=z['button_role']);slot['id']='network_slot_%d'%i;slot['wrap']='word';slot['max_lines']=3  # word wrap still splits a name with no spaces
+  slot['bindings']={'text':'concat(%s, "  ", fmt(%s, 0), " dBm", %s ? " · secured" : " · open")'%(ssid,rssi,secure)}
   slot['visible_when']=f'{results_ready} && {ssid} != ""';slot['a11y']={'label':'Use this network'}
-  slot['events']={'activate':[{'kind':'set_setting','key':'wifi.password','value':'','if':'%s != (settings.wifi.ssid ?? "") || %s == false'%(ssid,secure)},{'kind':'set_setting','key':'wifi.ssid','value_expr':ssid},{'kind':'back'}]}
-  if not compact:slot['layout']['max_width']=640
+  slot['events']={'activate':[{'kind':'set_setting','key':'wifi.password','value':'','if':'%s != (settings.wifi.ssid ?? "") || %s == false'%(ssid,secure)},{'kind':'set_setting','key':'wifi.ssid','value_expr':ssid},
+   # A secured network needs its password next; an open one only needs Connect.
+   {'kind':'set_state','scope':'session','key':'return_focus','value':{'expr':f'{secure} ? "wifi_password" : "wifi_connect"'}},{'kind':'back'}]}
   nodes.append(slot)
  return nodes
 
 def display_body(compact,tiny):
  timeout=hx_number_input('screen_timeout','Screen timeout seconds, zero means never','display.timeout_s',0,0,3600,15,compact,tiny)
  if tiny:timeout['a11y']={'label':'Timeout s;0=off','description':'Screen timeout seconds, zero means never'}
- pair=hx_pair('display_row',hx_field('brightness_field','Brightness (%)' if compact else 'Brightness (%)',hx_number_input('brightness','Brightness percent','display.brightness',80,5,100,5,compact,tiny),compact,tiny),
+ pair=hx_pair('display_row',hx_field('brightness_field','Brightness · 5–100%',hx_number_input('brightness','Brightness percent','display.brightness',80,5,100,5,compact,tiny),compact,tiny),
   hx_field('timeout_field','Timeout (s), 0 = never' if compact else 'Screen timeout (seconds, 0 = never)',timeout,compact,tiny),compact,tiny)
  if tiny:pair['children'][1]['children'][0]['text']='Timeout s · 0=never'
+ if not tiny:
+  pair['layout'].update(direction='column',align='stretch')
+  for field in pair['children']:
+   field['layout'].pop('grow',None)
+   field['layout'].pop('basis',None)
+ seconds='(settings.display.timeout_s ?? 0)'
+ effective=hx_text('timeout_summary','Screen stays on',compact,tiny,
+                   f'{seconds} == 0 ? "Screen stays on" : {seconds} < 60 ? concat("Off after ", text({seconds}), " s") : '
+                   f'concat("Off after ", text(floor({seconds} / 60)), " min ", text(mod({seconds}, 60)), " s")')
  return [hx_text('display_card_note','Settings storage unavailable. Changes last until restart.',compact,tiny,
                  visible='(settings.available ?? true) == false'),
-         pair,hx_switch('sound_enabled','Sound','sound.enabled','true',compact,tiny)]
+         pair,effective,hx_switch('reduce_display_motion','Reduced motion','display.reduced_motion','false',compact,tiny),
+         hx_switch('sound_enabled','Sound','sound.enabled','true',compact,tiny)]
 
 def world_map(compact,tiny):
  def lon(degrees):return '((%s + 180) / 360 * w)'%degrees
@@ -323,7 +358,7 @@ def world_map(compact,tiny):
 def live_body(compact,tiny):
  z=host_sizes(compact,tiny)
  empty_icon=icon('wifi',16 if tiny else 24 if compact else 36,'muted');empty_icon['id']='iss_empty_icon'
- empty=hx_card('iss_needs_internet',[hx_row('iss_empty_row',[empty_icon,hx_text('iss_empty_title','Needs internet',compact,tiny,primary=True)],compact,tiny),
+ empty=hx_card('iss_needs_internet',[hx_row('iss_empty_row',[empty_icon,dict(hx_text('iss_empty_title','Needs internet',compact,tiny,primary=True),wrap='word')],compact,tiny),
   *([] if compact else [hx_text('iss_empty_hint','Connect to Wi-Fi first, then this screen shows where the station is.',compact,tiny)]),hx_button('iss_open_wifi','Wi-Fi settings','wifi',compact,tiny)],compact,tiny,visible=f'{ISS_ENABLED} && !({ISS_ONLINE})')
  status=f'!{ISS_ENABLED} ? "Live data is off" : {ISS_OK} ? "International Space Station" : (live.status ?? "idle") == "error" ? "Could not load ISS data" : "Loading ISS data..."'
  age=hx_canvas('iss_age','Seconds since the last update',{'percent':100},z['label']+2,[{'kind':'text','x':E('0'),'y':E('h / 2'),'baseline':'middle','text_role':z['label_role'],'fill':E("'muted'"),'text':E('concat("Updated ", fmt(floor(((time.ms ?? 0) - (live.updated_ms ?? 0)) / 1000), 0), " s ago")'),'if':E('(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)')}],visible=ISS_OK)
@@ -378,7 +413,7 @@ def demo_jog_body(name,compact,tiny):
  exact.update(id=exact_id,bindings={'value':position},events={'change':[
   {'kind':'set_state','scope':'session','key':axis,'value':{'expr':f'screen.draft_{exact_id}'}}
  ]})
- precision=box([text('Go to position (mm)','caption',18),exact],gap=4,shrink=0)
+ precision=box(([exact] if tiny else [text('Go to position (mm)','caption',18),exact]),gap=4,shrink=0)
  precision['visible_when']=editor_open
  home=configure(next(n for n in CONTENT[name]['nodes'] if n.get('text')==f'Simulate home {axis.upper()}'),compact,tiny)
  home['visible_when']='(screen.precise_move ?? (parameters.entry == "exact")) == false'
@@ -495,7 +530,9 @@ def body(name,compact=False,tiny=False,narrow=False):
   status['value']={'expr':f'(session.status ?? "") == "Simulated print paused" ? session.status : "{status["value"]}"'}
   activate.append({'kind':'set_state','scope':'screen','key':'confirmed','value':True})
   return_action=next(n for n in nodes if n.get('text')=='Return to filament')
-  return_action.update(text='Return',a11y={'label':'Return'})
+  return_action.update(text='Filament menu',
+                       bindings={'text':'parameters.return_path == "menu" ? "Filament menu" : "Previous screen"'})
+  return_action['a11y'].pop('label',None)
  adjustment_keys={
   'fan':('fan',),
   'speed-flow':('speed','flow'),
@@ -571,7 +608,7 @@ def body(name,compact=False,tiny=False,narrow=False):
   rear=box([corners['Rear left'],corners['Rear right']],'row',gap=6,shrink=0)
   mesh=next(n for n in actions if n['text']=='View mesh')
   mesh['layout']['basis']={'percent':46}
-  return [nodes[0],front,rear,box([mesh],'row',justify='end',shrink=0)]
+  return [nodes[0],rear,front,box([mesh],'row',justify='end',shrink=0)]
  if compact:return pi_links+nodes
  if name in MENU:
   intro=[n for n in nodes if n['kind']=='text'];buttons=[n for n in nodes if n['kind']=='button']
@@ -726,7 +763,7 @@ def root(name,compact=False,tiny=False,wide=False,narrow=False):
  title_node=text(title,'tiny_title' if tiny else 'compact_title' if compact else 'title',20 if tiny else 26 if compact else 38,binding=title_binding);title_node['id']='n2'
  warning_text=('Live data' if name=='live-iss' else 'Device settings') if name in HOST_SCREENS else ('Demo + device settings' if name=='settings' else ('Demo: no commands' if compact and not tiny else 'DEMO · No machine commands'))
  warning=text(warning_text,'micro' if tiny else 'caption',14 if tiny else 16 if compact else 18,'muted');warning['id']='n3'
- if name=='wifi-networks' and tiny:warning['text']='Device · * = secured'
+ if name=='wifi-networks' and tiny:warning['text']='Wi-Fi networks'
  title_node['layout'].update(grow=1,basis=0)
  title_row=box([*icons,title_node],'row',align='center',gap=4 if tiny else 8,height=20 if tiny else 26 if compact else 38,shrink=0)
  heading=box([title_row,warning],gap=0 if compact else 3,shrink=0)
@@ -763,7 +800,7 @@ def root(name,compact=False,tiny=False,wide=False,narrow=False):
                   height=28 if tiny else 44,role='tiny_button' if tiny else 'label')
   absolute['asset']='icons/arrows-move.png'
   absolute['a11y']['label']='Absolute move'
-  absolute['layout'].update(grow=1,basis=0)
+  absolute['layout'].update(grow=1 if compact else 1.6,basis=0)  # the full caption needs about 1.6 shares of the 800 px footer
   footer['children'].insert(-2,absolute)
   if compact:
    for action in (absolute,back,home):
@@ -885,6 +922,7 @@ def root(name,compact=False,tiny=False,wide=False,narrow=False):
     if action.get('kind')=='navigate' and name=='stop-confirm' and legacy=='printing':
      actions.insert(actions.index(action),{**action,'target':'paused.yaml','if':'parameters.job_screen == "paused"'})
      action['if']='parameters.job_screen == "printing"'
+     actions.insert(actions.index(action)+1,{'kind':'back','if':'parameters.job_screen == "history"'})
     if action.get('kind')=='navigate' and legacy in PARAMETRIC_ROUTES:
      destination,arguments=PARAMETRIC_ROUTES[legacy]
      action.update(target=destination+'.yaml',arguments={**arguments,**action.get('arguments',{})})
@@ -988,11 +1026,18 @@ for name,screen in CONTENT.items():
  if name in PARAMETRIC_ROUTES:
   destination,arguments=PARAMETRIC_ROUTES[name]
   # Saved aliases open as detours. The ordinary menus link directly to the destination.
-  document=route_alias(name,screen['title'],destination,{**arguments,'return_path':'history'})
+  document=route_alias(name,screen['title'],destination,arguments if name=='stop' else {**arguments,'return_path':'history'})
  else:
   variants=[{'priority':10,'min_width':1100,'min_height':420,'root':root(name,wide=True)}]
   if has_upscaled_variants(name):variants+=[{'priority':12,'min_width':1800,'min_height':420,'root':upscale(root(name,wide=True),1.4,'medium')},{'priority':15,'min_width':1800,'min_height':900,'root':upscale(root(name,wide=True),1.8,'large')},{'priority':17,'min_width':3000,'min_height':1200,'root':upscale(root(name,wide=True),2.5,'huge')}]
   variants+=[{'priority':20,'max_width':799,'root':root(name,compact=True)},{'priority':30,'shape':'round','root':root(name,compact=True)},{'priority':40,'max_height':200,'root':root(name,compact=True,tiny=True)}]
+  if name=='settings':
+   # Leave room for the physical-key hint on the 172 px bar. Keep the full accessible names.
+   captions={'Choose interface':'Interface','Special presses':'Gestures','Input capabilities':'Inputs',
+             'Motion settings':'Motion','Extrusion settings':'Extrusion','Reset demo session':'Reset demo'}
+   for control in controls(variants[-3]['root']):
+    if control['kind']=='button' and control.get('text') in captions:
+     control['text']=captions[control['text']]
   if name=='printing':
    # Keep both operational actions visible on roomy round panels at full target height.
    round_print=deepcopy(variants[-2]['root'])
@@ -1012,7 +1057,7 @@ for name,screen in CONTENT.items():
   if name=='wifi':fit_narrow_wifi_controls(variants[-3]['root'])
   if name=='display-settings':
    display_row=next(child for child in variants[-3]['root']['children'][1]['children'] if child.get('id')=='display_row')
-   display_row['layout']['wrap']=True
+   display_row['layout']['wrap']=False
    for field in display_row['children']:field['layout']['min_width']=120
   if name in {'prepare','temperature','files','file-details','print-confirm','printing','paused','stop-confirm','complete','filament','filament-guide','preheat','extrusion','settings','motion','move','absolute-move','demo-move-axis','homing','leveling','level-point','mesh','tune','fan','speed-flow','z-offset','about','wifi','wifi-networks','display-settings','live-iss'}:
    compact_round=root(name,compact=True,tiny=True)
@@ -1092,7 +1137,7 @@ for name,screen in CONTENT.items():
     for item in content['children']:
      if item['kind']=='button':item.pop('asset',None)
    if name=='wifi-networks':
-    warning['text']='Device · * = secured'
+    warning['text']='Wi-Fi networks'
     for item in compact_round['children'][1]['children']:
      if item['kind']=='button':item.pop('asset',None)
      if item.get('id','').startswith('network_slot_'):
@@ -1320,17 +1365,67 @@ for name,screen in CONTENT.items():
    document['parameters']={parameter:{'values':list(versions),'default':next(iter(versions))}}
   if name=='demo-move-axis': document['parameters']['entry']={'values':['steps','exact'],'default':'steps'}
   if name=='print-confirm': document['parameters']={'review_origin':{'values':['library','completion','details'],'default':'library'}}
-  if name=='stop-confirm': document['parameters']={'job_screen':{'values':['printing','paused'],'default':'printing'}}
+  if name=='stop-confirm': document['parameters']={'job_screen':{'values':['printing','paused','history'],'default':'printing'}}
   if name in HISTORY_RETURN_SCREENS:
    document.setdefault('parameters',{})['return_path']={'values':['menu','history','presets'] if name=='temperature' else ['menu','history','custom'] if name=='preheat' else ['menu','history','corner'] if name=='mesh' else ['menu','history'],'default':'menu'}
  interface_text(document)
  apply_short_display(document, machine_status=False)
+ if 'smoothie-control:short-display-rail' in document['extensions']:
+  document['extensions']['smoothie-control:simulated-print'] = True
+ for variant_layout in [document,*document.get("variants",[])]:
+  session_tasks(name,variant_layout["root"])
  apply_button_sizes(document)
- data=('\n'.join(yaml(document,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode();path=name+'.yaml';(ROOT/path).write_bytes(data);written.append(path)
+ def narrow_buttons(layout_root,drop_symbols):
+  # A 172 px bar: label-size captions on up to two lines, inline symbols, and no button narrower than 120 px.
+  pending=[layout_root]
+  while pending:
+   sized=pending.pop();pending.extend(sized.get('children',[]))
+   if sized.get('kind')!='button':continue
+   if sized.get('style',{}).get('text_role')=='compact_title':
+    sized['style']['text_role']='label'
+   sized.pop('icon_stack',None)
+   if drop_symbols and len(str(sized.get('text','')))>=14:
+    sized.pop('asset',None)
+   basis=sized.get('layout',{}).get('basis')
+   if isinstance(basis,dict) and basis.get('percent',100)<60:
+    sized['layout'].setdefault('min_width',120)
+   sized.setdefault('wrap','word');sized.setdefault('max_lines',2);sized.setdefault('overflow','ellipsis')
+ def encoded(doc):
+  return ('\n'.join(yaml(doc,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode()
+ for variant_layout in list(document.get('variants',[])):
+  # Sizes were measured on a 480 px panel; a layout that also serves a 172 px bar leaves them to the engine's per-display fit.
+  if variant_layout.get('shape')!='round' and 'max_width' in variant_layout and variant_layout.get('min_width',0)<320 and variant_layout.get('max_height',9999)>=640:
+   pending=[variant_layout['root']]
+   while pending:
+    sized=pending.pop();pending.extend(sized.get('children',[]))
+    if sized.get('kind')=='button':
+     for key in ('smoothie:font-size','smoothie:icon-size'):
+      sized.get('extensions',{}).pop(key,None)
+     if sized.get('extensions')=={}:
+      del sized['extensions']
+   # Displays up to 319 px wide get their own copy so wider displays keep their symbols and sizes.
+   narrow={k:v for k,v in variant_layout.items() if k!='root'}
+   narrow.update(priority=variant_layout.get('priority',0)+5,max_width=319,root=deepcopy(variant_layout['root']))
+   narrow_buttons(narrow['root'],True)
+   variants=document['variants'];variants.insert(variants.index(variant_layout)+1,narrow)
+   # Host pages also feed the shared device library, whose copies carry more and must stay under the 262,144-byte limit.
+   # Pages shipped with a reduced set of layouts (no 1800 px one) stay reduced.
+   reduced=not any(v.get('min_width')==1800 for v in variants)
+   if name in HOST_SCREENS or reduced or len(encoded(document))>240000:
+    variants.remove(narrow);narrow_buttons(variant_layout['root'],False)
+ data=('\n'.join(yaml(document,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode();path=name+'.yaml'
+ previous=(ROOT/path).read_bytes() if (ROOT/path).exists() else b''
+ if previous.startswith(b'# --- screen notes ---'):
+  data=previous.partition(b'# --- end screen notes ---\n')[0]+b'# --- end screen notes ---\n'+data
+ (ROOT/path).write_bytes(data);written.append(path)
 # Package-contained raster assets keep offline/SD loading independent of the
 # authoring repository. The folder itself is the inventory (no manifest list).
 (ROOT/'icons').mkdir(exist_ok=True)
-for source in sorted((ICON_ROOT/'png').glob('*.png')):
+used_icons=set()
+for screen_file in written:
+ used_icons.update(re.findall(r'icons/([a-z0-9-]+[.]png)',(ROOT/screen_file).read_text()))
+for icon_name in sorted(used_icons):
+ source=ICON_ROOT/'png'/icon_name
  destination=ROOT/'icons'/source.name;shutil.copyfile(source,destination)
  written.append('icons/'+source.name)
 license_bytes=(ICON_ROOT/'LICENSE').read_bytes();(ROOT/'icons/LICENSE.txt').write_bytes(license_bytes);written.append('icons/LICENSE.txt')

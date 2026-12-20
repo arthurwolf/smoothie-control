@@ -21,6 +21,7 @@ root:
       children:
         - {id: gesture_settings_title, kind: text, text: Special presses, layout: {shrink: 0}}
         - id: gesture_settings_profile
+          visible_when: 'settings.gestures.available ?? false'
           kind: text
           bindings: {text: 'settings.gestures.profile_label ?? "No physical controls"'}
           wrap: word
@@ -30,19 +31,44 @@ root:
           bindings: {text: 'settings.gestures.status ?? "Gesture preferences unavailable"'}
           wrap: word
           layout: {shrink: 0}
-        - id: gesture_settings_help
+        - id: gesture_settings_inputs
           kind: button
-          text: Special-press help
+          style: {background: raised, foreground: foreground, text_role: button}
+          text: Input capabilities
+          visible_when: '!(settings.gestures.available ?? false)'
+          layout: {height: 44, shrink: 0}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/input-capabilities.yaml, mode: push}]}
+        - id: gesture_settings_reduced_motion
+          kind: switch
+          label: Reduced motion
+          layout: {min_height: 48, shrink: 0}
+          bindings:
+            value: settings.display.reduced_motion ?? false
+            disabled: '!(settings.available ?? false)'
+          events:
+            change: [{kind: set_setting, key: display.reduced_motion, value_expr: '!(settings.display.reduced_motion ?? false)'}]
+        - id: gesture_settings_favorites
+          kind: button
+          style: {background: raised, foreground: foreground, text_role: button}
+          text: Favorites
           layout: {height: 48, shrink: 0}
-          events: {activate: [{kind: gesture, action: {kind: gesture_help}}]}
+          events: {activate: [{kind: gesture, action: {kind: favorites}}]}
         - id: gesture_settings_edit_favorites
           kind: button
+          style: {background: raised, foreground: foreground, text_role: button}
           text: Edit favorites
           layout: {height: 48, shrink: 0}
           visible_when: 'settings.favorites.available ?? false'
           events: {activate: [{kind: navigate, target: shared/gestures-v1/favorite-settings.yaml, mode: push}]}
-        - {id: gesture_settings_slots_label, kind: text, text: Button and press, layout: {shrink: 0}}
+        - id: gesture_settings_help
+          kind: button
+          style: {background: raised, foreground: foreground, text_role: button}
+          text: Special-press help
+          layout: {height: 48, shrink: 0}
+          events: {activate: [{kind: gesture, action: {kind: gesture_help}}]}
+        - {id: gesture_settings_slots_label, visible_when: 'settings.gestures.available ?? false', kind: text, text: Button and press, layout: {shrink: 0}}
         - id: gesture_settings_slots
+          visible_when: 'settings.gestures.available ?? false'
           kind: list
           layout: {height: 128, shrink: 0}
           a11y: {label: Button and special press}
@@ -58,6 +84,7 @@ root:
           wrap: word
           layout: {shrink: 0}
         - id: gesture_settings_actions_label
+          visible_when: 'settings.gestures.available ?? false'
           kind: text
           text: Assigned action
           bindings:
@@ -68,6 +95,7 @@ root:
           wrap: word
           layout: {shrink: 0}
         - id: gesture_settings_actions
+          visible_when: 'settings.gestures.available ?? false'
           kind: list
           layout: {height: 160, shrink: 0}
           a11y: {label: Assigned action}
@@ -79,13 +107,14 @@ root:
             change: [{kind: set_setting, key: gestures.action, value_expr: screen.draft_gesture_settings_actions}]
             submit: [{kind: set_setting, key: gestures.action, value_expr: screen.draft_gesture_settings_actions}]
         - id: gesture_settings_targets_status
+          visible_when: 'settings.gestures.available ?? false'
           kind: text
           bindings: {text: 'settings.gestures.targets_status ?? "Choose a validated package destination"'}
           wrap: word
           layout: {shrink: 0}
         - id: gesture_settings_destinations
           kind: list
-          visible_when: 'settings.gestures.action_parameters.kind == "open_screen"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "open_screen"'
           layout: {height: 144, shrink: 0}
           a11y: {label: "Validated destination screens"}
           enabled_when: >-
@@ -97,7 +126,7 @@ root:
             submit: [{kind: set_setting, key: gestures.parameter.path, value_expr: screen.draft_gesture_settings_destinations}]
         - id: gesture_settings_macros
           kind: list
-          visible_when: 'settings.gestures.action_parameters.kind == "run_macro"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "run_macro"'
           layout: {height: 144, shrink: 0}
           a11y: {label: "Configured macros (available where authored)"}
           enabled_when: >-
@@ -111,11 +140,11 @@ root:
           kind: text
           text: "Destination screen YAML"
           wrap: word
-          visible_when: 'settings.gestures.action_parameters.kind == "open_screen"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "open_screen"'
           layout: {shrink: 0}
         - id: gesture_settings_path
           kind: text_input
-          visible_when: 'settings.gestures.action_parameters.kind == "open_screen"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "open_screen"'
           enabled_when: >-
             (settings.gestures.available ?? false) && !(settings.gestures.busy
             ?? false) && (settings.gestures.selected_available ?? true)
@@ -128,11 +157,11 @@ root:
           kind: text
           text: "Configured macro identifier"
           wrap: word
-          visible_when: 'settings.gestures.action_parameters.kind == "run_macro"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "run_macro"'
           layout: {shrink: 0}
         - id: gesture_settings_macro
           kind: text_input
-          visible_when: 'settings.gestures.action_parameters.kind == "run_macro"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "run_macro"'
           enabled_when: >-
             (settings.gestures.available ?? false) && !(settings.gestures.busy
             ?? false) && (settings.gestures.selected_available ?? true)
@@ -145,11 +174,11 @@ root:
           kind: text
           text: "Parent levels"
           wrap: word
-          visible_when: 'settings.gestures.action_parameters.kind == "parent"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "parent"'
           layout: {shrink: 0}
         - id: gesture_settings_levels
           kind: number_input
-          visible_when: 'settings.gestures.action_parameters.kind == "parent"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "parent"'
           enabled_when: >-
             (settings.gestures.available ?? false) && !(settings.gestures.busy
             ?? false) && (settings.gestures.selected_available ?? true)
@@ -165,11 +194,11 @@ root:
           kind: text
           text: "Adjustment increment"
           wrap: word
-          visible_when: 'settings.gestures.action_parameters.kind == "increment"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "increment"'
           layout: {shrink: 0}
         - id: gesture_settings_increment
           kind: number_input
-          visible_when: 'settings.gestures.action_parameters.kind == "increment"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "increment"'
           enabled_when: >-
             (settings.gestures.available ?? false) && !(settings.gestures.busy
             ?? false) && (settings.gestures.selected_available ?? true)
@@ -184,11 +213,11 @@ root:
           kind: text
           text: "Brightness presets, e.g. [20, 60, 100]"
           wrap: word
-          visible_when: 'settings.gestures.action_parameters.kind == "brightness_presets"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "brightness_presets"'
           layout: {shrink: 0}
         - id: gesture_settings_presets
           kind: text_input
-          visible_when: 'settings.gestures.action_parameters.kind == "brightness_presets"'
+          visible_when: '(settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "brightness_presets"'
           enabled_when: >-
             (settings.gestures.available ?? false) && !(settings.gestures.busy
             ?? false) && (settings.gestures.selected_available ?? true)
@@ -197,8 +226,9 @@ root:
           bindings: {value: settings.gestures.brightness_values}
           events:
             change: [{kind: set_setting, key: gestures.parameter.values, value_expr: screen.draft_gesture_settings_presets}]
-        - {id: gesture_settings_long_label, kind: text, text: Long press in milliseconds, layout: {shrink: 0}}
+        - {id: gesture_settings_long_label, visible_when: 'settings.gestures.available ?? false', kind: text, text: Long press in milliseconds, layout: {shrink: 0}}
         - id: gesture_settings_long
+          visible_when: 'settings.gestures.available ?? false'
           kind: number_input
           min: 350
           max: 3000
@@ -209,8 +239,9 @@ root:
           bindings: {value: settings.gestures.long_ms}
           events:
             change: [{kind: set_setting, key: gestures.long_ms, value_expr: screen.draft_gesture_settings_long}]
-        - {id: gesture_settings_gap_label, kind: text, text: Gap between clicks in milliseconds, layout: {shrink: 0}}
+        - {id: gesture_settings_gap_label, visible_when: 'settings.gestures.available ?? false', kind: text, text: Gap between clicks in milliseconds, layout: {shrink: 0}}
         - id: gesture_settings_gap
+          visible_when: 'settings.gestures.available ?? false'
           kind: number_input
           min: 150
           max: 1000
@@ -222,36 +253,40 @@ root:
           events:
             change: [{kind: set_setting, key: gestures.gap_ms, value_expr: screen.draft_gesture_settings_gap}]
         - id: gesture_settings_test
+          visible_when: 'settings.gestures.available ?? false'
           kind: button
+          style: {background: raised, foreground: foreground, text_role: button}
           text: Test a special press
           layout: {height: 48, shrink: 0}
           enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false)'
           events: {activate: [{kind: set_setting, key: gestures.test, value: true}]}
         - id: gesture_settings_defaults
+          visible_when: 'settings.gestures.available ?? false'
           kind: button
+          style: {background: raised, foreground: foreground, text_role: button}
           text: Restore gesture defaults
           layout: {height: 48, shrink: 0}
           enabled_when: '(settings.gestures.available ?? false) && !(settings.gestures.busy ?? false)'
           events: {activate: [{kind: set_setting, key: gestures.defaults, value: true}]}
-        - id: gesture_settings_reduced_motion
-          kind: toggle
-          text: Reduced motion
-          layout: {height: 48, shrink: 0}
-          a11y: {label: Reduced motion}
-          enabled_when: 'settings.available ?? false'
-          bindings: {value: 'settings.display.reduced_motion ?? false'}
-          events:
-            change: [{kind: set_setting, key: display.reduced_motion, value_expr: screen.draft_gesture_settings_reduced_motion}]
-        - id: gesture_settings_favorites
+    - id: gesture_settings_footer
+      kind: container
+      layout: {direction: row, gap: 6, height: 44, shrink: 0}
+      style: {background: transparent}
+      children:
+        - id: gesture_settings_close
           kind: button
-          text: Favorites
-          layout: {height: 48, shrink: 0}
-          events: {activate: [{kind: gesture, action: {kind: favorites}}]}
-    - id: gesture_settings_close
-      kind: button
-      text: Back
-      layout: {height: 44, shrink: 0}
-      events: {activate: [{kind: back}]}
+          text: Back
+          asset: shared/device-v1/responsive/icons/arrow-left.png
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+          style: {background: raised, foreground: foreground, text_role: button, radius: 8}
+          events: {activate: [{kind: back}]}
+        - id: gesture_settings_stop
+          kind: button
+          text: Stop
+          asset: shared/device-v1/responsive/icons/player-stop.png
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0}
+          style: {background: danger_surface, foreground: error, text_role: button, radius: 8}
+          events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}
 variants:
   - shape: round
     min_height: 160
@@ -290,6 +325,7 @@ variants:
                 text_role: caption
               wrap: word
             - id: gesture_settings_profile
+              visible_when: 'settings.gestures.available ?? false'
               kind: text
               bindings:
                 text: settings.gestures.profile_label ?? "No controls"
@@ -307,9 +343,25 @@ variants:
                 shrink: 0
               style:
                 text_role: caption
-            - id: gesture_settings_help
+            - id: gesture_settings_inputs
               kind: button
-              text: Special-press help
+              style: {background: raised, foreground: foreground, text_role: button}
+              text: Input capabilities
+              visible_when: '!(settings.gestures.available ?? false)'
+              layout: {height: 28, shrink: 0}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/input-capabilities.yaml, mode: push}]}
+            - id: gesture_settings_reduced_motion
+              kind: switch
+              label: Reduced motion
+              layout: {min_height: 48, shrink: 0}
+              bindings:
+                value: settings.display.reduced_motion ?? false
+                disabled: '!(settings.available ?? false)'
+              events:
+                change: [{kind: set_setting, key: display.reduced_motion, value_expr: '!(settings.display.reduced_motion ?? false)'}]
+            - id: gesture_settings_favorites
+              kind: button
+              text: Favorites
               layout:
                 height: 28
                 shrink: 0
@@ -317,7 +369,7 @@ variants:
                 activate:
                   - kind: gesture
                     action:
-                      kind: gesture_help
+                      kind: favorites
               style:
                 text_role: caption
             - id: gesture_settings_edit_favorites
@@ -334,7 +386,21 @@ variants:
                     mode: push
               style:
                 text_role: caption
+            - id: gesture_settings_help
+              kind: button
+              text: Special-press help
+              layout:
+                height: 28
+                shrink: 0
+              events:
+                activate:
+                  - kind: gesture
+                    action:
+                      kind: gesture_help
+              style:
+                text_role: caption
             - id: gesture_settings_slots_label
+              visible_when: 'settings.gestures.available ?? false'
               kind: text
               text: Button and press
               layout:
@@ -343,6 +409,7 @@ variants:
                 text_role: caption
               wrap: word
             - id: gesture_settings_slots
+              visible_when: 'settings.gestures.available ?? false'
               kind: list
               layout:
                 height: 128
@@ -373,6 +440,7 @@ variants:
               style:
                 text_role: caption
             - id: gesture_settings_actions_label
+              visible_when: 'settings.gestures.available ?? false'
               kind: text
               text: Assigned action
               bindings:
@@ -383,6 +451,7 @@ variants:
               style:
                 text_role: caption
             - id: gesture_settings_actions
+              visible_when: 'settings.gestures.available ?? false'
               kind: list
               layout:
                 height: 160
@@ -403,6 +472,7 @@ variants:
                     key: gestures.action
                     value_expr: screen.draft_gesture_settings_actions
             - id: gesture_settings_targets_status
+              visible_when: 'settings.gestures.available ?? false'
               kind: text
               bindings:
                 text: settings.gestures.targets_status ?? "Choose a validated package destination"
@@ -413,7 +483,7 @@ variants:
                 text_role: caption
             - id: gesture_settings_destinations
               kind: list
-              visible_when: settings.gestures.action_parameters.kind == "open_screen"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "open_screen"
               layout:
                 height: 144
                 shrink: 0
@@ -434,7 +504,7 @@ variants:
                     value_expr: screen.draft_gesture_settings_destinations
             - id: gesture_settings_macros
               kind: list
-              visible_when: settings.gestures.action_parameters.kind == "run_macro"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "run_macro"
               layout:
                 height: 144
                 shrink: 0
@@ -457,14 +527,14 @@ variants:
               kind: text
               text: Destination screen YAML
               wrap: word
-              visible_when: settings.gestures.action_parameters.kind == "open_screen"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "open_screen"
               layout:
                 shrink: 0
               style:
                 text_role: caption
             - id: gesture_settings_path
               kind: text_input
-              visible_when: settings.gestures.action_parameters.kind == "open_screen"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "open_screen"
               enabled_when: (settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)
               layout:
                 height: 48
@@ -482,14 +552,14 @@ variants:
               kind: text
               text: Configured macro identifier
               wrap: word
-              visible_when: settings.gestures.action_parameters.kind == "run_macro"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "run_macro"
               layout:
                 shrink: 0
               style:
                 text_role: caption
             - id: gesture_settings_macro
               kind: text_input
-              visible_when: settings.gestures.action_parameters.kind == "run_macro"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "run_macro"
               enabled_when: (settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)
               layout:
                 height: 48
@@ -507,14 +577,14 @@ variants:
               kind: text
               text: Parent levels
               wrap: word
-              visible_when: settings.gestures.action_parameters.kind == "parent"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "parent"
               layout:
                 shrink: 0
               style:
                 text_role: caption
             - id: gesture_settings_levels
               kind: number_input
-              visible_when: settings.gestures.action_parameters.kind == "parent"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "parent"
               enabled_when: (settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)
               layout:
                 height: 28
@@ -537,14 +607,14 @@ variants:
               kind: text
               text: Adjustment increment
               wrap: word
-              visible_when: settings.gestures.action_parameters.kind == "increment"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "increment"
               layout:
                 shrink: 0
               style:
                 text_role: caption
             - id: gesture_settings_increment
               kind: number_input
-              visible_when: settings.gestures.action_parameters.kind == "increment"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "increment"
               enabled_when: (settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)
               layout:
                 height: 28
@@ -566,14 +636,14 @@ variants:
               kind: text
               text: Brightness presets, e.g. [20, 60, 100]
               wrap: word
-              visible_when: settings.gestures.action_parameters.kind == "brightness_presets"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "brightness_presets"
               layout:
                 shrink: 0
               style:
                 text_role: caption
             - id: gesture_settings_presets
               kind: text_input
-              visible_when: settings.gestures.action_parameters.kind == "brightness_presets"
+              visible_when: (settings.gestures.available ?? false) && settings.gestures.action_parameters.kind == "brightness_presets"
               enabled_when: (settings.gestures.available ?? false) && !(settings.gestures.busy ?? false) && (settings.gestures.selected_available ?? true)
               layout:
                 height: 48
@@ -588,6 +658,7 @@ variants:
                     key: gestures.parameter.values
                     value_expr: screen.draft_gesture_settings_presets
             - id: gesture_settings_long_label
+              visible_when: 'settings.gestures.available ?? false'
               kind: text
               text: Long press in milliseconds
               layout:
@@ -596,6 +667,7 @@ variants:
                 text_role: caption
               wrap: word
             - id: gesture_settings_long
+              visible_when: 'settings.gestures.available ?? false'
               kind: number_input
               min: 350
               max: 3000
@@ -616,6 +688,7 @@ variants:
               style:
                 text_role: caption
             - id: gesture_settings_gap_label
+              visible_when: 'settings.gestures.available ?? false'
               kind: text
               text: Gap between clicks in milliseconds
               layout:
@@ -624,6 +697,7 @@ variants:
                 text_role: caption
               wrap: word
             - id: gesture_settings_gap
+              visible_when: 'settings.gestures.available ?? false'
               kind: number_input
               min: 150
               max: 1000
@@ -644,6 +718,7 @@ variants:
               style:
                 text_role: caption
             - id: gesture_settings_test
+              visible_when: 'settings.gestures.available ?? false'
               kind: button
               text: Test a special press
               layout:
@@ -658,6 +733,7 @@ variants:
               style:
                 text_role: caption
             - id: gesture_settings_defaults
+              visible_when: 'settings.gestures.available ?? false'
               kind: button
               text: Restore gesture defaults
               layout:
@@ -671,43 +747,20 @@ variants:
                     value: true
               style:
                 text_role: caption
-            - id: gesture_settings_reduced_motion
-              kind: toggle
-              text: Reduced motion
-              layout:
-                height: 48
-                shrink: 0
-              a11y:
-                label: Reduced motion
-              enabled_when: settings.available ?? false
-              bindings:
-                value: settings.display.reduced_motion ?? false
-              events:
-                change:
-                  - kind: set_setting
-                    key: display.reduced_motion
-                    value_expr: screen.draft_gesture_settings_reduced_motion
-            - id: gesture_settings_favorites
+        - id: gesture_settings_footer
+          kind: container
+          layout: {direction: row, gap: 6, height: 28, shrink: 0}
+          style: {background: transparent}
+          children:
+            - id: gesture_settings_close
               kind: button
-              text: Favorites
-              layout:
-                height: 28
-                shrink: 0
-              events:
-                activate:
-                  - kind: gesture
-                    action:
-                      kind: favorites
-              style:
-                text_role: caption
-        - id: gesture_settings_close
-          kind: button
-          text: Back
-          layout:
-            height: 28
-            shrink: 0
-          events:
-            activate:
-              - kind: back
-          style:
-            text_role: caption
+              text: Back
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: raised, foreground: foreground, text_role: tiny_button, radius: 8}
+              events: {activate: [{kind: back}]}
+            - id: gesture_settings_stop
+              kind: button
+              text: Stop
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: danger_surface, foreground: error, text_role: tiny_button, radius: 8}
+              events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}

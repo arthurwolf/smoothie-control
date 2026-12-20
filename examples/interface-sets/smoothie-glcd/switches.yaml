@@ -83,6 +83,21 @@ root:
           id: "switch_rows"
           children:
             -
+              kind: "text"
+              id: "locked-set-output"
+              text: "Output control not permitted"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "muted"
+                background: "transparent"
+              visible_when: >-
+                (machine.timestamp ?? 0) > 0 && (machine.capabilities.set_output
+                ?? false) != true
+            -
               kind: "container"
               id: "switch_row"
               children:
@@ -318,6 +333,21 @@ variants:
               kind: "container"
               id: "switch_rows"
               children:
+                -
+                  kind: "text"
+                  id: "locked-set-output"
+                  text: "Output control not permitted"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "body"
+                    foreground: "muted"
+                    background: "transparent"
+                  visible_when: >-
+                    (machine.timestamp ?? 0) > 0 &&
+                    (machine.capabilities.set_output ?? false) != true
                 -
                   kind: "container"
                   id: "switch_row"

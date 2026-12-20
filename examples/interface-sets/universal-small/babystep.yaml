@@ -1,7 +1,7 @@
 # --- screen notes ---
 # description: "Nudge the Z height in 0.01 mm steps while a job runs, typically to fix a first layer. Check the delivery status and the reported Z."
 # paths:
-#   - "Machine dashboard > [Job] Job > [Tune running job] Tune job > [Live Z adjustment] Live Z adjustment"
+#   - "Machine dashboard > [Job] Job > [Tune] Tune job > [Live Z adjustment] Live Z adjustment"
 #   - "Machine dashboard > [Move] Manual movement > [Z offset] Home Z offset > [Live Z adjustment] Live Z adjustment"
 #   - "Machine dashboard > [Tasks] Choose operation > [Available tools] More controls > [All preparation] Prepare machine > [Bed / calibration] Bed and calibration > [Live Z adjustment] Live Z adjustment"
 # --- end screen notes ---
@@ -77,33 +77,168 @@ root:
       bindings:
         text: >-
           session.live_z_delivery == "pending" ? "Request pending." :
-          session.live_z_delivery == "acknowledged" ? "Request accepted. Check
-          readings." : session.live_z_delivery == "not_sent" ? "Request not
-          sent." : session.live_z_delivery == "uncertain" ? "Delivery unknown.
-          Check controller before retrying." : ""
+          session.live_z_delivery == "acknowledged" ? "Request accepted" :
+          session.live_z_delivery == "not_sent" ? "Request not sent" :
+          session.live_z_delivery == "uncertain" ? "Delivery not confirmed" : ""
       visible_when: "(session.live_z_delivery ?? \"\") != \"\""
       id: "n5"
     -
       kind: "container"
       children:
         -
+          kind: "container"
+          id: "live-z-readings"
+          children:
+            -
+              kind: "container"
+              id: "reported-z"
+              children:
+                -
+                  kind: "text"
+                  id: "reported-z-name"
+                  text: "Reported Z"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "compact_title"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                      (machine.axis_slots.Z.axis.validity ?? "") == "known" ?
+                      concat(text(machine.axis_slots.Z.axis.value), " mm") :
+                      "Unavailable"
+                  id: "n7"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  id: "reported-z-step"
+                  text: "Steps may not show here"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+                  text_align: "center"
+              layout:
+                grow: 1
+                basis: 0
+                min_width: 0
+                gap: 4
+                padding: 8
+                justify: "center"
+              style:
+                background: "surface"
+                radius: 8
+            -
+              kind: "container"
+              id: "total-adjustment"
+              children:
+                -
+                  kind: "text"
+                  id: "total-adjustment-name"
+                  text: "Total adjustment"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Not reported"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "compact_title"
+                    foreground: "foreground"
+                    background: "transparent"
+                  id: "n12"
+                  text_align: "center"
+              layout:
+                grow: 1
+                basis: 0
+                min_width: 0
+                gap: 4
+                padding: 8
+                justify: "center"
+              style:
+                background: "surface"
+                radius: 8
+          layout:
+            direction: "row"
+            gap: 8
+            grow: 1
+            basis: 92
+            min_height: 92
+            max_height: 220
+            shrink: 0
+          style:
+            background: "transparent"
+        -
           kind: "text"
-          text: "Reported Z unavailable"
+          text: "Ready"
           wrap: "word"
           layout:
             height: "auto"
             shrink: 0
           style:
-            text_role: "section"
+            text_role: "caption"
             foreground: "foreground"
             background: "transparent"
           bindings:
             text: >-
-              machine.axis_slots.Z.axis.unit == "mm" &&
-              machine.axis_slots.Z.axis.validity == "known" ? concat("Reported
-              Z: ", text(machine.axis_slots.Z.axis.value), " mm") : "Reported Z
-              unavailable"
-          id: "n7"
+              (machine.capabilities.babystep ?? null) != true ? "Live Z
+              unsupported" : ((machine.machine_state ?? "") == "" ||
+              machine.machine_state == "unknown" || machine.machine_state ==
+              "Unknown") ? "Waiting for status" :
+              !((machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+              (machine.axis_slots.Z.axis.validity ?? "") == "known") ? "No
+              current Z reading" : !((machine.timestamp ?? 0) > 0 &&
+              machine.connection_state == "connected" &&
+              (machine.capabilities.babystep ?? null) == true &&
+              (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+              (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+              ((machine.machine_state == "Idle" && (machine.timestamp ?? 0) > 0
+              && (machine.job.state ?? "") != "running" && (machine.job.state ??
+              "") != "starting" && (machine.job.state ?? "") !=
+              "pause_requested" && (machine.job.state ?? "") !=
+              "resume_requested" && (machine.job.state ?? "") != "cancelling" &&
+              (machine.job.state ?? "") != "suspended" && (machine.job.state ??
+              "") != "paused" && (machine.capabilities.babystep ?? null) ==
+              true) || ((at(machine.capabilities, "babystep.during_job") ??
+              false) == true && (machine.job.state == "running" ||
+              machine.job.state == "paused") && (at(split(machine.machine_state
+              ?? "", ":"), 0) == "Run" || at(split(machine.machine_state ?? "",
+              ":"), 0) == "Hold" || (machine.job.state == "paused" &&
+              at(split(machine.machine_state ?? "", ":"), 0) == "Idle"))))) ?
+              ((at(machine.capabilities, "babystep.during_job") ?? false) ? "Not
+              available in this state" : "Available only when Idle") : "Ready"
+          id: "n8"
           text_align: "center"
         -
           kind: "container"
@@ -134,8 +269,9 @@ root:
                         expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                       delta: -0.01
               enabled_when: >-
-                (machine.timestamp ?? 0) > 0 && machine.capabilities.babystep ==
-                true && machine.axis_slots.Z.axis.unit == "mm" &&
+                (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                "connected" && machine.capabilities.babystep == true &&
+                machine.axis_slots.Z.axis.unit == "mm" &&
                 machine.axis_slots.Z.axis.validity == "known" &&
                 ((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
                 0 && (machine.job.state ?? "") != "running" &&
@@ -179,8 +315,9 @@ root:
                         expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                       delta: 0.01
               enabled_when: >-
-                (machine.timestamp ?? 0) > 0 && machine.capabilities.babystep ==
-                true && machine.axis_slots.Z.axis.unit == "mm" &&
+                (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                "connected" && machine.capabilities.babystep == true &&
+                machine.axis_slots.Z.axis.unit == "mm" &&
                 machine.axis_slots.Z.axis.validity == "known" &&
                 ((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
                 0 && (machine.job.state ?? "") != "running" &&
@@ -204,14 +341,14 @@ root:
             shrink: 0
             basis: 28
             min_height: 28
-            max_height: 144
-            grow: 1
+            max_height: 360
+            grow: 2
           id: "n9"
           style:
             background: "transparent"
         -
           kind: "text"
-          text: "Reported Z may not include the live adjustment."
+          text: "Live Z scope"
           wrap: "word"
           layout:
             height: "auto"
@@ -220,7 +357,15 @@ root:
             text_role: "caption"
             foreground: "foreground"
             background: "transparent"
-          id: "n12"
+          bindings:
+            text: >-
+              (at(machine.capabilities, "babystep.during_job") ?? false) ?
+              "Available during a job" : "Available only when Idle"
+          visible_when: >-
+            (machine.capabilities.babystep == true) &&
+            ((at(machine.capabilities, "babystep.during_job") ?? false))
+          id: "n13"
+          text_align: "center"
       layout:
         gap: 10
         grow: 1
@@ -249,7 +394,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n14"
+          id: "n15"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -270,7 +415,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n15"
+          id: "n16"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -279,7 +424,7 @@ root:
         height: 28
       style:
         background: "transparent"
-      id: "n13"
+      id: "n14"
   layout:
     width:
       percent: 100
@@ -354,10 +499,10 @@ variants:
           bindings:
             text: >-
               session.live_z_delivery == "pending" ? "Request pending." :
-              session.live_z_delivery == "acknowledged" ? "Request accepted.
-              Check readings." : session.live_z_delivery == "not_sent" ?
-              "Request not sent." : session.live_z_delivery == "uncertain" ?
-              "Delivery unknown. Check controller before retrying." : ""
+              session.live_z_delivery == "acknowledged" ? "Request accepted" :
+              session.live_z_delivery == "not_sent" ? "Request not sent" :
+              session.live_z_delivery == "uncertain" ? "Delivery not confirmed"
+              : ""
           visible_when: "(session.live_z_delivery ?? \"\") != \"\""
           id: "n5"
         -
@@ -376,11 +521,55 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.unit == "mm" &&
-                  machine.axis_slots.Z.axis.validity == "known" ?
+                  (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " mm") : "Reported Z unavailable"
               id: "n7"
+              text_align: "center"
+              visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+            -
+              kind: "text"
+              text: "Ready"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (machine.capabilities.babystep ?? null) != true ? "Live Z
+                  unsupported" : ((machine.machine_state ?? "") == "" ||
+                  machine.machine_state == "unknown" || machine.machine_state ==
+                  "Unknown") ? "Waiting for status" :
+                  !((machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known") ? "No
+                  current Z reading" : !((machine.timestamp ?? 0) > 0 &&
+                  machine.connection_state == "connected" &&
+                  (machine.capabilities.babystep ?? null) == true &&
+                  (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  ((machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                  > 0 && (machine.job.state ?? "") != "running" &&
+                  (machine.job.state ?? "") != "starting" && (machine.job.state
+                  ?? "") != "pause_requested" && (machine.job.state ?? "") !=
+                  "resume_requested" && (machine.job.state ?? "") !=
+                  "cancelling" && (machine.job.state ?? "") != "suspended" &&
+                  (machine.job.state ?? "") != "paused" &&
+                  (machine.capabilities.babystep ?? null) == true) ||
+                  ((at(machine.capabilities, "babystep.during_job") ?? false) ==
+                  true && (machine.job.state == "running" || machine.job.state
+                  == "paused") && (at(split(machine.machine_state ?? "", ":"),
+                  0) == "Run" || at(split(machine.machine_state ?? "", ":"), 0)
+                  == "Hold" || (machine.job.state == "paused" &&
+                  at(split(machine.machine_state ?? "", ":"), 0) == "Idle")))))
+                  ? ((at(machine.capabilities, "babystep.during_job") ?? false)
+                  ? "Not available in this state" : "Available only when Idle")
+                  : "Ready"
+              id: "n8"
               text_align: "center"
             -
               kind: "container"
@@ -411,8 +600,8 @@ variants:
                             expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                           delta: -0.01
                   enabled_when: >-
-                    (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true &&
+                    (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                    "connected" && machine.capabilities.babystep == true &&
                     machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known" &&
                     ((machine.machine_state == "Idle" && (machine.timestamp ??
@@ -462,8 +651,8 @@ variants:
                             expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                           delta: 0.01
                   enabled_when: >-
-                    (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true &&
+                    (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                    "connected" && machine.capabilities.babystep == true &&
                     machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known" &&
                     ((machine.machine_state == "Idle" && (machine.timestamp ??
@@ -493,14 +682,28 @@ variants:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 92
+                max_height: 150
                 grow: 1
               id: "n9"
               style:
                 background: "transparent"
             -
               kind: "text"
-              text: "Reported Z may not include the live adjustment."
+              id: "reported-z-step"
+              text: "Steps may not show here"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Total adjustment · not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -510,6 +713,27 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               id: "n12"
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Live Z scope"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "babystep.during_job") ?? false) ?
+                  "Available during a job" : "Available only when Idle"
+              visible_when: >-
+                (machine.capabilities.babystep == true) &&
+                ((at(machine.capabilities, "babystep.during_job") ?? false))
+              id: "n13"
+              text_align: "center"
           layout:
             gap: 8
             grow: 1
@@ -538,7 +762,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n14"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -562,7 +786,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n15"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -574,7 +798,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n13"
+          id: "n14"
       layout:
         width:
           percent: 100
@@ -639,10 +863,10 @@ variants:
           bindings:
             text: >-
               session.live_z_delivery == "pending" ? "Request pending." :
-              session.live_z_delivery == "acknowledged" ? "Request accepted.
-              Check readings." : session.live_z_delivery == "not_sent" ?
-              "Request not sent." : session.live_z_delivery == "uncertain" ?
-              "Delivery unknown. Check controller before retrying." : ""
+              session.live_z_delivery == "acknowledged" ? "Request accepted" :
+              session.live_z_delivery == "not_sent" ? "Request not sent" :
+              session.live_z_delivery == "uncertain" ? "Delivery not confirmed"
+              : ""
           visible_when: "(session.live_z_delivery ?? \"\") != \"\""
           id: "n5"
         -
@@ -661,11 +885,55 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.unit == "mm" &&
-                  machine.axis_slots.Z.axis.validity == "known" ?
+                  (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " mm") : "Reported Z unavailable"
               id: "n7"
+              text_align: "center"
+              visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+            -
+              kind: "text"
+              text: "Ready"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (machine.capabilities.babystep ?? null) != true ? "Live Z
+                  unsupported" : ((machine.machine_state ?? "") == "" ||
+                  machine.machine_state == "unknown" || machine.machine_state ==
+                  "Unknown") ? "Waiting for status" :
+                  !((machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known") ? "No
+                  current Z reading" : !((machine.timestamp ?? 0) > 0 &&
+                  machine.connection_state == "connected" &&
+                  (machine.capabilities.babystep ?? null) == true &&
+                  (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  ((machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                  > 0 && (machine.job.state ?? "") != "running" &&
+                  (machine.job.state ?? "") != "starting" && (machine.job.state
+                  ?? "") != "pause_requested" && (machine.job.state ?? "") !=
+                  "resume_requested" && (machine.job.state ?? "") !=
+                  "cancelling" && (machine.job.state ?? "") != "suspended" &&
+                  (machine.job.state ?? "") != "paused" &&
+                  (machine.capabilities.babystep ?? null) == true) ||
+                  ((at(machine.capabilities, "babystep.during_job") ?? false) ==
+                  true && (machine.job.state == "running" || machine.job.state
+                  == "paused") && (at(split(machine.machine_state ?? "", ":"),
+                  0) == "Run" || at(split(machine.machine_state ?? "", ":"), 0)
+                  == "Hold" || (machine.job.state == "paused" &&
+                  at(split(machine.machine_state ?? "", ":"), 0) == "Idle")))))
+                  ? ((at(machine.capabilities, "babystep.during_job") ?? false)
+                  ? "Not available in this state" : "Available only when Idle")
+                  : "Ready"
+              id: "n8"
               text_align: "center"
             -
               kind: "container"
@@ -696,8 +964,8 @@ variants:
                             expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                           delta: -0.01
                   enabled_when: >-
-                    (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true &&
+                    (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                    "connected" && machine.capabilities.babystep == true &&
                     machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known" &&
                     ((machine.machine_state == "Idle" && (machine.timestamp ??
@@ -749,8 +1017,8 @@ variants:
                             expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                           delta: 0.01
                   enabled_when: >-
-                    (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true &&
+                    (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                    "connected" && machine.capabilities.babystep == true &&
                     machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known" &&
                     ((machine.machine_state == "Idle" && (machine.timestamp ??
@@ -782,14 +1050,28 @@ variants:
                 shrink: 0
                 basis: 102
                 min_height: 102
-                max_height: 192
+                max_height: 420
                 grow: 1
               id: "n9"
               style:
                 background: "transparent"
             -
               kind: "text"
-              text: "Reported Z may not include the live adjustment."
+              id: "reported-z-step"
+              text: "Steps may not show here"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Total adjustment · not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -799,6 +1081,27 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               id: "n12"
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Live Z scope"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "babystep.during_job") ?? false) ?
+                  "Available during a job" : "Available only when Idle"
+              visible_when: >-
+                (machine.capabilities.babystep == true) &&
+                ((at(machine.capabilities, "babystep.during_job") ?? false))
+              id: "n13"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -827,7 +1130,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n14"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -851,7 +1154,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n15"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -863,7 +1166,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n13"
+          id: "n14"
       layout:
         width:
           percent: 100
@@ -938,10 +1241,10 @@ variants:
           bindings:
             text: >-
               session.live_z_delivery == "pending" ? "Request pending." :
-              session.live_z_delivery == "acknowledged" ? "Request accepted.
-              Check readings." : session.live_z_delivery == "not_sent" ?
-              "Request not sent." : session.live_z_delivery == "uncertain" ?
-              "Delivery unknown. Check controller before retrying." : ""
+              session.live_z_delivery == "acknowledged" ? "Request accepted" :
+              session.live_z_delivery == "not_sent" ? "Request not sent" :
+              session.live_z_delivery == "uncertain" ? "Delivery not confirmed"
+              : ""
           visible_when: "(session.live_z_delivery ?? \"\") != \"\""
           id: "n4"
         -
@@ -960,11 +1263,55 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.unit == "mm" &&
-                  machine.axis_slots.Z.axis.validity == "known" ?
+                  (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " mm") : "Reported Z unavailable"
               id: "n6"
+              text_align: "center"
+              visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+            -
+              kind: "text"
+              text: "Ready"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (machine.capabilities.babystep ?? null) != true ? "Live Z
+                  unsupported" : ((machine.machine_state ?? "") == "" ||
+                  machine.machine_state == "unknown" || machine.machine_state ==
+                  "Unknown") ? "Waiting for status" :
+                  !((machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known") ? "No
+                  current Z reading" : !((machine.timestamp ?? 0) > 0 &&
+                  machine.connection_state == "connected" &&
+                  (machine.capabilities.babystep ?? null) == true &&
+                  (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  ((machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                  > 0 && (machine.job.state ?? "") != "running" &&
+                  (machine.job.state ?? "") != "starting" && (machine.job.state
+                  ?? "") != "pause_requested" && (machine.job.state ?? "") !=
+                  "resume_requested" && (machine.job.state ?? "") !=
+                  "cancelling" && (machine.job.state ?? "") != "suspended" &&
+                  (machine.job.state ?? "") != "paused" &&
+                  (machine.capabilities.babystep ?? null) == true) ||
+                  ((at(machine.capabilities, "babystep.during_job") ?? false) ==
+                  true && (machine.job.state == "running" || machine.job.state
+                  == "paused") && (at(split(machine.machine_state ?? "", ":"),
+                  0) == "Run" || at(split(machine.machine_state ?? "", ":"), 0)
+                  == "Hold" || (machine.job.state == "paused" &&
+                  at(split(machine.machine_state ?? "", ":"), 0) == "Idle")))))
+                  ? ((at(machine.capabilities, "babystep.during_job") ?? false)
+                  ? "Not available in this state" : "Available only when Idle")
+                  : "Ready"
+              id: "n7"
               text_align: "center"
             -
               kind: "container"
@@ -995,8 +1342,8 @@ variants:
                             expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                           delta: -0.01
                   enabled_when: >-
-                    (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true &&
+                    (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                    "connected" && machine.capabilities.babystep == true &&
                     machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known" &&
                     ((machine.machine_state == "Idle" && (machine.timestamp ??
@@ -1048,8 +1395,8 @@ variants:
                             expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                           delta: 0.01
                   enabled_when: >-
-                    (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true &&
+                    (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                    "connected" && machine.capabilities.babystep == true &&
                     machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known" &&
                     ((machine.machine_state == "Idle" && (machine.timestamp ??
@@ -1088,7 +1435,21 @@ variants:
                 background: "transparent"
             -
               kind: "text"
-              text: "Reported Z may not include the live adjustment."
+              id: "reported-z-step"
+              text: "Steps may not show here"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Total adjustment · not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1098,6 +1459,27 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               id: "n11"
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Live Z scope"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "babystep.during_job") ?? false) ?
+                  "Available during a job" : "Available only when Idle"
+              visible_when: >-
+                (machine.capabilities.babystep == true) &&
+                ((at(machine.capabilities, "babystep.during_job") ?? false))
+              id: "n12"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -1126,7 +1508,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1149,7 +1531,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n14"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1160,7 +1542,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n12"
+          id: "n13"
       layout:
         width:
           percent: 100
@@ -1239,10 +1621,10 @@ variants:
           bindings:
             text: >-
               session.live_z_delivery == "pending" ? "Request pending." :
-              session.live_z_delivery == "acknowledged" ? "Request accepted.
-              Check readings." : session.live_z_delivery == "not_sent" ?
-              "Request not sent." : session.live_z_delivery == "uncertain" ?
-              "Delivery unknown. Check controller before retrying." : ""
+              session.live_z_delivery == "acknowledged" ? "Request accepted" :
+              session.live_z_delivery == "not_sent" ? "Request not sent" :
+              session.live_z_delivery == "uncertain" ? "Delivery not confirmed"
+              : ""
           visible_when: "(session.live_z_delivery ?? \"\") != \"\""
           id: "n5"
         -
@@ -1261,11 +1643,55 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  machine.axis_slots.Z.axis.unit == "mm" &&
-                  machine.axis_slots.Z.axis.validity == "known" ?
+                  (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" ?
                   concat("Reported Z: ", text(machine.axis_slots.Z.axis.value),
                   " mm") : "Reported Z unavailable"
               id: "n7"
+              text_align: "center"
+              visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+            -
+              kind: "text"
+              text: "Ready"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (machine.capabilities.babystep ?? null) != true ? "Live Z
+                  unsupported" : ((machine.machine_state ?? "") == "" ||
+                  machine.machine_state == "unknown" || machine.machine_state ==
+                  "Unknown") ? "Waiting for status" :
+                  !((machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known") ? "No
+                  current Z reading" : !((machine.timestamp ?? 0) > 0 &&
+                  machine.connection_state == "connected" &&
+                  (machine.capabilities.babystep ?? null) == true &&
+                  (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                  (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                  ((machine.machine_state == "Idle" && (machine.timestamp ?? 0)
+                  > 0 && (machine.job.state ?? "") != "running" &&
+                  (machine.job.state ?? "") != "starting" && (machine.job.state
+                  ?? "") != "pause_requested" && (machine.job.state ?? "") !=
+                  "resume_requested" && (machine.job.state ?? "") !=
+                  "cancelling" && (machine.job.state ?? "") != "suspended" &&
+                  (machine.job.state ?? "") != "paused" &&
+                  (machine.capabilities.babystep ?? null) == true) ||
+                  ((at(machine.capabilities, "babystep.during_job") ?? false) ==
+                  true && (machine.job.state == "running" || machine.job.state
+                  == "paused") && (at(split(machine.machine_state ?? "", ":"),
+                  0) == "Run" || at(split(machine.machine_state ?? "", ":"), 0)
+                  == "Hold" || (machine.job.state == "paused" &&
+                  at(split(machine.machine_state ?? "", ":"), 0) == "Idle")))))
+                  ? ((at(machine.capabilities, "babystep.during_job") ?? false)
+                  ? "Not available in this state" : "Available only when Idle")
+                  : "Ready"
+              id: "n8"
               text_align: "center"
             -
               kind: "container"
@@ -1296,8 +1722,8 @@ variants:
                             expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                           delta: -0.01
                   enabled_when: >-
-                    (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true &&
+                    (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                    "connected" && machine.capabilities.babystep == true &&
                     machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known" &&
                     ((machine.machine_state == "Idle" && (machine.timestamp ??
@@ -1349,8 +1775,8 @@ variants:
                             expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                           delta: 0.01
                   enabled_when: >-
-                    (machine.timestamp ?? 0) > 0 &&
-                    machine.capabilities.babystep == true &&
+                    (machine.timestamp ?? 0) > 0 && machine.connection_state ==
+                    "connected" && machine.capabilities.babystep == true &&
                     machine.axis_slots.Z.axis.unit == "mm" &&
                     machine.axis_slots.Z.axis.validity == "known" &&
                     ((machine.machine_state == "Idle" && (machine.timestamp ??
@@ -1389,7 +1815,21 @@ variants:
                 background: "transparent"
             -
               kind: "text"
-              text: "Reported Z may not include the live adjustment."
+              id: "reported-z-step"
+              text: "Steps may not show here"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Total adjustment · not reported"
               wrap: "word"
               layout:
                 height: "auto"
@@ -1399,6 +1839,27 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               id: "n12"
+              text_align: "center"
+            -
+              kind: "text"
+              text: "Live Z scope"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (at(machine.capabilities, "babystep.during_job") ?? false) ?
+                  "Available during a job" : "Available only when Idle"
+              visible_when: >-
+                (machine.capabilities.babystep == true) &&
+                ((at(machine.capabilities, "babystep.during_job") ?? false))
+              id: "n13"
+              text_align: "center"
           layout:
             gap: 4
             grow: 1
@@ -1427,7 +1888,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n14"
+              id: "n15"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1451,7 +1912,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n15"
+              id: "n16"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1463,7 +1924,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n13"
+          id: "n14"
       layout:
         width:
           percent: 100
@@ -1542,10 +2003,10 @@ variants:
               bindings:
                 text: >-
                   session.live_z_delivery == "pending" ? "Request pending." :
-                  session.live_z_delivery == "acknowledged" ? "Request accepted.
-                  Check readings." : session.live_z_delivery == "not_sent" ?
-                  "Request not sent." : session.live_z_delivery == "uncertain" ?
-                  "Delivery unknown. Check controller before retrying." : ""
+                  session.live_z_delivery == "acknowledged" ? "Request accepted"
+                  : session.live_z_delivery == "not_sent" ? "Request not sent" :
+                  session.live_z_delivery == "uncertain" ? "Delivery not
+                  confirmed" : ""
               visible_when: "(session.live_z_delivery ?? \"\") != \"\""
               id: "n5"
             -
@@ -1564,12 +2025,58 @@ variants:
                     background: "transparent"
                   bindings:
                     text: >-
-                      machine.axis_slots.Z.axis.unit == "mm" &&
-                      machine.axis_slots.Z.axis.validity == "known" ?
+                      (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                      (machine.axis_slots.Z.axis.validity ?? "") == "known" ?
                       concat("Reported Z: ",
                       text(machine.axis_slots.Z.axis.value), " mm") : "Reported
                       Z unavailable"
                   id: "n7"
+                  text_align: "center"
+                  visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+                -
+                  kind: "text"
+                  text: "Ready"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (machine.capabilities.babystep ?? null) != true ? "Live Z
+                      unsupported" : ((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : !((machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                      (machine.axis_slots.Z.axis.validity ?? "") == "known") ?
+                      "No current Z reading" : !((machine.timestamp ?? 0) > 0 &&
+                      machine.connection_state == "connected" &&
+                      (machine.capabilities.babystep ?? null) == true &&
+                      (machine.axis_slots.Z.axis.unit ?? "") == "mm" &&
+                      (machine.axis_slots.Z.axis.validity ?? "") == "known" &&
+                      ((machine.machine_state == "Idle" && (machine.timestamp ??
+                      0) > 0 && (machine.job.state ?? "") != "running" &&
+                      (machine.job.state ?? "") != "starting" &&
+                      (machine.job.state ?? "") != "pause_requested" &&
+                      (machine.job.state ?? "") != "resume_requested" &&
+                      (machine.job.state ?? "") != "cancelling" &&
+                      (machine.job.state ?? "") != "suspended" &&
+                      (machine.job.state ?? "") != "paused" &&
+                      (machine.capabilities.babystep ?? null) == true) ||
+                      ((at(machine.capabilities, "babystep.during_job") ??
+                      false) == true && (machine.job.state == "running" ||
+                      machine.job.state == "paused") &&
+                      (at(split(machine.machine_state ?? "", ":"), 0) == "Run"
+                      || at(split(machine.machine_state ?? "", ":"), 0) ==
+                      "Hold" || (machine.job.state == "paused" &&
+                      at(split(machine.machine_state ?? "", ":"), 0) ==
+                      "Idle"))))) ? ((at(machine.capabilities,
+                      "babystep.during_job") ?? false) ? "Not available in this
+                      state" : "Available only when Idle") : "Ready"
+                  id: "n8"
                   text_align: "center"
                 -
                   kind: "container"
@@ -1600,9 +2107,9 @@ variants:
                                 expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                               delta: -0.01
                       enabled_when: >-
-                        (machine.timestamp ?? 0) > 0 &&
-                        machine.capabilities.babystep == true &&
-                        machine.axis_slots.Z.axis.unit == "mm" &&
+                        (machine.timestamp ?? 0) > 0 && machine.connection_state
+                        == "connected" && machine.capabilities.babystep == true
+                        && machine.axis_slots.Z.axis.unit == "mm" &&
                         machine.axis_slots.Z.axis.validity == "known" &&
                         ((machine.machine_state == "Idle" && (machine.timestamp
                         ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
@@ -1653,9 +2160,9 @@ variants:
                                 expr: "((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)"
                               delta: 0.01
                       enabled_when: >-
-                        (machine.timestamp ?? 0) > 0 &&
-                        machine.capabilities.babystep == true &&
-                        machine.axis_slots.Z.axis.unit == "mm" &&
+                        (machine.timestamp ?? 0) > 0 && machine.connection_state
+                        == "connected" && machine.capabilities.babystep == true
+                        && machine.axis_slots.Z.axis.unit == "mm" &&
                         machine.axis_slots.Z.axis.validity == "known" &&
                         ((machine.machine_state == "Idle" && (machine.timestamp
                         ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
@@ -1693,7 +2200,21 @@ variants:
                     background: "transparent"
                 -
                   kind: "text"
-                  text: "Reported Z may not include the live adjustment."
+                  id: "reported-z-step"
+                  text: "Steps may not show here"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  visible_when: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"known\""
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Total adjustment · not reported"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -1703,6 +2224,27 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   id: "n12"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  text: "Live Z scope"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (at(machine.capabilities, "babystep.during_job") ?? false)
+                      ? "Available during a job" : "Available only when Idle"
+                  visible_when: >-
+                    (machine.capabilities.babystep == true) &&
+                    ((at(machine.capabilities, "babystep.during_job") ?? false))
+                  id: "n13"
+                  text_align: "center"
               layout:
                 gap: 4
                 grow: 1
@@ -1737,7 +2279,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n14"
+              id: "n15"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -1759,7 +2301,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n15"
+              id: "n16"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -1769,7 +2311,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n13"
+          id: "n14"
       layout:
         direction: "row"
         width:

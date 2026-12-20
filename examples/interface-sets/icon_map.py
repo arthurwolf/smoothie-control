@@ -12,12 +12,12 @@ DESTINATION = {
     'about': 'info-circle', 'extensions': 'apps', 'custom': 'puzzle', 'advanced': 'adjustments-alt',
     'configuration': 'settings-2', 'control': 'device-gamepad', 'cycles': 'repeat',
     # jobs and files
-    'jobs': 'folder', 'job': 'player-play', 'job-center': 'list-details', 'job-review': 'file-check',
+    'jobs': 'folder', 'job': 'list-details', 'job-center': 'list-details', 'job-review': 'file-check',
     'job-recovery': 'restore', 'cancel-confirm': 'circle-x', 'stop': 'player-stop',
     'file-browser': 'folder-open', 'controller-files': 'device-sd-card', 'local-programs': 'files',
     'mounted-programs': 'usb', 'sd-review': 'device-sd-card',
-    'run-cnc': 'player-play', 'run-laser': 'player-play', 'run-lathe': 'player-play',
-    'run-plotter': 'player-play', 'run-printer': 'player-play', 'playback': 'player-play',
+    'run-cnc': 'eye', 'run-laser': 'eye', 'run-lathe': 'eye',
+    'run-plotter': 'eye', 'run-printer': 'eye', 'playback': 'eye',
     'live-job-time': 'clock',
     # motion
     'motion': 'arrows-move', 'jog-axis': 'arrows-move', 'jog-increment': 'ruler-2',
@@ -31,7 +31,7 @@ DESTINATION = {
     'fans': 'windmill', 'heaters': 'temperature', 'switches': 'toggle-left', 'spindles': 'rotate-clockwise',
     'tools': 'tools', 'tool-detail': 'tool', 'spindle': 'rotate-clockwise', 'fan': 'windmill',
     'temperature': 'temperature', 'hotend': 'flame', 'bed': 'bed', 'heater-presets': 'temperature-plus',
-    'filament': 'line-dashed', 'output-editors': 'adjustments-horizontal', 'output-setpoint': 'adjustments',
+    'filament': 'stack-2', 'output-editors': 'adjustments-horizontal', 'output-setpoint': 'adjustments',
     'peripherals': 'plug', 'laser-setup': 'bolt', 'laser-focus': 'focus-2', 'laser-material': 'stack-2',
     'media': 'file', 'media-load': 'file-text', 'pen': 'ballpen', 'stock': 'box', 'turning': 'cylinder',
     # overrides and tuning
@@ -57,7 +57,7 @@ _DESTINATION_RULES = (
     (r'^observe-', 'eye'), (r'^coordinate-g', 'grid-3x3'), (r'^zero-g', 'focus-centered'),
     (r'^tool-', 'tool'), (r'^setpoint-(hotend|bed)', 'temperature-plus'), (r'^setpoint-fan', 'windmill'),
     (r'^setpoint-spindle', 'rotate-clockwise'), (r'^adjust-', 'plus-minus'), (r'^presets-', 'percentage'),
-    (r'preflight|review', 'clipboard-check'), (r'network', 'network'), (r'job', 'player-play'),
+    (r'preflight|review', 'clipboard-check'), (r'network', 'network'), (r'job', 'list-details'),
 )
 
 # Label keyword -> icon, for links whose destination says less than their label.

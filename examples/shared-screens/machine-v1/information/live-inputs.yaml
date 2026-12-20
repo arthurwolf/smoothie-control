@@ -65,7 +65,7 @@ root:
       children:
         -
           kind: "button"
-          text: "Refresh observations"
+          text: "Refresh"
           layout:
             shrink: 0
             basis: 46
@@ -78,6 +78,7 @@ root:
             foreground: "foreground"
             radius: 8
           a11y:
+            label: "Refresh observations"
             disabled_reason: >-
               Requires the appropriate observed state, connection, capability
               and host authorization.
@@ -89,6 +90,12 @@ root:
                   kind: "refresh_status"
           id: "n6"
           asset: "shared/icons/refresh.png"
+          bindings:
+            text: >-
+              (screen.status_refresh_delivery ?? "") == "pending" ? "Checking…"
+              : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No
+              reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ?
+              "Not sent" : "Refresh"
         -
           kind: "container"
           children:
@@ -126,7 +133,7 @@ root:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(text(machine.probe ?? \"—\"), \"\")"
+                        text: "concat(text(machine.probe ?? \"No reading\"), \"\")"
                       id: "n10"
                       max_lines: 1
                       overflow: "ellipsis"
@@ -173,7 +180,7 @@ root:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(text(machine.door ?? \"—\"), \"\")"
+                        text: "concat(text(machine.door ?? \"No reading\"), \"\")"
                       id: "n13"
                       max_lines: 1
                       overflow: "ellipsis"
@@ -220,7 +227,7 @@ root:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(text(machine.coolant ?? \"—\"), \"\")"
+                        text: "concat(text(machine.coolant ?? \"No reading\"), \"\")"
                       id: "n16"
                       max_lines: 1
                       overflow: "ellipsis"
@@ -242,8 +249,8 @@ root:
               layout:
                 direction: "row"
                 gap: 8
-                basis: 60
-                min_height: 60
+                basis: 62
+                min_height: 62
                 max_height: 156
                 grow: 2
                 shrink: 0
@@ -281,7 +288,7 @@ root:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "concat(text(machine.light ?? \"—\"), \"\")"
+                        text: "concat(text(machine.light ?? \"No reading\"), \"\")"
                       id: "n19"
                       max_lines: 1
                       overflow: "ellipsis"
@@ -303,8 +310,8 @@ root:
               layout:
                 direction: "row"
                 gap: 8
-                basis: 60
-                min_height: 60
+                basis: 62
+                min_height: 62
                 max_height: 104
                 grow: 1
                 shrink: 0
@@ -312,8 +319,8 @@ root:
             gap: 8
             shrink: 0
             grow: 2
-            basis: 128
-            min_height: 128
+            basis: 132
+            min_height: 132
             max_height: 268
           style:
             background: "transparent"
@@ -449,7 +456,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Refresh observations"
+              text: "Refresh"
               layout:
                 shrink: 0
                 basis: 34
@@ -462,6 +469,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
+                label: "Refresh observations"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -476,6 +484,12 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               asset: "shared/icons/refresh.png"
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -512,7 +526,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.probe ?? \"—\"), \"\")"
+                            text: "concat(text(machine.probe ?? \"No reading\"), \"\")"
                           id: "n10"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -561,7 +575,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.door ?? \"—\"), \"\")"
+                            text: "concat(text(machine.door ?? \"No reading\"), \"\")"
                           id: "n13"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -610,7 +624,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.coolant ?? \"—\"), \"\")"
+                            text: "concat(text(machine.coolant ?? \"No reading\"), \"\")"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -659,7 +673,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.light ?? \"—\"), \"\")"
+                            text: "concat(text(machine.light ?? \"No reading\"), \"\")"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -834,7 +848,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Refresh observations"
+              text: "Refresh"
               layout:
                 shrink: 0
                 basis: 64
@@ -842,11 +856,12 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "large_button"
+                text_role: "medium_button"
                 background: "raised"
                 foreground: "foreground"
                 radius: 11
               a11y:
+                label: "Refresh observations"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -858,9 +873,12 @@ variants:
                       kind: "refresh_status"
               id: "n6"
               asset: "shared/icons/refresh.png"
-              extensions:
-                smoothie:font-size: 29
-                smoothie:icon-size: 42
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -898,7 +916,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.probe ?? \"—\"), \"\")"
+                            text: "concat(text(machine.probe ?? \"No reading\"), \"\")"
                           id: "n10"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -945,7 +963,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.door ?? \"—\"), \"\")"
+                            text: "concat(text(machine.door ?? \"No reading\"), \"\")"
                           id: "n13"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -992,7 +1010,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.coolant ?? \"—\"), \"\")"
+                            text: "concat(text(machine.coolant ?? \"No reading\"), \"\")"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1039,7 +1057,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.light ?? \"—\"), \"\")"
+                            text: "concat(text(machine.light ?? \"No reading\"), \"\")"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1190,7 +1208,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Refresh observations"
+              text: "Refresh"
               layout:
                 shrink: 0
                 basis: 28
@@ -1203,6 +1221,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
+                label: "Refresh observations"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1217,9 +1236,12 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               asset: "shared/icons/refresh.png"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -1257,7 +1279,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.probe ?? \"—\"), \"\")"
+                            text: "concat(text(machine.probe ?? \"No reading\"), \"\")"
                           id: "n10"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1309,7 +1331,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.door ?? \"—\"), \"\")"
+                            text: "concat(text(machine.door ?? \"No reading\"), \"\")"
                           id: "n13"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1375,7 +1397,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.coolant ?? \"—\"), \"\")"
+                            text: "concat(text(machine.coolant ?? \"No reading\"), \"\")"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1427,7 +1449,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.light ?? \"—\"), \"\")"
+                            text: "concat(text(machine.light ?? \"No reading\"), \"\")"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -1599,7 +1621,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Refresh observations"
+              text: "Refresh"
               layout:
                 shrink: 0
                 basis: 18
@@ -1607,11 +1629,12 @@ variants:
                 max_height: 30
                 grow: 1
               style:
-                text_role: "caption"
+                text_role: "tiny_button"
                 background: "raised"
                 foreground: "foreground"
                 radius: 8
               a11y:
+                label: "Refresh observations"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -1625,8 +1648,12 @@ variants:
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              extensions:
-                smoothie:font-size: 13
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -1668,7 +1695,7 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        gap: 0
+                        gap: 4
                         padding:
                           top: 2
                           right: 6
@@ -1679,6 +1706,8 @@ variants:
                         basis: 0
                         min_width: 0
                         justify: "center"
+                        direction: "row"
+                        align: "center"
                       style:
                         background: "surface"
                         radius: 12
@@ -1717,7 +1746,7 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        gap: 0
+                        gap: 4
                         padding:
                           top: 2
                           right: 6
@@ -1728,6 +1757,8 @@ variants:
                         basis: 0
                         min_width: 0
                         justify: "center"
+                        direction: "row"
+                        align: "center"
                       style:
                         background: "surface"
                         radius: 12
@@ -1780,7 +1811,7 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        gap: 0
+                        gap: 4
                         padding:
                           top: 2
                           right: 6
@@ -1791,6 +1822,8 @@ variants:
                         basis: 0
                         min_width: 0
                         justify: "center"
+                        direction: "row"
+                        align: "center"
                       style:
                         background: "surface"
                         radius: 12
@@ -1829,7 +1862,7 @@ variants:
                           max_lines: 1
                           overflow: "ellipsis"
                       layout:
-                        gap: 0
+                        gap: 4
                         padding:
                           top: 2
                           right: 6
@@ -1840,6 +1873,8 @@ variants:
                         basis: 0
                         min_width: 0
                         justify: "center"
+                        direction: "row"
+                        align: "center"
                       style:
                         background: "surface"
                         radius: 12
@@ -2017,6 +2052,12 @@ variants:
               wrap: "none"
               max_lines: 1
               asset: "shared/icons/refresh.png"
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -2053,7 +2094,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.probe ?? \"—\"), \"\")"
+                            text: "concat(text(machine.probe ?? \"No reading\"), \"\")"
                           id: "n10"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2102,7 +2143,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.door ?? \"—\"), \"\")"
+                            text: "concat(text(machine.door ?? \"No reading\"), \"\")"
                           id: "n13"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2127,8 +2168,8 @@ variants:
                   layout:
                     direction: "row"
                     gap: 4
-                    basis: 34
-                    min_height: 34
+                    basis: 36
+                    min_height: 36
                     max_height: 44
                     grow: 1
                     shrink: 0
@@ -2165,7 +2206,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.coolant ?? \"—\"), \"\")"
+                            text: "concat(text(machine.coolant ?? \"No reading\"), \"\")"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2214,7 +2255,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.light ?? \"—\"), \"\")"
+                            text: "concat(text(machine.light ?? \"No reading\"), \"\")"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2239,8 +2280,8 @@ variants:
                   layout:
                     direction: "row"
                     gap: 4
-                    basis: 34
-                    min_height: 34
+                    basis: 36
+                    min_height: 36
                     max_height: 44
                     grow: 1
                     shrink: 0
@@ -2248,8 +2289,8 @@ variants:
                 gap: 4
                 shrink: 0
                 grow: 2
-                basis: 72
-                min_height: 72
+                basis: 76
+                min_height: 76
                 max_height: 92
               style:
                 background: "transparent"
@@ -2389,7 +2430,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Refresh observations"
+              text: "Refresh"
               layout:
                 shrink: 0
                 basis: 32
@@ -2402,6 +2443,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
+                label: "Refresh observations"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2416,6 +2458,12 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               asset: "shared/icons/refresh.png"
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -2452,7 +2500,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.probe ?? \"—\"), \"\")"
+                            text: "concat(text(machine.probe ?? \"No reading\"), \"\")"
                           id: "n10"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2501,7 +2549,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.door ?? \"—\"), \"\")"
+                            text: "concat(text(machine.door ?? \"No reading\"), \"\")"
                           id: "n13"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2526,8 +2574,8 @@ variants:
                   layout:
                     direction: "row"
                     gap: 4
-                    basis: 34
-                    min_height: 34
+                    basis: 40
+                    min_height: 40
                     max_height: 56
                     grow: 1
                     shrink: 0
@@ -2564,7 +2612,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.coolant ?? \"—\"), \"\")"
+                            text: "concat(text(machine.coolant ?? \"No reading\"), \"\")"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2613,7 +2661,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.light ?? \"—\"), \"\")"
+                            text: "concat(text(machine.light ?? \"No reading\"), \"\")"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2638,8 +2686,8 @@ variants:
                   layout:
                     direction: "row"
                     gap: 4
-                    basis: 34
-                    min_height: 34
+                    basis: 40
+                    min_height: 40
                     max_height: 56
                     grow: 1
                     shrink: 0
@@ -2647,8 +2695,8 @@ variants:
                 gap: 4
                 shrink: 0
                 grow: 2
-                basis: 72
-                min_height: 72
+                basis: 84
+                min_height: 84
                 max_height: 116
               style:
                 background: "transparent"
@@ -2783,7 +2831,7 @@ variants:
           children:
             -
               kind: "button"
-              text: "Refresh observations"
+              text: "Refresh"
               layout:
                 shrink: 0
                 basis: 30
@@ -2796,6 +2844,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
+                label: "Refresh observations"
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
@@ -2810,6 +2859,12 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               asset: "shared/icons/refresh.png"
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -2846,7 +2901,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.probe ?? \"—\"), \"\")"
+                            text: "concat(text(machine.probe ?? \"No reading\"), \"\")"
                           id: "n10"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2895,7 +2950,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.door ?? \"—\"), \"\")"
+                            text: "concat(text(machine.door ?? \"No reading\"), \"\")"
                           id: "n13"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2944,7 +2999,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.coolant ?? \"—\"), \"\")"
+                            text: "concat(text(machine.coolant ?? \"No reading\"), \"\")"
                           id: "n16"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -2993,7 +3048,7 @@ variants:
                             foreground: "foreground"
                             background: "transparent"
                           bindings:
-                            text: "concat(text(machine.light ?? \"—\"), \"\")"
+                            text: "concat(text(machine.light ?? \"No reading\"), \"\")"
                           id: "n19"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -3018,8 +3073,8 @@ variants:
                   layout:
                     direction: "row"
                     gap: 4
-                    basis: 40
-                    min_height: 40
+                    basis: 44
+                    min_height: 44
                     max_height: 96
                     grow: 1
                     shrink: 0
@@ -3027,8 +3082,8 @@ variants:
                 gap: 4
                 shrink: 0
                 grow: 1
-                basis: 40
-                min_height: 40
+                basis: 44
+                min_height: 44
                 max_height: 96
               style:
                 background: "transparent"
@@ -3109,3 +3164,5 @@ extensions:
     home: "home.yaml"
     icons: "shared/icons/"
     machine_status: true
+state_defaults:
+  status_refresh_delivery: ""

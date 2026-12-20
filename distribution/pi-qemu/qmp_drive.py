@@ -183,6 +183,9 @@ if scenario == "v2-usb-greeting":
         time.sleep(0.4)
         profile, _, _, _ = shot("greeting-profile")
     wait_for_capture_text("greeting-verified", "firmware and saved usb serial verified")
+    # Keep polling active long enough to expose repeated disconnects after identification.
+    time.sleep(20)
+    wait_for_capture_text("greeting-still-verified", "firmware and saved usb serial verified")
     print(json.dumps({"type": "result", "test": "packaged V2 USB welcome", "state": "verified"}), flush=True)
     sys.exit(0)
 if scenario == "operator-pause-wrong-usb":

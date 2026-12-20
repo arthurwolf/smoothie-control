@@ -98,7 +98,11 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"No reading\")"
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
                   id: "n9"
                   text_align: "start"
               layout:
@@ -116,7 +120,7 @@ root:
               children:
                 -
                   kind: "text"
-                  text: "Job"
+                  text: "File"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -143,7 +147,10 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.job.path ?? \"No reading\")"
+                    text: >-
+                      (machine.job.path ?? "") != "" ? text(machine.job.path) :
+                      machine.job.state == "idle" ? "None selected" : "Not
+                      reported"
                   id: "n12"
                   text_align: "start"
               layout:
@@ -194,6 +201,29 @@ root:
                       reading"
                   id: "n15"
                   text_align: "start"
+                -
+                  id: "n15-progress"
+                  kind: "progress"
+                  min: 0
+                  max: 100
+                  value: 0
+                  bindings:
+                    value: "machine.job.percent.value ?? 0"
+                  visible_when: >-
+                    (machine.job.percent.validity ?? "") == "known" &&
+                    machine.job.percent.value != null &&
+                    machine.job.percent.value >= 0 && machine.job.percent.value
+                    <= 100
+                  layout:
+                    height: 6
+                    shrink: 0
+                    width: 40
+                  style:
+                    background: "raised"
+                    foreground: "accent"
+                    radius: 3
+                  a11y:
+                    label: "Job progress"
               layout:
                 gap: 6
                 padding: 6
@@ -207,7 +237,7 @@ root:
             -
               kind: "menu_link"
               text: "Job"
-              icon: "shared/icons/player-play.png"
+              icon: "shared/icons/list-details.png"
               variant: "normal"
               events:
                 activate:
@@ -288,13 +318,12 @@ root:
                 background: "transparent"
               bindings:
                 text: >-
-                  (screen.console_context_changed ?? false) ? "Controller access
-                  changed. Go back and reopen the console." :
-                  machine.capabilities.console == null ? "Console access
-                  unknown. Refresh in Diagnostics." :
-                  machine.capabilities.console == false ? "Console access is
-                  disabled for this controller." : (screen.console_text ?? "")
-                  == "" ? "Enter and commit a command." : "Command not sent."
+                  (screen.console_context_changed ?? false) ? "Controller
+                  changed · draft cleared" : (machine.capabilities.console ??
+                  null) == null ? "Console access not reported" :
+                  (machine.capabilities.console ?? null) == false ? "Console
+                  disabled for this controller" : (screen.console_text ?? "") ==
+                  "" ? "Press Enter to review" : "Ready to send"
               id: "n22"
               text_align: "center"
             -
@@ -334,7 +363,7 @@ root:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                disabled_reason: "Commit a command and verify console access before sending."
+                disabled_reason: "Finish editing and verify console access before sending."
               events:
                 activate:
                   -
@@ -347,8 +376,63 @@ root:
                 !(screen.console_context_changed ?? false) &&
                 machine.capabilities.console == true && (screen.console_text ??
                 "") != ""
+              visible_when: "!(screen.console_context_changed ?? false)"
               id: "n24"
               asset: "shared/icons/check.png"
+            -
+              kind: "button"
+              text: "Reopen console"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "console.yaml"
+                    mode: "replace"
+              visible_when: >-
+                (screen.console_context_changed ?? false) &&
+                machine.connection_state == "connected" &&
+                machine.capabilities.console == true
+              id: "n25"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Check firmware in Connection"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              visible_when: >-
+                !(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true
+              id: "n26"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Diagnostics"
@@ -369,8 +453,8 @@ root:
                     kind: "navigate"
                     target: "diagnostics.yaml"
                     mode: "push"
-              id: "n25"
-              text_align: "center"
+              id: "n27"
+              text_align: "start"
               asset: "shared/icons/stethoscope.png"
           layout:
             gap: 8
@@ -410,7 +494,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n28"
+          id: "n29"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -431,7 +515,7 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n29"
+          id: "n30"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -440,7 +524,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n27"
+      id: "n28"
   layout:
     width:
       percent: 100
@@ -545,7 +629,11 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.machine_state ?? \"No reading\")"
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
                       id: "n9"
                       text_align: "start"
                   layout:
@@ -563,7 +651,7 @@ variants:
                   children:
                     -
                       kind: "text"
-                      text: "Job"
+                      text: "File"
                       wrap: "word"
                       layout:
                         height: "auto"
@@ -590,7 +678,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.job.path ?? \"No reading\")"
+                        text: >-
+                          (machine.job.path ?? "") != "" ?
+                          text(machine.job.path) : machine.job.state == "idle" ?
+                          "None selected" : "Not reported"
                       id: "n12"
                       text_align: "start"
                   layout:
@@ -641,6 +732,29 @@ variants:
                           "No reading"
                       id: "n15"
                       text_align: "start"
+                    -
+                      id: "n15-progress"
+                      kind: "progress"
+                      min: 0
+                      max: 100
+                      value: 0
+                      bindings:
+                        value: "machine.job.percent.value ?? 0"
+                      visible_when: >-
+                        (machine.job.percent.validity ?? "") == "known" &&
+                        machine.job.percent.value != null &&
+                        machine.job.percent.value >= 0 &&
+                        machine.job.percent.value <= 100
+                      layout:
+                        height: 6
+                        shrink: 0
+                        width: 40
+                      style:
+                        background: "raised"
+                        foreground: "accent"
+                        radius: 3
+                      a11y:
+                        label: "Job progress"
                   layout:
                     gap: 6
                     padding: 6
@@ -654,7 +768,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Job"
-                  icon: "shared/icons/player-play.png"
+                  icon: "shared/icons/list-details.png"
                   variant: "normal"
                   events:
                     activate:
@@ -736,13 +850,11 @@ variants:
                   bindings:
                     text: >-
                       (screen.console_context_changed ?? false) ? "Controller
-                      access changed. Go back and reopen the console." :
-                      machine.capabilities.console == null ? "Console access
-                      unknown. Refresh in Diagnostics." :
-                      machine.capabilities.console == false ? "Console access is
-                      disabled for this controller." : (screen.console_text ??
-                      "") == "" ? "Enter and commit a command." : "Command not
-                      sent."
+                      changed · draft cleared" : (machine.capabilities.console
+                      ?? null) == null ? "Console access not reported" :
+                      (machine.capabilities.console ?? null) == false ? "Console
+                      disabled for this controller" : (screen.console_text ??
+                      "") == "" ? "Press Enter to review" : "Ready to send"
                   id: "n22"
                   text_align: "center"
                 -
@@ -784,7 +896,7 @@ variants:
                     foreground: "foreground"
                     radius: 11
                   a11y:
-                    disabled_reason: "Commit a command and verify console access before sending."
+                    disabled_reason: "Finish editing and verify console access before sending."
                   events:
                     activate:
                       -
@@ -797,11 +909,67 @@ variants:
                     !(screen.console_context_changed ?? false) &&
                     machine.capabilities.console == true && (screen.console_text
                     ?? "") != ""
+                  visible_when: "!(screen.console_context_changed ?? false)"
                   id: "n24"
                   asset: "shared/icons/check.png"
                   extensions:
                     smoothie:font-size: 29
                     smoothie:icon-size: 42
+                -
+                  kind: "button"
+                  text: "Reopen console"
+                  layout:
+                    shrink: 0
+                    basis: 64
+                    min_height: 64
+                    max_height: 104
+                    grow: 1
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "console.yaml"
+                        mode: "replace"
+                  visible_when: >-
+                    (screen.console_context_changed ?? false) &&
+                    machine.connection_state == "connected" &&
+                    machine.capabilities.console == true
+                  id: "n25"
+                  text_align: "start"
+                  asset: "shared/icons/terminal-2.png"
+                -
+                  kind: "button"
+                  text: "Check firmware in Connection"
+                  layout:
+                    shrink: 0
+                    basis: 64
+                    min_height: 64
+                    max_height: 104
+                    grow: 1
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "connection.yaml"
+                        mode: "push"
+                  visible_when: >-
+                    !(capabilities.target_pi ?? false) &&
+                    (machine.connection_state ?? "disconnected") == "connected"
+                    && at(machine.capabilities, "query.firmware_identity") ==
+                    true
+                  id: "n26"
+                  text_align: "start"
+                  asset: "shared/icons/plug-connected.png"
                 -
                   kind: "button"
                   text: "Diagnostics"
@@ -812,7 +980,7 @@ variants:
                     max_height: 104
                     grow: 1
                   style:
-                    text_role: "large_button"
+                    text_role: "medium_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 11
@@ -822,12 +990,9 @@ variants:
                         kind: "navigate"
                         target: "diagnostics.yaml"
                         mode: "push"
-                  id: "n25"
-                  text_align: "center"
+                  id: "n27"
+                  text_align: "start"
                   asset: "shared/icons/stethoscope.png"
-                  extensions:
-                    smoothie:font-size: 29
-                    smoothie:icon-size: 42
               layout:
                 gap: 11
                 grow: 1
@@ -866,7 +1031,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n28"
+              id: "n29"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -887,7 +1052,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n29"
+              id: "n30"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -896,7 +1061,7 @@ variants:
             height: 56
           style:
             background: "transparent"
-          id: "n27"
+          id: "n28"
       layout:
         width:
           percent: 100
@@ -977,13 +1142,12 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  (screen.console_context_changed ?? false) ? "Controller access
-                  changed. Go back and reopen the console." :
-                  machine.capabilities.console == null ? "Console access
-                  unknown. Refresh in Diagnostics." :
-                  machine.capabilities.console == false ? "Console access is
-                  disabled for this controller." : (screen.console_text ?? "")
-                  == "" ? "Enter and commit a command." : "Command not sent."
+                  (screen.console_context_changed ?? false) ? "Controller
+                  changed · draft cleared" : (machine.capabilities.console ??
+                  null) == null ? "Console access not reported" :
+                  (machine.capabilities.console ?? null) == false ? "Console
+                  disabled for this controller" : (screen.console_text ?? "") ==
+                  "" ? "Press Enter to review" : "Ready to send"
               id: "n6"
               text_align: "center"
             -
@@ -1023,7 +1187,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                disabled_reason: "Commit a command and verify console access before sending."
+                disabled_reason: "Finish editing and verify console access before sending."
               events:
                 activate:
                   -
@@ -1036,8 +1200,63 @@ variants:
                 !(screen.console_context_changed ?? false) &&
                 machine.capabilities.console == true && (screen.console_text ??
                 "") != ""
+              visible_when: "!(screen.console_context_changed ?? false)"
               id: "n8"
               asset: "shared/icons/check.png"
+            -
+              kind: "button"
+              text: "Reopen console"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "console.yaml"
+                    mode: "replace"
+              visible_when: >-
+                (screen.console_context_changed ?? false) &&
+                machine.connection_state == "connected" &&
+                machine.capabilities.console == true
+              id: "n9"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Check firmware in Connection"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              visible_when: >-
+                !(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true
+              id: "n10"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Diagnostics"
@@ -1048,7 +1267,7 @@ variants:
                 max_height: 96
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -1058,8 +1277,8 @@ variants:
                     kind: "navigate"
                     target: "diagnostics.yaml"
                     mode: "push"
-              id: "n9"
-              text_align: "center"
+              id: "n11"
+              text_align: "start"
               asset: "shared/icons/stethoscope.png"
           layout:
             gap: 12
@@ -1090,7 +1309,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n12"
+              id: "n13"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -1111,7 +1330,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -1120,7 +1339,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n11"
+          id: "n12"
       layout:
         width:
           percent: 100

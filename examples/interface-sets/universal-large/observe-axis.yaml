@@ -81,9 +81,7 @@ root:
             foreground: "foreground"
             background: "transparent"
           bindings:
-            text: >-
-              (machine.timestamp ?? 0) <= 0 ? "Wait for controller status." :
-              "This axis is unavailable in the current setup."
+            text: "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : \"Axis not available\""
           id: "unavailable-reason"
           text_align: "center"
         -
@@ -254,12 +252,15 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "text(machine.machine_state ?? \"Waiting for status\")"
+                text: >-
+                  (((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown") ? "Waiting
+                  for status" : text(machine.machine_state))
               id: "n6"
               text_align: "center"
             -
               kind: "text"
-              text: "Position data is stale"
+              text: "Position is stale"
               wrap: "word"
               layout:
                 height: "auto"
@@ -302,6 +303,7 @@ variants:
                 disabled_reason: >-
                   Requires the appropriate observed state, connection,
                   capability and host authorization.
+                label: "Refresh"
               events:
                 activate:
                   -
@@ -310,6 +312,12 @@ variants:
                       kind: "refresh_status"
               id: "n8"
               asset: "shared/icons/refresh.png"
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
             -
               kind: "container"
               children:
@@ -378,8 +386,24 @@ variants:
                               parameters.axis : at(machine.configured_axes,
                               parameters.axis == "a" ? "A" : parameters.axis ==
                               "y" ? "Y" : parameters.axis == "z" ? "Z" :
-                              "X"))).validity == "stale" ? "Stale" :
-                              "Unavailable"
+                              "X"))).validity == "stale" ? ((at(machine.axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                              (at(machine.axes, ((machine.configured_axes ??
+                              null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                              (at(machine.axes, ((machine.configured_axes ??
+                              null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
                           id: "n12"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -456,8 +480,26 @@ variants:
                               parameters.axis : at(machine.configured_axes,
                               parameters.axis == "a" ? "A" : parameters.axis ==
                               "y" ? "Y" : parameters.axis == "z" ? "Z" :
-                              "X"))).validity == "stale" ? "Stale" :
-                              "Unavailable"
+                              "X"))).validity == "stale" ?
+                              ((at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                              (at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).observed_at ?? 0) ? concat("Stale · ",
+                              text(floor((time.ms - (at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).observed_at ?? 0)) / 1000)), " s") :
+                              "Stale") : "No reading"
                           id: "n15"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -534,8 +576,25 @@ variants:
                               parameters.axis : at(machine.configured_axes,
                               parameters.axis == "a" ? "A" : parameters.axis ==
                               "y" ? "Y" : parameters.axis == "z" ? "Z" :
-                              "X"))).validity == "stale" ? "Stale" :
-                              "Unavailable"
+                              "X"))).validity == "stale" ?
+                              ((at(machine.work_axes, ((machine.configured_axes
+                              ?? null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0) > 0 && (time.ms ?? 0) >=
+                              (at(machine.work_axes, ((machine.configured_axes
+                              ?? null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                              (at(machine.work_axes, ((machine.configured_axes
+                              ?? null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
                           id: "n18"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -556,8 +615,8 @@ variants:
                   layout:
                     direction: "row"
                     gap: 8
-                    basis: 60
-                    min_height: 60
+                    basis: 62
+                    min_height: 62
                     max_height: 130
                     grow: 1
                     shrink: 0
@@ -565,8 +624,8 @@ variants:
                 gap: 8
                 shrink: 0
                 grow: 1
-                basis: 60
-                min_height: 60
+                basis: 62
+                min_height: 62
                 max_height: 130
               style:
                 background: "transparent"
@@ -618,7 +677,8 @@ variants:
                               parameters.axis : at(machine.configured_axes,
                               parameters.axis == "a" ? "A" : parameters.axis ==
                               "y" ? "Y" : parameters.axis == "z" ? "Z" : "X")))
-                              == "known_unhomed" ? "Not referenced" : "Unknown"
+                              == "known_unhomed" ? "Not referenced" : "Not
+                              reported"
                           id: "n22"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -672,14 +732,41 @@ variants:
                               at(machine.configured_axes, parameters.axis == "a"
                               ? "A" : parameters.axis == "y" ? "Y" :
                               parameters.axis == "z" ? "Z" : "X"))) ??
-                              concat("Min ", at(machine.endstops,
+                              ((at(machine.endstops, concat(parameters.axis ==
+                              "a" ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X", "_min")) ??
+                              "unknown") == "unknown" && (at(machine.endstops,
                               concat(parameters.axis == "a" ? "A" :
                               parameters.axis == "y" ? "Y" : parameters.axis ==
-                              "z" ? "Z" : "X", "_min")) ?? "—", " · Max ",
-                              at(machine.endstops, concat(parameters.axis == "a"
-                              ? "A" : parameters.axis == "y" ? "Y" :
+                              "z" ? "Z" : "X", "_max")) ?? "unknown") ==
+                              "unknown" ? "Not reported" : (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_min")) ?? "unknown") ==
+                              (at(machine.endstops, concat(parameters.axis ==
+                              "a" ? "A" : parameters.axis == "y" ? "Y" :
                               parameters.axis == "z" ? "Z" : "X", "_max")) ??
-                              "—")) ?? "—"), "")
+                              "not reported") ? concat("Both ",
+                              (at(machine.endstops, concat(parameters.axis ==
+                              "a" ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X", "_min")) ??
+                              "not reported")) : (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_max")) ?? "unknown") ==
+                              "unknown" || (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_min")) ?? "unknown") ==
+                              "triggered" ? concat("Min ", (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_min")) ?? "not reported")) :
+                              concat("Max ", (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_max")) ?? "not reported")))) ??
+                              "—"), "")
                           id: "n25"
                           max_lines: 1
                           overflow: "ellipsis"
@@ -700,8 +787,8 @@ variants:
                   layout:
                     direction: "row"
                     gap: 8
-                    basis: 60
-                    min_height: 60
+                    basis: 62
+                    min_height: 62
                     max_height: 130
                     grow: 1
                     shrink: 0
@@ -709,8 +796,8 @@ variants:
                 gap: 8
                 shrink: 0
                 grow: 1
-                basis: 60
-                min_height: 60
+                basis: 62
+                min_height: 62
                 max_height: 130
               style:
                 background: "transparent"
@@ -775,6 +862,29 @@ variants:
               extensions:
                 smoothie:font-size: 18
                 smoothie:icon-size: 26
+            -
+              kind: "button"
+              text: "Work system"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "work-offset.yaml"
+                    mode: "push"
+              id: "n28"
+              text_align: "start"
+              asset: "shared/icons/target.png"
           layout:
             gap: 12
             grow: 1
@@ -803,7 +913,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n29"
+              id: "n30"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -824,7 +934,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n30"
+              id: "n31"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -833,7 +943,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n28"
+          id: "n29"
       layout:
         width:
           percent: 100
@@ -974,7 +1084,11 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.machine_state ?? \"No reading\")"
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
                       id: "n9"
                       text_align: "start"
                   layout:
@@ -992,7 +1106,7 @@ variants:
                   children:
                     -
                       kind: "text"
-                      text: "Job"
+                      text: "File"
                       wrap: "word"
                       layout:
                         height: "auto"
@@ -1019,7 +1133,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.job.path ?? \"No reading\")"
+                        text: >-
+                          (machine.job.path ?? "") != "" ?
+                          text(machine.job.path) : machine.job.state == "idle" ?
+                          "None selected" : "Not reported"
                       id: "n12"
                       text_align: "start"
                   layout:
@@ -1070,6 +1187,29 @@ variants:
                           "No reading"
                       id: "n15"
                       text_align: "start"
+                    -
+                      id: "n15-progress"
+                      kind: "progress"
+                      min: 0
+                      max: 100
+                      value: 0
+                      bindings:
+                        value: "machine.job.percent.value ?? 0"
+                      visible_when: >-
+                        (machine.job.percent.validity ?? "") == "known" &&
+                        machine.job.percent.value != null &&
+                        machine.job.percent.value >= 0 &&
+                        machine.job.percent.value <= 100
+                      layout:
+                        height: 6
+                        shrink: 0
+                        width: 40
+                      style:
+                        background: "raised"
+                        foreground: "accent"
+                        radius: 3
+                      a11y:
+                        label: "Job progress"
                   layout:
                     gap: 6
                     padding: 6
@@ -1083,7 +1223,7 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Job"
-                  icon: "shared/icons/player-play.png"
+                  icon: "shared/icons/list-details.png"
                   variant: "normal"
                   events:
                     activate:
@@ -1163,12 +1303,16 @@ variants:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"Waiting for status\")"
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
                   id: "n22"
                   text_align: "center"
                 -
                   kind: "text"
-                  text: "Position data is stale"
+                  text: "Position is stale"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -1213,6 +1357,7 @@ variants:
                     disabled_reason: >-
                       Requires the appropriate observed state, connection,
                       capability and host authorization.
+                    label: "Refresh"
                   events:
                     activate:
                       -
@@ -1221,6 +1366,12 @@ variants:
                           kind: "refresh_status"
                   id: "n24"
                   asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
                 -
                   kind: "container"
                   children:
@@ -1289,8 +1440,26 @@ variants:
                                   parameters.axis : at(machine.configured_axes,
                                   parameters.axis == "a" ? "A" : parameters.axis
                                   == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-                                  "X"))).validity == "stale" ? "Stale" :
-                                  "Unavailable"
+                                  "X"))).validity == "stale" ?
+                                  ((at(machine.axes, ((machine.configured_axes
+                                  ?? null) == null ? parameters.axis :
+                                  at(machine.configured_axes, parameters.axis ==
+                                  "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0)
+                                  >= (at(machine.axes, ((machine.configured_axes
+                                  ?? null) == null ? parameters.axis :
+                                  at(machine.configured_axes, parameters.axis ==
+                                  "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) ? concat("Stale · ",
+                                  text(floor((time.ms - (at(machine.axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0)) / 1000)), " s") :
+                                  "Stale") : "No reading"
                               id: "n28"
                               max_lines: 1
                               overflow: "ellipsis"
@@ -1369,8 +1538,27 @@ variants:
                                   parameters.axis : at(machine.configured_axes,
                                   parameters.axis == "a" ? "A" : parameters.axis
                                   == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-                                  "X"))).validity == "stale" ? "Stale" :
-                                  "Unavailable"
+                                  "X"))).validity == "stale" ?
+                                  ((at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0)
+                                  >= (at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) ? concat("Stale · ",
+                                  text(floor((time.ms -
+                                  (at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0)) / 1000)), " s") :
+                                  "Stale") : "No reading"
                               id: "n31"
                               max_lines: 1
                               overflow: "ellipsis"
@@ -1391,8 +1579,8 @@ variants:
                       layout:
                         direction: "row"
                         gap: 8
-                        basis: 60
-                        min_height: 60
+                        basis: 62
+                        min_height: 62
                         max_height: 130
                         grow: 1
                         shrink: 0
@@ -1462,8 +1650,26 @@ variants:
                                   parameters.axis : at(machine.configured_axes,
                                   parameters.axis == "a" ? "A" : parameters.axis
                                   == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-                                  "X"))).validity == "stale" ? "Stale" :
-                                  "Unavailable"
+                                  "X"))).validity == "stale" ?
+                                  ((at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0)
+                                  >= (at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) ? concat("Stale · ",
+                                  text(floor((time.ms - (at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0)) / 1000)), " s") :
+                                  "Stale") : "No reading"
                               id: "n34"
                               max_lines: 1
                               overflow: "ellipsis"
@@ -1484,8 +1690,8 @@ variants:
                       layout:
                         direction: "row"
                         gap: 8
-                        basis: 60
-                        min_height: 60
+                        basis: 62
+                        min_height: 62
                         max_height: 130
                         grow: 1
                         shrink: 0
@@ -1493,8 +1699,8 @@ variants:
                     gap: 8
                     shrink: 0
                     grow: 2
-                    basis: 128
-                    min_height: 128
+                    basis: 132
+                    min_height: 132
                     max_height: 268
                   style:
                     background: "transparent"
@@ -1547,7 +1753,8 @@ variants:
                                   at(machine.configured_axes, parameters.axis ==
                                   "a" ? "A" : parameters.axis == "y" ? "Y" :
                                   parameters.axis == "z" ? "Z" : "X"))) ==
-                                  "known_unhomed" ? "Not referenced" : "Unknown"
+                                  "known_unhomed" ? "Not referenced" : "Not
+                                  reported"
                               id: "n38"
                               max_lines: 1
                               overflow: "ellipsis"
@@ -1601,14 +1808,43 @@ variants:
                                   parameters.axis : at(machine.configured_axes,
                                   parameters.axis == "a" ? "A" : parameters.axis
                                   == "y" ? "Y" : parameters.axis == "z" ? "Z" :
-                                  "X"))) ?? concat("Min ", at(machine.endstops,
+                                  "X"))) ?? ((at(machine.endstops,
                                   concat(parameters.axis == "a" ? "A" :
                                   parameters.axis == "y" ? "Y" : parameters.axis
-                                  == "z" ? "Z" : "X", "_min")) ?? "—", " · Max
-                                  ", at(machine.endstops, concat(parameters.axis
+                                  == "z" ? "Z" : "X", "_min")) ?? "unknown") ==
+                                  "unknown" && (at(machine.endstops,
+                                  concat(parameters.axis == "a" ? "A" :
+                                  parameters.axis == "y" ? "Y" : parameters.axis
+                                  == "z" ? "Z" : "X", "_max")) ?? "unknown") ==
+                                  "unknown" ? "Not reported" :
+                                  (at(machine.endstops, concat(parameters.axis
+                                  == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X", "_min"))
+                                  ?? "unknown") == (at(machine.endstops,
+                                  concat(parameters.axis == "a" ? "A" :
+                                  parameters.axis == "y" ? "Y" : parameters.axis
+                                  == "z" ? "Z" : "X", "_max")) ?? "not
+                                  reported") ? concat("Both ",
+                                  (at(machine.endstops, concat(parameters.axis
+                                  == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X", "_min"))
+                                  ?? "not reported")) : (at(machine.endstops,
+                                  concat(parameters.axis == "a" ? "A" :
+                                  parameters.axis == "y" ? "Y" : parameters.axis
+                                  == "z" ? "Z" : "X", "_max")) ?? "unknown") ==
+                                  "unknown" || (at(machine.endstops,
+                                  concat(parameters.axis == "a" ? "A" :
+                                  parameters.axis == "y" ? "Y" : parameters.axis
+                                  == "z" ? "Z" : "X", "_min")) ?? "unknown") ==
+                                  "triggered" ? concat("Min ",
+                                  (at(machine.endstops, concat(parameters.axis
+                                  == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X", "_min"))
+                                  ?? "not reported")) : concat("Max ",
+                                  (at(machine.endstops, concat(parameters.axis
                                   == "a" ? "A" : parameters.axis == "y" ? "Y" :
                                   parameters.axis == "z" ? "Z" : "X", "_max"))
-                                  ?? "—")) ?? "—"), "")
+                                  ?? "not reported")))) ?? "—"), "")
                               id: "n41"
                               max_lines: 1
                               overflow: "ellipsis"
@@ -1629,8 +1865,8 @@ variants:
                       layout:
                         direction: "row"
                         gap: 8
-                        basis: 60
-                        min_height: 60
+                        basis: 62
+                        min_height: 62
                         max_height: 130
                         grow: 1
                         shrink: 0
@@ -1638,8 +1874,8 @@ variants:
                     gap: 8
                     shrink: 0
                     grow: 1
-                    basis: 60
-                    min_height: 60
+                    basis: 62
+                    min_height: 62
                     max_height: 130
                   style:
                     background: "transparent"
@@ -1698,6 +1934,29 @@ variants:
                   id: "n43"
                   text_align: "start"
                   asset: "shared/icons/arrows-diagonal.png"
+                -
+                  kind: "button"
+                  text: "Work system"
+                  layout:
+                    shrink: 0
+                    basis: 46
+                    min_height: 46
+                    max_height: 96
+                    grow: 1
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "work-offset.yaml"
+                        mode: "push"
+                  id: "n44"
+                  text_align: "start"
+                  asset: "shared/icons/target.png"
               layout:
                 gap: 8
                 grow: 1
@@ -1735,7 +1994,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n45"
+              id: "n46"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -1756,7 +2015,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n46"
+              id: "n47"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -1765,7 +2024,7 @@ variants:
             height: 40
           style:
             background: "transparent"
-          id: "n44"
+          id: "n45"
       layout:
         width:
           percent: 100
@@ -1805,3 +2064,5 @@ extensions:
     home: "home.yaml"
     icons: "shared/icons/"
     machine_status: true
+state_defaults:
+  status_refresh_delivery: ""

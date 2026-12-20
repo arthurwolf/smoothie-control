@@ -77,7 +77,11 @@ root:
             foreground: "foreground"
             background: "transparent"
           bindings:
-            text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
+            text: >-
+              concat("Reported machine state: ", (((machine.machine_state ?? "")
+              == "" || machine.machine_state == "unknown" ||
+              machine.machine_state == "Unknown") ? "Waiting for status" :
+              text(machine.machine_state)))
           id: "n6"
           text_align: "center"
         -
@@ -95,10 +99,10 @@ root:
             text: >-
               (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
               request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-              request not sent." : (screen.stop_delivery ?? "") == "uncertain" ?
-              "Stop outcome unknown. Check the machine." : (screen.stop_delivery
-              ?? "") == "acknowledged" ? "Stop acknowledged. Verify motion and
-              outputs." : "Software Stop unavailable on this connection."
+              request not sent" : (screen.stop_delivery ?? "") == "uncertain" ?
+              "Stop not confirmed · check machine" : (screen.stop_delivery ??
+              "") == "acknowledged" ? "Stop accepted · check motion and outputs"
+              : "Software Stop unavailable"
           visible_when: >-
             (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
             "stop") ?? false) != true)
@@ -286,7 +290,11 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
+                text: >-
+                  concat("Reported machine state: ", (((machine.machine_state ??
+                  "") == "" || machine.machine_state == "unknown" ||
+                  machine.machine_state == "Unknown") ? "Waiting for status" :
+                  text(machine.machine_state)))
               id: "n6"
               text_align: "center"
             -
@@ -304,11 +312,11 @@ variants:
                 text: >-
                   (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
                   request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
+                  request not sent" : (screen.stop_delivery ?? "") ==
+                  "uncertain" ? "Stop not confirmed · check machine" :
                   (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
+                  accepted · check motion and outputs" : "Software Stop
+                  unavailable"
               visible_when: >-
                 (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
                 "stop") ?? false) != true)
@@ -492,7 +500,11 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
+                text: >-
+                  concat("Reported machine state: ", (((machine.machine_state ??
+                  "") == "" || machine.machine_state == "unknown" ||
+                  machine.machine_state == "Unknown") ? "Waiting for status" :
+                  text(machine.machine_state)))
               id: "n6"
               text_align: "center"
             -
@@ -510,11 +522,11 @@ variants:
                 text: >-
                   (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
                   request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
+                  request not sent" : (screen.stop_delivery ?? "") ==
+                  "uncertain" ? "Stop not confirmed · check machine" :
                   (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
+                  accepted · check motion and outputs" : "Software Stop
+                  unavailable"
               visible_when: >-
                 (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
                 "stop") ?? false) != true)
@@ -695,7 +707,11 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
+                text: >-
+                  concat("Reported machine state: ", (((machine.machine_state ??
+                  "") == "" || machine.machine_state == "unknown" ||
+                  machine.machine_state == "Unknown") ? "Waiting for status" :
+                  text(machine.machine_state)))
               id: "n6"
               text_align: "center"
             -
@@ -713,11 +729,11 @@ variants:
                 text: >-
                   (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
                   request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
+                  request not sent" : (screen.stop_delivery ?? "") ==
+                  "uncertain" ? "Stop not confirmed · check machine" :
                   (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
+                  accepted · check motion and outputs" : "Software Stop
+                  unavailable"
               visible_when: >-
                 (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
                 "stop") ?? false) != true)
@@ -908,7 +924,11 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
+                text: >-
+                  concat("Reported machine state: ", (((machine.machine_state ??
+                  "") == "" || machine.machine_state == "unknown" ||
+                  machine.machine_state == "Unknown") ? "Waiting for status" :
+                  text(machine.machine_state)))
               id: "n5"
               text_align: "center"
             -
@@ -926,11 +946,11 @@ variants:
                 text: >-
                   (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
                   request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
+                  request not sent" : (screen.stop_delivery ?? "") ==
+                  "uncertain" ? "Stop not confirmed · check machine" :
                   (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
+                  accepted · check motion and outputs" : "Software Stop
+                  unavailable"
               visible_when: >-
                 (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
                 "stop") ?? false) != true)
@@ -1126,7 +1146,11 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
+                text: >-
+                  concat("Reported machine state: ", (((machine.machine_state ??
+                  "") == "" || machine.machine_state == "unknown" ||
+                  machine.machine_state == "Unknown") ? "Waiting for status" :
+                  text(machine.machine_state)))
               id: "n6"
               text_align: "center"
             -
@@ -1144,11 +1168,11 @@ variants:
                 text: >-
                   (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
                   request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
+                  request not sent" : (screen.stop_delivery ?? "") ==
+                  "uncertain" ? "Stop not confirmed · check machine" :
                   (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
+                  accepted · check motion and outputs" : "Software Stop
+                  unavailable"
               visible_when: >-
                 (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
                 "stop") ?? false) != true)
@@ -1343,11 +1367,11 @@ variants:
                 text: >-
                   (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
                   request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
+                  request not sent" : (screen.stop_delivery ?? "") ==
+                  "uncertain" ? "Stop not confirmed · check machine" :
                   (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
+                  accepted · check motion and outputs" : "Software Stop
+                  unavailable"
               visible_when: >-
                 (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
                 "stop") ?? false) != true)
@@ -1365,7 +1389,11 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Reported: \", text(machine.machine_state ?? \"unknown\"))"
+                text: >-
+                  concat("Reported: ", (((machine.machine_state ?? "") == "" ||
+                  machine.machine_state == "unknown" || machine.machine_state ==
+                  "Unknown") ? "Waiting for status" :
+                  text(machine.machine_state)))
               id: "n6"
               text_align: "center"
             -
@@ -1545,7 +1573,11 @@ variants:
                 foreground: "foreground"
                 background: "transparent"
               bindings:
-                text: "concat(\"Reported machine state: \", text(machine.machine_state ?? \"unknown\"))"
+                text: >-
+                  concat("Reported machine state: ", (((machine.machine_state ??
+                  "") == "" || machine.machine_state == "unknown" ||
+                  machine.machine_state == "Unknown") ? "Waiting for status" :
+                  text(machine.machine_state)))
               id: "n6"
             -
               kind: "text"
@@ -1562,11 +1594,11 @@ variants:
                 text: >-
                   (screen.stop_delivery ?? "") == "pending" ? "Sending Stop
                   request…" : (screen.stop_delivery ?? "") == "not_sent" ? "Stop
-                  request not sent." : (screen.stop_delivery ?? "") ==
-                  "uncertain" ? "Stop outcome unknown. Check the machine." :
+                  request not sent" : (screen.stop_delivery ?? "") ==
+                  "uncertain" ? "Stop not confirmed · check machine" :
                   (screen.stop_delivery ?? "") == "acknowledged" ? "Stop
-                  acknowledged. Verify motion and outputs." : "Software Stop
-                  unavailable on this connection."
+                  accepted · check motion and outputs" : "Software Stop
+                  unavailable"
               visible_when: >-
                 (screen.stop_delivery ?? "") != "" || ((at(machine.capabilities,
                 "stop") ?? false) != true)

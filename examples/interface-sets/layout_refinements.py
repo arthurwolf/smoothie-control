@@ -25,6 +25,13 @@ def _nodes(root):
         yield from _nodes(child)
 
 
+def _raise_maximum(layout):
+    """A refined minimum wins over the maximum computed before it; the engine rejects the reverse."""
+    for low, high in (('min_width', 'max_width'), ('min_height', 'max_height')):
+        if all(isinstance(layout.get(field), (int, float)) for field in (low, high)):
+            layout[high] = max(layout[high], layout[low])
+
+
 def refine_layout(screen, task):
     """Apply local refinements without changing the controls or their actions."""
     for rule in _rules(task):
@@ -48,6 +55,7 @@ def refine_layout(screen, task):
                         node.setdefault('style', {})[field] = value
                     else:
                         raise ValueError(f'Unsupported layout refinement {field} in {task}')
+                _raise_maximum(node.get('layout', {}))
 
 
 def align_workspace_rail(root):

@@ -195,12 +195,25 @@ root:
                   (screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") == "v2" &&
                   (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "http" ?
                   (screen.draft_profile_installation_id ?? live.controller_profile.installation_id ?? "") : ""))
+    - id: profile_footer
+      kind: container
+      layout: {direction: row, gap: 6, height: 40, shrink: 0}
+      style: {background: transparent}
+      children:
         - id: profile_back
           kind: button
           text: Back
-          layout: {height: 40, grow: 1}
-          style: {background: raised, foreground: foreground, radius: 8}
+          asset: shared/device-v1/responsive/icons/arrow-left.png
+          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          style: {background: raised, foreground: foreground, text_role: button, radius: 8}
           events: {activate: [{kind: back}]}
+        - id: profile_stop
+          kind: button
+          text: Stop
+          asset: shared/device-v1/responsive/icons/player-stop.png
+          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          style: {background: danger_surface, foreground: error, text_role: button, radius: 8}
+          events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}
 
 variants:
   - when: "!(capabilities.target_pi ?? false)"
@@ -225,13 +238,25 @@ variants:
               wrap: word
               text: "Requires Raspberry Pi."
               layout: {height: auto, shrink: 0}
-        - kind: button
-          id: profile_unavailable_back
-          text: Back
-          layout: {height: 36, shrink: 0}
-          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
-          a11y: {label: Back}
-          events: {activate: [{kind: back}]}
+        - id: profile_unavailable_footer
+          kind: container
+          layout: {direction: row, gap: 6, height: 40, shrink: 0}
+          style: {background: transparent}
+          children:
+            - id: profile_unavailable_back
+              kind: button
+              text: Back
+              asset: shared/device-v1/responsive/icons/arrow-left.png
+              layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+              style: {background: raised, foreground: foreground, text_role: button, radius: 8}
+              events: {activate: [{kind: back}]}
+            - id: profile_unavailable_stop
+              kind: button
+              text: Stop
+              asset: shared/device-v1/responsive/icons/player-stop.png
+              layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+              style: {background: danger_surface, foreground: error, text_role: button, radius: 8}
+              events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

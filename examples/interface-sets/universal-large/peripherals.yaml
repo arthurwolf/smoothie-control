@@ -44,6 +44,7 @@ root:
           max_lines: 3
           overflow: "ellipsis"
           id: "n4"
+          short_text: "Peripherals"
       layout:
         direction: "row"
         align: "center"
@@ -98,7 +99,11 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.machine_state ?? \"No reading\")"
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
                   id: "n9"
                   text_align: "start"
               layout:
@@ -116,7 +121,7 @@ root:
               children:
                 -
                   kind: "text"
-                  text: "Job"
+                  text: "File"
                   wrap: "word"
                   layout:
                     height: "auto"
@@ -143,7 +148,10 @@ root:
                     foreground: "foreground"
                     background: "transparent"
                   bindings:
-                    text: "text(machine.job.path ?? \"No reading\")"
+                    text: >-
+                      (machine.job.path ?? "") != "" ? text(machine.job.path) :
+                      machine.job.state == "idle" ? "None selected" : "Not
+                      reported"
                   id: "n12"
                   text_align: "start"
               layout:
@@ -194,6 +202,29 @@ root:
                       reading"
                   id: "n15"
                   text_align: "start"
+                -
+                  id: "n15-progress"
+                  kind: "progress"
+                  min: 0
+                  max: 100
+                  value: 0
+                  bindings:
+                    value: "machine.job.percent.value ?? 0"
+                  visible_when: >-
+                    (machine.job.percent.validity ?? "") == "known" &&
+                    machine.job.percent.value != null &&
+                    machine.job.percent.value >= 0 && machine.job.percent.value
+                    <= 100
+                  layout:
+                    height: 6
+                    shrink: 0
+                    width: 40
+                  style:
+                    background: "raised"
+                    foreground: "accent"
+                    radius: 3
+                  a11y:
+                    label: "Job progress"
               layout:
                 gap: 6
                 padding: 6
@@ -207,8 +238,8 @@ root:
             -
               kind: "menu_link"
               text: "Job"
-              icon: "shared/icons/player-play.png"
-              variant: "current"
+              icon: "shared/icons/list-details.png"
+              variant: "normal"
               events:
                 activate:
                   -
@@ -639,6 +670,7 @@ variants:
               max_lines: 3
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Peripherals"
           layout:
             direction: "row"
             align: "center"
@@ -693,7 +725,11 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.machine_state ?? \"No reading\")"
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
                       id: "n9"
                       text_align: "start"
                   layout:
@@ -711,7 +747,7 @@ variants:
                   children:
                     -
                       kind: "text"
-                      text: "Job"
+                      text: "File"
                       wrap: "word"
                       layout:
                         height: "auto"
@@ -738,7 +774,10 @@ variants:
                         foreground: "foreground"
                         background: "transparent"
                       bindings:
-                        text: "text(machine.job.path ?? \"No reading\")"
+                        text: >-
+                          (machine.job.path ?? "") != "" ?
+                          text(machine.job.path) : machine.job.state == "idle" ?
+                          "None selected" : "Not reported"
                       id: "n12"
                       text_align: "start"
                   layout:
@@ -789,6 +828,29 @@ variants:
                           "No reading"
                       id: "n15"
                       text_align: "start"
+                    -
+                      id: "n15-progress"
+                      kind: "progress"
+                      min: 0
+                      max: 100
+                      value: 0
+                      bindings:
+                        value: "machine.job.percent.value ?? 0"
+                      visible_when: >-
+                        (machine.job.percent.validity ?? "") == "known" &&
+                        machine.job.percent.value != null &&
+                        machine.job.percent.value >= 0 &&
+                        machine.job.percent.value <= 100
+                      layout:
+                        height: 6
+                        shrink: 0
+                        width: 40
+                      style:
+                        background: "raised"
+                        foreground: "accent"
+                        radius: 3
+                      a11y:
+                        label: "Job progress"
                   layout:
                     gap: 6
                     padding: 6
@@ -802,8 +864,8 @@ variants:
                 -
                   kind: "menu_link"
                   text: "Job"
-                  icon: "shared/icons/player-play.png"
-                  variant: "current"
+                  icon: "shared/icons/list-details.png"
+                  variant: "normal"
                   events:
                     activate:
                       -
@@ -1232,6 +1294,7 @@ variants:
               max_lines: 3
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Peripherals"
           layout:
             direction: "row"
             align: "center"
@@ -1289,7 +1352,7 @@ variants:
                     basis: 0
                     min_width: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -1330,7 +1393,7 @@ variants:
                     basis: 0
                     min_width: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -1357,7 +1420,7 @@ variants:
                     basis: 0
                     min_width: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -1399,7 +1462,7 @@ variants:
                     basis: 0
                     min_width: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -1425,7 +1488,7 @@ variants:
                     basis: 0
                     min_width: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -1469,7 +1532,7 @@ variants:
                     basis: 0
                     min_width: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -1494,7 +1557,7 @@ variants:
                     basis: 0
                     min_width: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -1536,7 +1599,7 @@ variants:
                     basis: 0
                     min_width: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
@@ -1561,7 +1624,7 @@ variants:
                     basis: 0
                     min_width: 0
                   style:
-                    text_role: "button"
+                    text_role: "tiny_button"
                     background: "surface"
                     foreground: "foreground"
                     radius: 8

@@ -60,12 +60,24 @@ root:
                   (network.state ?? "") == "connecting" ? "Connecting..." :
                   (network.state ?? "") == "failed" ? "Connection failed" :
                   (network.state ?? "") == "disconnected" ? "Disconnected" :
-                  (network.state ?? "") == "no_credentials" ? "No network
-                  chosen" : (network.state ?? "") == "off" ? "Radio off" :
-                  "Status unknown"
+                  (network.state ?? "") == "no_credentials" ?
+                  ((settings.wifi.ssid ?? "") == "" ? "No network chosen" :
+                  "Password required") : (network.state ?? "") == "off" ? "Radio
+                  off" : "Status unknown"
           layout: {direction: "row", align: "center", gap: 12, shrink: 0}
           style: {background: "transparent"}
           id: "wifi_state_row"
+        -
+          kind: "text"
+          id: "wifi_selected"
+          text: "No network chosen"
+          layout: {height: "auto", min_height: 26, shrink: 0}
+          style: {background: "transparent", foreground: "muted", text_role: "body"}
+          bindings: {text: "concat(\"Selected · \", settings.wifi.ssid ?? \"\")"}
+          visible_when: >-
+            (settings.wifi.ssid ?? "") != "" && (network.state != "connected" ||
+            network.ssid != settings.wifi.ssid)
+          wrap: "word"
         -
           kind: "container"
           children:
@@ -108,24 +120,76 @@ root:
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/wifi.png", text: "Connect", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Connect"}, events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}, id: "wifi_connect"}
-            - {kind: "button", asset: "icons/wifi.png", text: "Disconnect", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Disconnect"}, events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}, id: "wifi_disconnect"}
+            -
+              kind: "button"
+              asset: "icons/wifi.png"
+              text: "Connect"
+              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+              style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "button"}
+              a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
+              events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
+              id: "wifi_connect"
+              enabled_when: >-
+                (settings.wifi.enabled ?? true) && (settings.wifi.ssid ?? "") !=
+                "" && network.state != "connecting"
+              bindings:
+                text: >-
+                  network.state == "connected" && network.ssid ==
+                  settings.wifi.ssid ? "Reconnect" : "Connect"
+            -
+              kind: "button"
+              asset: "icons/plug-x.png"
+              text: "Disconnect"
+              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+              style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "button"}
+              a11y: {label: "Disconnect"}
+              events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
+              id: "wifi_disconnect"
+              enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
           layout: {direction: "row", align: "start", gap: 12, shrink: 0}
           style: {background: "transparent"}
           id: "wifi_connection_row"
         -
           kind: "container"
           children:
-            - {kind: "button", asset: "icons/wifi.png", text: "Test Wi-Fi", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Test Wi-Fi"}, events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}, id: "wifi_test"}
-            - {kind: "button", asset: "icons/wifi.png", text: "Forget", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Forget"}, events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}, id: "wifi_forget"}
+            -
+              kind: "button"
+              asset: "icons/activity.png"
+              text: "Test Wi-Fi"
+              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+              a11y: {label: "Test Wi-Fi"}
+              events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
+              id: "wifi_test"
+              bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
+              enabled_when: "(live.ip_test ?? \"\") != \"checking\""
+            -
+              kind: "button"
+              asset: "icons/trash.png"
+              text: "Forget"
+              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+              style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "button"}
+              a11y: {label: "Forget"}
+              events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+              id: "wifi_forget"
+              enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
           layout: {direction: "row", align: "start", gap: 12, shrink: 0}
           style: {background: "transparent"}
           id: "wifi_test_row"
         -
           kind: "container"
           children:
-            - {kind: "text", id: "wifi_ssid_text", text: "Network: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Network: \", network.ssid ?? \"-\")"}}
-            - {kind: "text", id: "wifi_ip_text", text: "IP address: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"IP address: \", network.ip ?? \"-\")"}}
+            -
+              kind: "text"
+              id: "wifi_ssid_text"
+              text: "No active network"
+              layout: {height: "auto", min_height: 26, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "body"}
+              bindings:
+                text: >-
+                  network.state == "connected" ? concat("Connected to ",
+                  network.ssid ?? "unknown") : "No active network"
+            - {kind: "text", id: "wifi_ip_text", text: "No IP address", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "(network.ip ?? \"\") != \"\" ? concat(\"IP address: \", network.ip) : \"No IP address\""}}
             -
               kind: "container"
               children:
@@ -178,15 +242,16 @@ root:
                 -
                   kind: "text"
                   id: "wifi_internet_text"
-                  text: "Internet: unknown"
+                  text: "Internet · not checked"
                   layout: {height: "auto", min_height: 26, shrink: 0, grow: 1, basis: 0}
                   style: {background: "transparent", foreground: "muted", text_role: "body"}
                   bindings:
                     text: >-
-                      (network.internet ?? "unknown") == "online" ? "Internet:
+                      (network.internet ?? "unknown") == "online" ? "Internet ·
                       online" : (network.internet ?? "unknown") == "checking" ?
-                      "Internet: checking..." : (network.internet ?? "unknown")
-                      == "offline" ? "Internet: offline" : "Internet: unknown"
+                      "Internet · checking…" : (network.internet ?? "unknown")
+                      == "offline" ? "Internet · offline" : "Internet · not
+                      checked"
               layout: {direction: "row", align: "center", gap: 12, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_internet_row"
@@ -244,7 +309,9 @@ variants:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
             - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
             - {kind: "menu_link", text: "Settings", icon: "icons/settings.png", variant: "current", events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
@@ -307,12 +374,24 @@ variants:
                           "Connecting..." : (network.state ?? "") == "failed" ?
                           "Connection failed" : (network.state ?? "") ==
                           "disconnected" ? "Disconnected" : (network.state ??
-                          "") == "no_credentials" ? "No network chosen" :
+                          "") == "no_credentials" ? ((settings.wifi.ssid ?? "")
+                          == "" ? "No network chosen" : "Password required") :
                           (network.state ?? "") == "off" ? "Radio off" : "Status
                           unknown"
                   layout: {direction: "row", align: "center", gap: 12, shrink: 0}
                   style: {background: "transparent"}
                   id: "wifi_state_row"
+                -
+                  kind: "text"
+                  id: "wifi_selected"
+                  text: "No network chosen"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                  bindings: {text: "concat(\"Selected · \", settings.wifi.ssid ?? \"\")"}
+                  visible_when: >-
+                    (settings.wifi.ssid ?? "") != "" && (network.state !=
+                    "connected" || network.ssid != settings.wifi.ssid)
+                  wrap: "word"
                 -
                   kind: "container"
                   children:
@@ -371,22 +450,30 @@ variants:
                       asset: "icons/wifi.png"
                       text: "Connect"
                       layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
-                      a11y: {label: "Connect"}
+                      style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "section"}
+                      a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
                       events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
                       id: "wifi_connect"
+                      enabled_when: >-
+                        (settings.wifi.enabled ?? true) && (settings.wifi.ssid
+                        ?? "") != "" && network.state != "connecting"
+                      bindings:
+                        text: >-
+                          network.state == "connected" && network.ssid ==
+                          settings.wifi.ssid ? "Reconnect" : "Connect"
                       extensions:
                         smoothie:font-size: 21
                         smoothie:icon-size: 30
                     -
                       kind: "button"
-                      asset: "icons/wifi.png"
+                      asset: "icons/plug-x.png"
                       text: "Disconnect"
                       layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
+                      style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "section"}
                       a11y: {label: "Disconnect"}
                       events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
                       id: "wifi_disconnect"
+                      enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
                       extensions:
                         smoothie:font-size: 21
                         smoothie:icon-size: 30
@@ -398,25 +485,28 @@ variants:
                   children:
                     -
                       kind: "button"
-                      asset: "icons/wifi.png"
+                      asset: "icons/activity.png"
                       text: "Test Wi-Fi"
                       layout: {height: 52, shrink: 0, grow: 1, basis: 0}
                       style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
                       a11y: {label: "Test Wi-Fi"}
                       events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
                       id: "wifi_test"
+                      bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
+                      enabled_when: "(live.ip_test ?? \"\") != \"checking\""
                       extensions:
                         smoothie:font-size: 21
                         smoothie:icon-size: 30
                     -
                       kind: "button"
-                      asset: "icons/wifi.png"
+                      asset: "icons/trash.png"
                       text: "Forget"
                       layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
+                      style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "section"}
                       a11y: {label: "Forget"}
                       events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
                       id: "wifi_forget"
+                      enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
                       extensions:
                         smoothie:font-size: 21
                         smoothie:icon-size: 30
@@ -426,8 +516,17 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - {kind: "text", id: "wifi_ssid_text", text: "Network: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Network: \", network.ssid ?? \"-\")"}}
-                    - {kind: "text", id: "wifi_ip_text", text: "IP address: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"IP address: \", network.ip ?? \"-\")"}}
+                    -
+                      kind: "text"
+                      id: "wifi_ssid_text"
+                      text: "No active network"
+                      layout: {height: "auto", min_height: 26, shrink: 0}
+                      style: {background: "transparent", foreground: "muted", text_role: "body"}
+                      bindings:
+                        text: >-
+                          network.state == "connected" ? concat("Connected to ",
+                          network.ssid ?? "unknown") : "No active network"
+                    - {kind: "text", id: "wifi_ip_text", text: "No IP address", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "(network.ip ?? \"\") != \"\" ? concat(\"IP address: \", network.ip) : \"No IP address\""}}
                     -
                       kind: "container"
                       children:
@@ -480,16 +579,16 @@ variants:
                         -
                           kind: "text"
                           id: "wifi_internet_text"
-                          text: "Internet: unknown"
+                          text: "Internet · not checked"
                           layout: {height: "auto", min_height: 26, shrink: 0, grow: 1, basis: 0}
                           style: {background: "transparent", foreground: "muted", text_role: "body"}
                           bindings:
                             text: >-
                               (network.internet ?? "unknown") == "online" ?
-                              "Internet: online" : (network.internet ??
-                              "unknown") == "checking" ? "Internet: checking..."
+                              "Internet · online" : (network.internet ??
+                              "unknown") == "checking" ? "Internet · checking…"
                               : (network.internet ?? "unknown") == "offline" ?
-                              "Internet: offline" : "Internet: unknown"
+                              "Internet · offline" : "Internet · not checked"
                       layout: {direction: "row", align: "center", gap: 12, shrink: 0}
                       style: {background: "transparent"}
                       id: "wifi_internet_row"
@@ -603,17 +702,40 @@ variants:
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
                       (network.state ?? "") == "disconnected" ? "Disconnected" :
-                      (network.state ?? "") == "no_credentials" ? "No network
-                      chosen" : (network.state ?? "") == "off" ? "Radio off" :
-                      "Status unknown"
+                      (network.state ?? "") == "no_credentials" ?
+                      ((settings.wifi.ssid ?? "") == "" ? "No network chosen" :
+                      "Password required") : (network.state ?? "") == "off" ?
+                      "Radio off" : "Status unknown"
               layout: {direction: "row", align: "center", gap: 6, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_state_row"
             -
+              kind: "text"
+              id: "wifi_selected"
+              text: "No network chosen"
+              layout: {height: "auto", min_height: 16, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              bindings: {text: "concat(\"Selected · \", settings.wifi.ssid ?? \"\")"}
+              visible_when: >-
+                (settings.wifi.ssid ?? "") != "" && (network.state !=
+                "connected" || network.ssid != settings.wifi.ssid)
+              wrap: "word"
+            -
               kind: "container"
               children:
                 - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
-                - {kind: "button", asset: "icons/scan.png", text: "Scan", layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
+                -
+                  kind: "button"
+                  asset: "icons/scan.png"
+                  text: "Scan"
+                  layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Scan"}
+                  events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}
+                  id: "wifi_scan"
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
               layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
               style: {background: "transparent"}
               id: "wifi_action_row"
@@ -651,24 +773,88 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "button", asset: "icons/wifi.png", text: "Connect", layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Connect"}, events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}, id: "wifi_connect"}
-                - {kind: "button", asset: "icons/wifi.png", text: "Disconnect", layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Disconnect"}, events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}, id: "wifi_disconnect"}
+                -
+                  kind: "button"
+                  asset: "icons/wifi.png"
+                  text: "Connect"
+                  layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}
+                  style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "label"}
+                  a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
+                  events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
+                  id: "wifi_connect"
+                  enabled_when: >-
+                    (settings.wifi.enabled ?? true) && (settings.wifi.ssid ??
+                    "") != "" && network.state != "connecting"
+                  bindings:
+                    text: >-
+                      network.state == "connected" && network.ssid ==
+                      settings.wifi.ssid ? "Reconnect" : "Connect"
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  asset: "icons/plug-x.png"
+                  text: "Disconnect"
+                  layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}
+                  style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Disconnect"}
+                  events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
+                  id: "wifi_disconnect"
+                  enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
               layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
               style: {background: "transparent"}
               id: "wifi_connection_row"
             -
               kind: "container"
               children:
-                - {kind: "button", asset: "icons/wifi.png", text: "Test Wi-Fi", layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Test Wi-Fi"}, events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}, id: "wifi_test"}
-                - {kind: "button", asset: "icons/wifi.png", text: "Forget", layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Forget"}, events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}, id: "wifi_forget"}
+                -
+                  kind: "button"
+                  asset: "icons/activity.png"
+                  text: "Test Wi-Fi"
+                  layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Test Wi-Fi"}
+                  events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
+                  id: "wifi_test"
+                  bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
+                  enabled_when: "(live.ip_test ?? \"\") != \"checking\""
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  asset: "icons/trash.png"
+                  text: "Forget"
+                  layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}
+                  style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Forget"}
+                  events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+                  id: "wifi_forget"
+                  enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
               layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
               style: {background: "transparent"}
               id: "wifi_test_row"
             -
               kind: "container"
               children:
-                - {kind: "text", id: "wifi_ssid_text", text: "Network: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Network: \", network.ssid ?? \"-\")"}}
-                - {kind: "text", id: "wifi_ip_text", text: "IP address: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"IP address: \", network.ip ?? \"-\")"}}
+                -
+                  kind: "text"
+                  id: "wifi_ssid_text"
+                  text: "No active network"
+                  layout: {height: "auto", min_height: 16, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "caption"}
+                  bindings:
+                    text: >-
+                      network.state == "connected" ? concat("Connected to ",
+                      network.ssid ?? "unknown") : "No active network"
+                - {kind: "text", id: "wifi_ip_text", text: "No IP address", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "(network.ip ?? \"\") != \"\" ? concat(\"IP address: \", network.ip) : \"No IP address\""}}
                 -
                   kind: "container"
                   children:
@@ -721,16 +907,16 @@ variants:
                     -
                       kind: "text"
                       id: "wifi_internet_text"
-                      text: "Internet: unknown"
+                      text: "Internet · not checked"
                       layout: {height: "auto", min_height: 16, shrink: 0, grow: 1, basis: 0}
                       style: {background: "transparent", foreground: "muted", text_role: "caption"}
                       bindings:
                         text: >-
                           (network.internet ?? "unknown") == "online" ?
-                          "Internet: online" : (network.internet ?? "unknown")
-                          == "checking" ? "Internet: checking..." :
+                          "Internet · online" : (network.internet ?? "unknown")
+                          == "checking" ? "Internet · checking…" :
                           (network.internet ?? "unknown") == "offline" ?
-                          "Internet: offline" : "Internet: unknown"
+                          "Internet · offline" : "Internet · not checked"
                   layout: {direction: "row", align: "center", gap: 6, shrink: 0}
                   style: {background: "transparent"}
                   id: "wifi_internet_row"
@@ -766,7 +952,10 @@ variants:
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
               id: "compact-15"
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-14"
@@ -829,12 +1018,24 @@ variants:
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
                       (network.state ?? "") == "disconnected" ? "Disconnected" :
-                      (network.state ?? "") == "no_credentials" ? "No network
-                      chosen" : (network.state ?? "") == "off" ? "Radio off" :
-                      "Status unknown"
+                      (network.state ?? "") == "no_credentials" ?
+                      ((settings.wifi.ssid ?? "") == "" ? "No network chosen" :
+                      "Password required") : (network.state ?? "") == "off" ?
+                      "Radio off" : "Status unknown"
               layout: {direction: "row", align: "center", gap: 6, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_state_row"
+            -
+              kind: "text"
+              id: "wifi_selected"
+              text: "No network chosen"
+              layout: {height: "auto", min_height: 16, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              bindings: {text: "concat(\"Selected · \", settings.wifi.ssid ?? \"\")"}
+              visible_when: >-
+                (settings.wifi.ssid ?? "") != "" && (network.state !=
+                "connected" || network.ssid != settings.wifi.ssid)
+              wrap: "word"
             -
               kind: "container"
               children:
@@ -877,24 +1078,76 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "button", asset: "icons/wifi.png", text: "Connect", layout: {height: 40, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Connect"}, events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}, id: "wifi_connect"}
-                - {kind: "button", asset: "icons/wifi.png", text: "Disconnect", layout: {height: 40, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Disconnect"}, events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}, id: "wifi_disconnect"}
+                -
+                  kind: "button"
+                  asset: "icons/wifi.png"
+                  text: "Connect"
+                  layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "label"}
+                  a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
+                  events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
+                  id: "wifi_connect"
+                  enabled_when: >-
+                    (settings.wifi.enabled ?? true) && (settings.wifi.ssid ??
+                    "") != "" && network.state != "connecting"
+                  bindings:
+                    text: >-
+                      network.state == "connected" && network.ssid ==
+                      settings.wifi.ssid ? "Reconnect" : "Connect"
+                -
+                  kind: "button"
+                  asset: "icons/plug-x.png"
+                  text: "Disconnect"
+                  layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Disconnect"}
+                  events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
+                  id: "wifi_disconnect"
+                  enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
               layout: {direction: "row", align: "start", gap: 6, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_connection_row"
             -
               kind: "container"
               children:
-                - {kind: "button", asset: "icons/wifi.png", text: "Test Wi-Fi", layout: {height: 40, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Test Wi-Fi"}, events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}, id: "wifi_test"}
-                - {kind: "button", asset: "icons/wifi.png", text: "Forget", layout: {height: 40, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Forget"}, events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}, id: "wifi_forget"}
+                -
+                  kind: "button"
+                  asset: "icons/activity.png"
+                  text: "Test Wi-Fi"
+                  layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Test Wi-Fi"}
+                  events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
+                  id: "wifi_test"
+                  bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
+                  enabled_when: "(live.ip_test ?? \"\") != \"checking\""
+                -
+                  kind: "button"
+                  asset: "icons/trash.png"
+                  text: "Forget"
+                  layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}
+                  a11y: {label: "Forget"}
+                  events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+                  id: "wifi_forget"
+                  enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
               layout: {direction: "row", align: "start", gap: 6, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_test_row"
             -
               kind: "container"
               children:
-                - {kind: "text", id: "wifi_ssid_text", text: "Network: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Network: \", network.ssid ?? \"-\")"}}
-                - {kind: "text", id: "wifi_ip_text", text: "IP address: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"IP address: \", network.ip ?? \"-\")"}}
+                -
+                  kind: "text"
+                  id: "wifi_ssid_text"
+                  text: "No active network"
+                  layout: {height: "auto", min_height: 16, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "caption"}
+                  bindings:
+                    text: >-
+                      network.state == "connected" ? concat("Connected to ",
+                      network.ssid ?? "unknown") : "No active network"
+                - {kind: "text", id: "wifi_ip_text", text: "No IP address", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "(network.ip ?? \"\") != \"\" ? concat(\"IP address: \", network.ip) : \"No IP address\""}}
                 -
                   kind: "container"
                   children:
@@ -947,16 +1200,16 @@ variants:
                     -
                       kind: "text"
                       id: "wifi_internet_text"
-                      text: "Internet: unknown"
+                      text: "Internet · not checked"
                       layout: {height: "auto", min_height: 16, shrink: 0, grow: 1, basis: 0}
                       style: {background: "transparent", foreground: "muted", text_role: "caption"}
                       bindings:
                         text: >-
                           (network.internet ?? "unknown") == "online" ?
-                          "Internet: online" : (network.internet ?? "unknown")
-                          == "checking" ? "Internet: checking..." :
+                          "Internet · online" : (network.internet ?? "unknown")
+                          == "checking" ? "Internet · checking…" :
                           (network.internet ?? "unknown") == "offline" ?
-                          "Internet: offline" : "Internet: unknown"
+                          "Internet · offline" : "Internet · not checked"
                   layout: {direction: "row", align: "center", gap: 6, shrink: 0}
                   style: {background: "transparent"}
                   id: "wifi_internet_row"
@@ -1055,12 +1308,24 @@ variants:
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
                       (network.state ?? "") == "disconnected" ? "Disconnected" :
-                      (network.state ?? "") == "no_credentials" ? "No network
-                      chosen" : (network.state ?? "") == "off" ? "Radio off" :
-                      "Status unknown"
+                      (network.state ?? "") == "no_credentials" ?
+                      ((settings.wifi.ssid ?? "") == "" ? "No network chosen" :
+                      "Password required") : (network.state ?? "") == "off" ?
+                      "Radio off" : "Status unknown"
               layout: {direction: "row", align: "center", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_state_row"
+            -
+              kind: "text"
+              id: "wifi_selected"
+              text: "No network chosen"
+              layout: {height: "auto", min_height: 14, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "micro"}
+              bindings: {text: "concat(\"Selected · \", settings.wifi.ssid ?? \"\")"}
+              visible_when: >-
+                (settings.wifi.ssid ?? "") != "" && (network.state !=
+                "connected" || network.ssid != settings.wifi.ssid)
+              wrap: "word"
             -
               kind: "container"
               children:
@@ -1119,22 +1384,30 @@ variants:
                   asset: "icons/wifi.png"
                   text: "Connect"
                   layout: {height: 28, shrink: 0, grow: 1, basis: 0}
-                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
-                  a11y: {label: "Connect"}
+                  style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "tiny_button"}
+                  a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
                   events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
                   id: "wifi_connect"
+                  enabled_when: >-
+                    (settings.wifi.enabled ?? true) && (settings.wifi.ssid ??
+                    "") != "" && network.state != "connecting"
+                  bindings:
+                    text: >-
+                      network.state == "connected" && network.ssid ==
+                      settings.wifi.ssid ? "Reconnect" : "Connect"
                   extensions:
                     smoothie:font-size: 11
                     smoothie:icon-size: 14
                 -
                   kind: "button"
-                  asset: "icons/wifi.png"
+                  asset: "icons/plug-x.png"
                   text: "Disconnect"
                   layout: {height: 28, shrink: 0, grow: 1, basis: 0}
-                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "tiny_button"}
                   a11y: {label: "Disconnect"}
                   events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
                   id: "wifi_disconnect"
+                  enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
                   extensions:
                     smoothie:font-size: 11
                     smoothie:icon-size: 14
@@ -1146,25 +1419,28 @@ variants:
               children:
                 -
                   kind: "button"
-                  asset: "icons/wifi.png"
+                  asset: "icons/activity.png"
                   text: "Test Wi-Fi"
                   layout: {height: 28, shrink: 0, grow: 1, basis: 0}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
                   a11y: {label: "Test Wi-Fi"}
                   events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
                   id: "wifi_test"
+                  bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
+                  enabled_when: "(live.ip_test ?? \"\") != \"checking\""
                   extensions:
                     smoothie:font-size: 11
                     smoothie:icon-size: 14
                 -
                   kind: "button"
-                  asset: "icons/wifi.png"
+                  asset: "icons/trash.png"
                   text: "Forget"
                   layout: {height: 28, shrink: 0, grow: 1, basis: 0}
-                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+                  style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "tiny_button"}
                   a11y: {label: "Forget"}
                   events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
                   id: "wifi_forget"
+                  enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
                   extensions:
                     smoothie:font-size: 11
                     smoothie:icon-size: 14
@@ -1174,8 +1450,17 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", id: "wifi_ssid_text", text: "Network: -", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"Network: \", network.ssid ?? \"-\")"}}
-                - {kind: "text", id: "wifi_ip_text", text: "IP address: -", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"IP address: \", network.ip ?? \"-\")"}}
+                -
+                  kind: "text"
+                  id: "wifi_ssid_text"
+                  text: "No active network"
+                  layout: {height: "auto", min_height: 14, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "micro"}
+                  bindings:
+                    text: >-
+                      network.state == "connected" ? concat("Connected to ",
+                      network.ssid ?? "unknown") : "No active network"
+                - {kind: "text", id: "wifi_ip_text", text: "No IP address", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "(network.ip ?? \"\") != \"\" ? concat(\"IP address: \", network.ip) : \"No IP address\""}}
                 -
                   kind: "container"
                   children:
@@ -1228,16 +1513,16 @@ variants:
                     -
                       kind: "text"
                       id: "wifi_internet_text"
-                      text: "Internet: unknown"
+                      text: "Internet · not checked"
                       layout: {height: "auto", min_height: 14, shrink: 0, grow: 1, basis: 0}
                       style: {background: "transparent", foreground: "muted", text_role: "micro"}
                       bindings:
                         text: >-
                           (network.internet ?? "unknown") == "online" ?
-                          "Internet: online" : (network.internet ?? "unknown")
-                          == "checking" ? "Internet: checking..." :
+                          "Internet · online" : (network.internet ?? "unknown")
+                          == "checking" ? "Internet · checking…" :
                           (network.internet ?? "unknown") == "offline" ?
-                          "Internet: offline" : "Internet: unknown"
+                          "Internet · offline" : "Internet · not checked"
                   layout: {direction: "row", align: "center", gap: 4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wifi_internet_row"
@@ -1348,12 +1633,24 @@ variants:
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
                       (network.state ?? "") == "disconnected" ? "Disconnected" :
-                      (network.state ?? "") == "no_credentials" ? "No network
-                      chosen" : (network.state ?? "") == "off" ? "Radio off" :
-                      "Status unknown"
+                      (network.state ?? "") == "no_credentials" ?
+                      ((settings.wifi.ssid ?? "") == "" ? "No network chosen" :
+                      "Password required") : (network.state ?? "") == "off" ?
+                      "Radio off" : "Status unknown"
               layout: {direction: "row", align: "center", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_state_row"
+            -
+              kind: "text"
+              id: "wifi_selected"
+              text: "No network chosen"
+              layout: {height: "auto", min_height: 14, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "micro"}
+              bindings: {text: "concat(\"Selected · \", settings.wifi.ssid ?? \"\")"}
+              visible_when: >-
+                (settings.wifi.ssid ?? "") != "" && (network.state !=
+                "connected" || network.ssid != settings.wifi.ssid)
+              wrap: "word"
             - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 28, shrink: 0, width: {percent: 100}}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
             - {kind: "button", text: "Scan", layout: {height: 28, shrink: 0, width: {percent: 100}}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
             - {kind: "text", id: "wifi_error_text", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "network.error ?? \"\""}, visible_when: "(network.error ?? \"\") != \"\""}
@@ -1381,15 +1678,63 @@ variants:
               a11y: {label: "Password"}
               events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
               secret: true
-            - {kind: "button", text: "Connect", layout: {height: 28, shrink: 0, width: {percent: 100}}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Connect"}, events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}, id: "wifi_connect"}
-            - {kind: "button", text: "Disconnect", layout: {height: 28, shrink: 0, width: {percent: 100}}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Disconnect"}, events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}, id: "wifi_disconnect"}
-            - {kind: "button", text: "Test Wi-Fi", layout: {height: 28, shrink: 0, width: {percent: 100}}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Test Wi-Fi"}, events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}, id: "wifi_test"}
-            - {kind: "button", text: "Forget", layout: {height: 28, shrink: 0, width: {percent: 100}}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Forget"}, events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}, id: "wifi_forget"}
+            -
+              kind: "button"
+              text: "Connect"
+              layout: {height: 28, shrink: 0, width: {percent: 100}}
+              style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
+              events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
+              id: "wifi_connect"
+              enabled_when: >-
+                (settings.wifi.enabled ?? true) && (settings.wifi.ssid ?? "") !=
+                "" && network.state != "connecting"
+              bindings:
+                text: >-
+                  network.state == "connected" && network.ssid ==
+                  settings.wifi.ssid ? "Reconnect" : "Connect"
+            -
+              kind: "button"
+              text: "Disconnect"
+              layout: {height: 28, shrink: 0, width: {percent: 100}}
+              style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Disconnect"}
+              events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
+              id: "wifi_disconnect"
+              enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
+            -
+              kind: "button"
+              text: "Test Wi-Fi"
+              layout: {height: 28, shrink: 0, width: {percent: 100}}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Test Wi-Fi"}
+              events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
+              id: "wifi_test"
+              bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
+              enabled_when: "(live.ip_test ?? \"\") != \"checking\""
+            -
+              kind: "button"
+              text: "Forget"
+              layout: {height: 28, shrink: 0, width: {percent: 100}}
+              style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Forget"}
+              events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+              id: "wifi_forget"
+              enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
             -
               kind: "container"
               children:
-                - {kind: "text", id: "wifi_ssid_text", text: "Network: -", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"Network: \", network.ssid ?? \"-\")"}}
-                - {kind: "text", id: "wifi_ip_text", text: "IP address: -", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "concat(\"IP address: \", network.ip ?? \"-\")"}}
+                -
+                  kind: "text"
+                  id: "wifi_ssid_text"
+                  text: "No active network"
+                  layout: {height: "auto", min_height: 14, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "micro"}
+                  bindings:
+                    text: >-
+                      network.state == "connected" ? concat("Connected to ",
+                      network.ssid ?? "unknown") : "No active network"
+                - {kind: "text", id: "wifi_ip_text", text: "No IP address", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "(network.ip ?? \"\") != \"\" ? concat(\"IP address: \", network.ip) : \"No IP address\""}}
                 -
                   kind: "container"
                   children:
@@ -1442,16 +1787,16 @@ variants:
                     -
                       kind: "text"
                       id: "wifi_internet_text"
-                      text: "Internet: unknown"
+                      text: "Internet · not checked"
                       layout: {height: "auto", min_height: 14, shrink: 0, grow: 1, basis: 0}
                       style: {background: "transparent", foreground: "muted", text_role: "micro"}
                       bindings:
                         text: >-
                           (network.internet ?? "unknown") == "online" ?
-                          "Internet: online" : (network.internet ?? "unknown")
-                          == "checking" ? "Internet: checking..." :
+                          "Internet · online" : (network.internet ?? "unknown")
+                          == "checking" ? "Internet · checking…" :
                           (network.internet ?? "unknown") == "offline" ?
-                          "Internet: offline" : "Internet: unknown"
+                          "Internet · offline" : "Internet · not checked"
                   layout: {direction: "row", align: "center", gap: 4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wifi_internet_row"
@@ -1499,3 +1844,4 @@ parameters: {return_path: {values: ["menu", "history"], default: "menu"}}
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}
+  smoothie-control:simulated-print: true

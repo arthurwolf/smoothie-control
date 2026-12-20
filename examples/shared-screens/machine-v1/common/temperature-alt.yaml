@@ -46,6 +46,7 @@ root:
           max_lines: 3
           overflow: "ellipsis"
           id: "n4"
+          short_text: "Temperature"
       layout:
         direction: "row"
         align: "center"
@@ -79,6 +80,8 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
+          a11y:
+            label: "Hotend"
           events:
             activate:
               -
@@ -91,9 +94,35 @@ root:
             (!((len(machine.devices.hotend) ?? 0) > 1 ||
             (len(machine.devices.heater) ?? 0) > 1)) &&
             (machine.interface_profile.extruder == true)
+          asset: "shared/icons/flame.png"
+          bindings:
+            text: >-
+              (at(machine.temperatures, machine.interface_profile.hotend_output
+              ?? "").validity == "known" && at(machine.temperatures,
+              machine.interface_profile.hotend_output ?? "").unit == "celsius"
+              && at(machine.temperatures,
+              machine.interface_profile.hotend_output ?? "").value != null &&
+              at(machine.targets, machine.interface_profile.hotend_output ??
+              "").validity == "known" && at(machine.targets,
+              machine.interface_profile.hotend_output ?? "").unit == "celsius"
+              && at(machine.targets, machine.interface_profile.hotend_output ??
+              "").value != null) ?? false ? concat("Hotend ",
+              text(at(machine.temperatures,
+              machine.interface_profile.hotend_output ?? "").value), " → ",
+              text(at(machine.targets, machine.interface_profile.hotend_output
+              ?? "").value), " °C") : (at(machine.temperatures,
+              machine.interface_profile.hotend_output ?? "").validity == "known"
+              && at(machine.temperatures,
+              machine.interface_profile.hotend_output ?? "").unit == "celsius"
+              && at(machine.temperatures,
+              machine.interface_profile.hotend_output ?? "").value != null) ??
+              false ? concat("Hotend ", text(at(machine.temperatures,
+              machine.interface_profile.hotend_output ?? "").value), " °C") :
+              (at(machine.temperatures, machine.interface_profile.hotend_output
+              ?? "").validity ?? "") == "stale" ? "Hotend · stale" : "Hotend ·
+              no data"
           id: "n6"
           text_align: "center"
-          asset: "shared/icons/temperature-plus.png"
         -
           kind: "button"
           text: "Heated bed"
@@ -108,6 +137,8 @@ root:
             background: "surface"
             foreground: "foreground"
             radius: 8
+          a11y:
+            label: "Heated bed"
           events:
             activate:
               -
@@ -120,9 +151,33 @@ root:
             (!((len(machine.devices.hotend) ?? 0) > 1 ||
             (len(machine.devices.heater) ?? 0) > 1)) &&
             (machine.interface_profile.heated_bed == true)
+          asset: "shared/icons/bed.png"
+          bindings:
+            text: >-
+              (at(machine.temperatures, machine.interface_profile.bed_output ??
+              "").validity == "known" && at(machine.temperatures,
+              machine.interface_profile.bed_output ?? "").unit == "celsius" &&
+              at(machine.temperatures, machine.interface_profile.bed_output ??
+              "").value != null && at(machine.targets,
+              machine.interface_profile.bed_output ?? "").validity == "known" &&
+              at(machine.targets, machine.interface_profile.bed_output ??
+              "").unit == "celsius" && at(machine.targets,
+              machine.interface_profile.bed_output ?? "").value != null) ??
+              false ? concat("Heated bed ", text(at(machine.temperatures,
+              machine.interface_profile.bed_output ?? "").value), " → ",
+              text(at(machine.targets, machine.interface_profile.bed_output ??
+              "").value), " °C") : (at(machine.temperatures,
+              machine.interface_profile.bed_output ?? "").validity == "known" &&
+              at(machine.temperatures, machine.interface_profile.bed_output ??
+              "").unit == "celsius" && at(machine.temperatures,
+              machine.interface_profile.bed_output ?? "").value != null) ??
+              false ? concat("Heated bed ", text(at(machine.temperatures,
+              machine.interface_profile.bed_output ?? "").value), " °C") :
+              (at(machine.temperatures, machine.interface_profile.bed_output ??
+              "").validity ?? "") == "stale" ? "Heated bed · stale" : "Heated
+              bed · no data"
           id: "n7"
           text_align: "center"
-          asset: "shared/icons/temperature-plus.png"
         -
           kind: "button"
           text: "Heaters"
@@ -257,6 +312,7 @@ variants:
               max_lines: 3
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Temperature"
           layout:
             direction: "row"
             align: "center"
@@ -295,6 +351,8 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
+                  a11y:
+                    label: "Hotend"
                   events:
                     activate:
                       -
@@ -307,12 +365,43 @@ variants:
                     (!((len(machine.devices.hotend) ?? 0) > 1 ||
                     (len(machine.devices.heater) ?? 0) > 1)) &&
                     (machine.interface_profile.extruder == true)
+                  asset: "shared/icons/flame.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").unit ==
+                      "celsius" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").value !=
+                      null && at(machine.targets,
+                      machine.interface_profile.hotend_output ?? "").validity ==
+                      "known" && at(machine.targets,
+                      machine.interface_profile.hotend_output ?? "").unit ==
+                      "celsius" && at(machine.targets,
+                      machine.interface_profile.hotend_output ?? "").value !=
+                      null) ?? false ? concat("Hotend ",
+                      text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").value), " →
+                      ", text(at(machine.targets,
+                      machine.interface_profile.hotend_output ?? "").value), "
+                      °C") : (at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").unit ==
+                      "celsius" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").value !=
+                      null) ?? false ? concat("Hotend ",
+                      text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").value), "
+                      °C") : (at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").validity ??
+                      "") == "stale" ? "Hotend · stale" : "Hotend · no data"
                   id: "n6"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "center"
-                  asset: "shared/icons/temperature-plus.png"
                 -
                   kind: "button"
                   text: "Heated bed"
@@ -328,6 +417,8 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
+                  a11y:
+                    label: "Heated bed"
                   events:
                     activate:
                       -
@@ -340,12 +431,44 @@ variants:
                     (!((len(machine.devices.hotend) ?? 0) > 1 ||
                     (len(machine.devices.heater) ?? 0) > 1)) &&
                     (machine.interface_profile.heated_bed == true)
+                  asset: "shared/icons/bed.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").unit ==
+                      "celsius" && at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").value != null
+                      && at(machine.targets,
+                      machine.interface_profile.bed_output ?? "").validity ==
+                      "known" && at(machine.targets,
+                      machine.interface_profile.bed_output ?? "").unit ==
+                      "celsius" && at(machine.targets,
+                      machine.interface_profile.bed_output ?? "").value != null)
+                      ?? false ? concat("Heated bed ",
+                      text(at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").value), " → ",
+                      text(at(machine.targets,
+                      machine.interface_profile.bed_output ?? "").value), " °C")
+                      : (at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").unit ==
+                      "celsius" && at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").value != null)
+                      ?? false ? concat("Heated bed ",
+                      text(at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").value), " °C")
+                      : (at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").validity ??
+                      "") == "stale" ? "Heated bed · stale" : "Heated bed · no
+                      data"
                   id: "n7"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "center"
-                  asset: "shared/icons/temperature-plus.png"
               style:
                 background: "transparent"
               layout:
@@ -523,6 +646,7 @@ variants:
               max_lines: 3
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Temperature"
           layout:
             direction: "row"
             align: "center"
@@ -556,6 +680,8 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
+              a11y:
+                label: "Hotend"
               events:
                 activate:
                   -
@@ -568,9 +694,37 @@ variants:
                 (!((len(machine.devices.hotend) ?? 0) > 1 ||
                 (len(machine.devices.heater) ?? 0) > 1)) &&
                 (machine.interface_profile.extruder == true)
+              asset: "shared/icons/flame.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value != null
+                  && at(machine.targets, machine.interface_profile.hotend_output
+                  ?? "").validity == "known" && at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").value != null)
+                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value), " → ",
+                  text(at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").value), " °C")
+                  : (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value != null)
+                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value), " °C")
+                  : (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ?? "")
+                  == "stale" ? "Hotend · stale" : "Hotend · no data"
               id: "n6"
               text_align: "center"
-              asset: "shared/icons/temperature-plus.png"
             -
               kind: "button"
               text: "Heated bed"
@@ -585,6 +739,8 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
+              a11y:
+                label: "Heated bed"
               events:
                 activate:
                   -
@@ -597,9 +753,35 @@ variants:
                 (!((len(machine.devices.hotend) ?? 0) > 1 ||
                 (len(machine.devices.heater) ?? 0) > 1)) &&
                 (machine.interface_profile.heated_bed == true)
+              asset: "shared/icons/bed.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures, machine.interface_profile.bed_output
+                  ?? "").validity == "known" && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value != null &&
+                  at(machine.targets, machine.interface_profile.bed_output ??
+                  "").validity == "known" && at(machine.targets,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.targets, machine.interface_profile.bed_output ??
+                  "").value != null) ?? false ? concat("Heated bed ",
+                  text(at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value), " → ",
+                  text(at(machine.targets, machine.interface_profile.bed_output
+                  ?? "").value), " °C") : (at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value != null) ??
+                  false ? concat("Heated bed ", text(at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value), " °C") :
+                  (at(machine.temperatures, machine.interface_profile.bed_output
+                  ?? "").validity ?? "") == "stale" ? "Heated bed · stale" :
+                  "Heated bed · no data"
               id: "n7"
               text_align: "center"
-              asset: "shared/icons/temperature-plus.png"
             -
               kind: "button"
               text: "Heaters"
@@ -721,7 +903,7 @@ variants:
               id: "n3"
             -
               kind: "text"
-              text: "Temperature controls"
+              text: "Temperature"
               wrap: "word"
               layout:
                 height: "auto"
@@ -734,6 +916,7 @@ variants:
               max_lines: 2
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Temperature"
           layout:
             direction: "row"
             align: "center"
@@ -762,6 +945,8 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
+              a11y:
+                label: "Hotend"
               events:
                 activate:
                   -
@@ -774,12 +959,40 @@ variants:
                 (!((len(machine.devices.hotend) ?? 0) > 1 ||
                 (len(machine.devices.heater) ?? 0) > 1)) &&
                 (machine.interface_profile.extruder == true)
+              asset: "shared/icons/flame.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value != null
+                  && at(machine.targets, machine.interface_profile.hotend_output
+                  ?? "").validity == "known" && at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").value != null)
+                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value), " → ",
+                  text(at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").value), " °C")
+                  : (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value != null)
+                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value), " °C")
+                  : (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ?? "")
+                  == "stale" ? "Hotend · stale" : "Hotend · no data"
               id: "n6"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "center"
-              asset: "shared/icons/temperature-plus.png"
             -
               kind: "button"
               text: "Heated bed"
@@ -794,6 +1007,8 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
+              a11y:
+                label: "Heated bed"
               events:
                 activate:
                   -
@@ -806,12 +1021,38 @@ variants:
                 (!((len(machine.devices.hotend) ?? 0) > 1 ||
                 (len(machine.devices.heater) ?? 0) > 1)) &&
                 (machine.interface_profile.heated_bed == true)
+              asset: "shared/icons/bed.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures, machine.interface_profile.bed_output
+                  ?? "").validity == "known" && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value != null &&
+                  at(machine.targets, machine.interface_profile.bed_output ??
+                  "").validity == "known" && at(machine.targets,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.targets, machine.interface_profile.bed_output ??
+                  "").value != null) ?? false ? concat("Heated bed ",
+                  text(at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value), " → ",
+                  text(at(machine.targets, machine.interface_profile.bed_output
+                  ?? "").value), " °C") : (at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value != null) ??
+                  false ? concat("Heated bed ", text(at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value), " °C") :
+                  (at(machine.temperatures, machine.interface_profile.bed_output
+                  ?? "").validity ?? "") == "stale" ? "Heated bed · stale" :
+                  "Heated bed · no data"
               id: "n7"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "center"
-              asset: "shared/icons/temperature-plus.png"
             -
               kind: "button"
               text: "Heaters"
@@ -941,6 +1182,7 @@ variants:
               max_lines: 2
               overflow: "ellipsis"
               id: "n4"
+              short_text: "Temperature"
           layout:
             direction: "row"
             align: "center"
@@ -974,6 +1216,8 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
+              a11y:
+                label: "Hotend"
               events:
                 activate:
                   -
@@ -986,12 +1230,40 @@ variants:
                 (!((len(machine.devices.hotend) ?? 0) > 1 ||
                 (len(machine.devices.heater) ?? 0) > 1)) &&
                 (machine.interface_profile.extruder == true)
+              asset: "shared/icons/flame.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value != null
+                  && at(machine.targets, machine.interface_profile.hotend_output
+                  ?? "").validity == "known" && at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").value != null)
+                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value), " → ",
+                  text(at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").value), " °C")
+                  : (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value != null)
+                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value), " °C")
+                  : (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ?? "")
+                  == "stale" ? "Hotend · stale" : "Hotend · no data"
               id: "n6"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "center"
-              asset: "shared/icons/temperature-plus.png"
             -
               kind: "button"
               text: "Heated bed"
@@ -1006,6 +1278,8 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
+              a11y:
+                label: "Heated bed"
               events:
                 activate:
                   -
@@ -1018,12 +1292,38 @@ variants:
                 (!((len(machine.devices.hotend) ?? 0) > 1 ||
                 (len(machine.devices.heater) ?? 0) > 1)) &&
                 (machine.interface_profile.heated_bed == true)
+              asset: "shared/icons/bed.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures, machine.interface_profile.bed_output
+                  ?? "").validity == "known" && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value != null &&
+                  at(machine.targets, machine.interface_profile.bed_output ??
+                  "").validity == "known" && at(machine.targets,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.targets, machine.interface_profile.bed_output ??
+                  "").value != null) ?? false ? concat("Heated bed ",
+                  text(at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value), " → ",
+                  text(at(machine.targets, machine.interface_profile.bed_output
+                  ?? "").value), " °C") : (at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value != null) ??
+                  false ? concat("Heated bed ", text(at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value), " °C") :
+                  (at(machine.temperatures, machine.interface_profile.bed_output
+                  ?? "").validity ?? "") == "stale" ? "Heated bed · stale" :
+                  "Heated bed · no data"
               id: "n7"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "center"
-              asset: "shared/icons/temperature-plus.png"
             -
               kind: "button"
               text: "Heaters"
@@ -1164,6 +1464,7 @@ variants:
               max_lines: 1
               overflow: "ellipsis"
               id: "n3"
+              short_text: "Temperature"
           layout:
             direction: "row"
             align: "center"
@@ -1196,6 +1497,8 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
+              a11y:
+                label: "Hotend"
               events:
                 activate:
                   -
@@ -1208,12 +1511,40 @@ variants:
                 (!((len(machine.devices.hotend) ?? 0) > 1 ||
                 (len(machine.devices.heater) ?? 0) > 1)) &&
                 (machine.interface_profile.extruder == true)
+              asset: "shared/icons/flame.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value != null
+                  && at(machine.targets, machine.interface_profile.hotend_output
+                  ?? "").validity == "known" && at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").value != null)
+                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value), " → ",
+                  text(at(machine.targets,
+                  machine.interface_profile.hotend_output ?? "").value), " °C")
+                  : (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").unit ==
+                  "celsius" && at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value != null)
+                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").value), " °C")
+                  : (at(machine.temperatures,
+                  machine.interface_profile.hotend_output ?? "").validity ?? "")
+                  == "stale" ? "Hotend · stale" : "Hotend · no data"
               id: "n5"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "center"
-              asset: "shared/icons/temperature-plus.png"
             -
               kind: "button"
               text: "Heated bed"
@@ -1228,6 +1559,8 @@ variants:
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
+              a11y:
+                label: "Heated bed"
               events:
                 activate:
                   -
@@ -1240,12 +1573,38 @@ variants:
                 (!((len(machine.devices.hotend) ?? 0) > 1 ||
                 (len(machine.devices.heater) ?? 0) > 1)) &&
                 (machine.interface_profile.heated_bed == true)
+              asset: "shared/icons/bed.png"
+              bindings:
+                text: >-
+                  (at(machine.temperatures, machine.interface_profile.bed_output
+                  ?? "").validity == "known" && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value != null &&
+                  at(machine.targets, machine.interface_profile.bed_output ??
+                  "").validity == "known" && at(machine.targets,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.targets, machine.interface_profile.bed_output ??
+                  "").value != null) ?? false ? concat("Heated bed ",
+                  text(at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value), " → ",
+                  text(at(machine.targets, machine.interface_profile.bed_output
+                  ?? "").value), " °C") : (at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").validity ==
+                  "known" && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+                  && at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value != null) ??
+                  false ? concat("Heated bed ", text(at(machine.temperatures,
+                  machine.interface_profile.bed_output ?? "").value), " °C") :
+                  (at(machine.temperatures, machine.interface_profile.bed_output
+                  ?? "").validity ?? "") == "stale" ? "Heated bed · stale" :
+                  "Heated bed · no data"
               id: "n6"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               text_align: "center"
-              asset: "shared/icons/temperature-plus.png"
             -
               kind: "button"
               text: "Heaters"
@@ -1377,7 +1736,7 @@ variants:
               id: "n3"
             -
               kind: "text"
-              text: "Temperature controls"
+              text: "Temperature"
               wrap: "none"
               layout:
                 shrink: 0
@@ -1421,6 +1780,8 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
+                  a11y:
+                    label: "Hotend"
                   events:
                     activate:
                       -
@@ -1433,12 +1794,43 @@ variants:
                     (!((len(machine.devices.hotend) ?? 0) > 1 ||
                     (len(machine.devices.heater) ?? 0) > 1)) &&
                     (machine.interface_profile.extruder == true)
+                  asset: "shared/icons/flame.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").unit ==
+                      "celsius" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").value !=
+                      null && at(machine.targets,
+                      machine.interface_profile.hotend_output ?? "").validity ==
+                      "known" && at(machine.targets,
+                      machine.interface_profile.hotend_output ?? "").unit ==
+                      "celsius" && at(machine.targets,
+                      machine.interface_profile.hotend_output ?? "").value !=
+                      null) ?? false ? concat("Hotend ",
+                      text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").value), " →
+                      ", text(at(machine.targets,
+                      machine.interface_profile.hotend_output ?? "").value), "
+                      °C") : (at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").unit ==
+                      "celsius" && at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").value !=
+                      null) ?? false ? concat("Hotend ",
+                      text(at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").value), "
+                      °C") : (at(machine.temperatures,
+                      machine.interface_profile.hotend_output ?? "").validity ??
+                      "") == "stale" ? "Hotend · stale" : "Hotend · no data"
                   id: "n6"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "center"
-                  asset: "shared/icons/temperature-plus.png"
                 -
                   kind: "button"
                   text: "Heated bed"
@@ -1454,6 +1846,8 @@ variants:
                     background: "surface"
                     foreground: "foreground"
                     radius: 8
+                  a11y:
+                    label: "Heated bed"
                   events:
                     activate:
                       -
@@ -1466,12 +1860,44 @@ variants:
                     (!((len(machine.devices.hotend) ?? 0) > 1 ||
                     (len(machine.devices.heater) ?? 0) > 1)) &&
                     (machine.interface_profile.heated_bed == true)
+                  asset: "shared/icons/bed.png"
+                  bindings:
+                    text: >-
+                      (at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").unit ==
+                      "celsius" && at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").value != null
+                      && at(machine.targets,
+                      machine.interface_profile.bed_output ?? "").validity ==
+                      "known" && at(machine.targets,
+                      machine.interface_profile.bed_output ?? "").unit ==
+                      "celsius" && at(machine.targets,
+                      machine.interface_profile.bed_output ?? "").value != null)
+                      ?? false ? concat("Heated bed ",
+                      text(at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").value), " → ",
+                      text(at(machine.targets,
+                      machine.interface_profile.bed_output ?? "").value), " °C")
+                      : (at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").validity ==
+                      "known" && at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").unit ==
+                      "celsius" && at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").value != null)
+                      ?? false ? concat("Heated bed ",
+                      text(at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").value), " °C")
+                      : (at(machine.temperatures,
+                      machine.interface_profile.bed_output ?? "").validity ??
+                      "") == "stale" ? "Heated bed · stale" : "Heated bed · no
+                      data"
                   id: "n7"
                   wrap: "none"
                   max_lines: 1
                   overflow: "ellipsis"
                   text_align: "center"
-                  asset: "shared/icons/temperature-plus.png"
               style:
                 background: "transparent"
               layout:

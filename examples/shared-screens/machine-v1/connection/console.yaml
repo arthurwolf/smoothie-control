@@ -76,13 +76,12 @@ root:
             background: "transparent"
           bindings:
             text: >-
-              (screen.console_context_changed ?? false) ? "Controller access
-              changed. Go back and reopen the console." :
-              machine.capabilities.console == null ? "Console access unknown.
-              Refresh in Diagnostics." : machine.capabilities.console == false ?
-              "Console access is disabled for this controller." :
-              (screen.console_text ?? "") == "" ? "Enter and commit a command."
-              : "Command not sent."
+              (screen.console_context_changed ?? false) ? "Controller changed ·
+              draft cleared" : (machine.capabilities.console ?? null) == null ?
+              "Console access not reported" : (machine.capabilities.console ??
+              null) == false ? "Console disabled for this controller" :
+              (screen.console_text ?? "") == "" ? "Press Enter to review" :
+              "Ready to send"
           id: "n6"
           text_align: "center"
         -
@@ -122,7 +121,7 @@ root:
             foreground: "foreground"
             radius: 8
           a11y:
-            disabled_reason: "Commit a command and verify console access before sending."
+            disabled_reason: "Finish editing and verify console access before sending."
           events:
             activate:
               -
@@ -135,8 +134,63 @@ root:
             !(screen.console_context_changed ?? false) &&
             machine.capabilities.console == true && (screen.console_text ?? "")
             != ""
+          visible_when: "!(screen.console_context_changed ?? false)"
           id: "n8"
           asset: "shared/icons/check.png"
+        -
+          kind: "button"
+          text: "Reopen console"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/connection/console.yaml"
+                mode: "replace"
+          visible_when: >-
+            (screen.console_context_changed ?? false) &&
+            machine.connection_state == "connected" &&
+            machine.capabilities.console == true
+          id: "n9"
+          text_align: "start"
+          asset: "shared/icons/terminal-2.png"
+        -
+          kind: "button"
+          text: "Check firmware in Connection"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "connection.yaml"
+                mode: "push"
+          visible_when: >-
+            !(capabilities.target_pi ?? false) && (machine.connection_state ??
+            "disconnected") == "connected" && at(machine.capabilities,
+            "query.firmware_identity") == true
+          id: "n10"
+          text_align: "start"
+          asset: "shared/icons/plug-connected.png"
         -
           kind: "button"
           text: "Diagnostics"
@@ -147,7 +201,7 @@ root:
             max_height: 96
             grow: 1
           style:
-            text_role: "compact_title"
+            text_role: "button"
             background: "surface"
             foreground: "foreground"
             radius: 8
@@ -157,8 +211,8 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/diagnostics/overview.yaml"
                 mode: "push"
-          id: "n9"
-          text_align: "center"
+          id: "n11"
+          text_align: "start"
           asset: "shared/icons/stethoscope.png"
       layout:
         gap: 12
@@ -189,7 +243,7 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n12"
+          id: "n13"
           asset: "shared/icons/arrow-left.png"
         -
           kind: "button"
@@ -210,7 +264,7 @@ root:
                 kind: "navigate"
                 target: "shared/machine-v1/common/stop.yaml"
                 mode: "push"
-          id: "n13"
+          id: "n14"
           asset: "shared/icons/player-stop.png"
       layout:
         direction: "row"
@@ -219,7 +273,7 @@ root:
         height: 40
       style:
         background: "transparent"
-      id: "n11"
+      id: "n12"
   layout:
     width:
       percent: 100
@@ -302,13 +356,12 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  (screen.console_context_changed ?? false) ? "Controller access
-                  changed. Go back and reopen the console." :
-                  machine.capabilities.console == null ? "Console access
-                  unknown. Refresh in Diagnostics." :
-                  machine.capabilities.console == false ? "Console access is
-                  disabled for this controller." : (screen.console_text ?? "")
-                  == "" ? "Enter and commit a command." : "Command not sent."
+                  (screen.console_context_changed ?? false) ? "Controller
+                  changed · draft cleared" : (machine.capabilities.console ??
+                  null) == null ? "Console access not reported" :
+                  (machine.capabilities.console ?? null) == false ? "Console
+                  disabled for this controller" : (screen.console_text ?? "") ==
+                  "" ? "Press Enter to review" : "Ready to send"
               id: "n6"
               text_align: "center"
             -
@@ -350,7 +403,7 @@ variants:
                 foreground: "foreground"
                 radius: 11
               a11y:
-                disabled_reason: "Commit a command and verify console access before sending."
+                disabled_reason: "Finish editing and verify console access before sending."
               events:
                 activate:
                   -
@@ -363,8 +416,63 @@ variants:
                 !(screen.console_context_changed ?? false) &&
                 machine.capabilities.console == true && (screen.console_text ??
                 "") != ""
+              visible_when: "!(screen.console_context_changed ?? false)"
               id: "n8"
               asset: "shared/icons/check.png"
+            -
+              kind: "button"
+              text: "Reopen console"
+              layout:
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 104
+                grow: 1
+              style:
+                text_role: "medium_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "replace"
+              visible_when: >-
+                (screen.console_context_changed ?? false) &&
+                machine.connection_state == "connected" &&
+                machine.capabilities.console == true
+              id: "n9"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Check firmware in Connection"
+              layout:
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 104
+                grow: 1
+              style:
+                text_role: "medium_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              visible_when: >-
+                !(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true
+              id: "n10"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Diagnostics"
@@ -375,7 +483,7 @@ variants:
                 max_height: 104
                 grow: 1
               style:
-                text_role: "large_label"
+                text_role: "medium_button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 11
@@ -385,8 +493,8 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/diagnostics/overview.yaml"
                     mode: "push"
-              id: "n9"
-              text_align: "center"
+              id: "n11"
+              text_align: "start"
               asset: "shared/icons/stethoscope.png"
           layout:
             gap: 17
@@ -417,7 +525,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n12"
+              id: "n13"
               asset: "shared/icons/arrow-left.png"
             -
               kind: "button"
@@ -438,7 +546,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               asset: "shared/icons/player-stop.png"
           layout:
             direction: "row"
@@ -447,7 +555,7 @@ variants:
             height: 56
           style:
             background: "transparent"
-          id: "n11"
+          id: "n12"
       layout:
         width:
           percent: 100
@@ -523,13 +631,12 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  (screen.console_context_changed ?? false) ? "Controller access
-                  changed. Go back and reopen the console." :
-                  machine.capabilities.console == null ? "Console access
-                  unknown. Refresh in Diagnostics." :
-                  machine.capabilities.console == false ? "Console access is
-                  disabled for this controller." : (screen.console_text ?? "")
-                  == "" ? "Enter and commit a command." : "Command not sent."
+                  (screen.console_context_changed ?? false) ? "Controller
+                  changed · draft cleared" : (machine.capabilities.console ??
+                  null) == null ? "Console access not reported" :
+                  (machine.capabilities.console ?? null) == false ? "Console
+                  disabled for this controller" : (screen.console_text ?? "") ==
+                  "" ? "Press Enter to review" : "Ready to send"
               id: "n6"
               text_align: "center"
             -
@@ -571,7 +678,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                disabled_reason: "Commit a command and verify console access before sending."
+                disabled_reason: "Finish editing and verify console access before sending."
               events:
                 activate:
                   -
@@ -584,6 +691,7 @@ variants:
                 !(screen.console_context_changed ?? false) &&
                 machine.capabilities.console == true && (screen.console_text ??
                 "") != ""
+              visible_when: "!(screen.console_context_changed ?? false)"
               id: "n8"
               wrap: "none"
               max_lines: 1
@@ -591,15 +699,75 @@ variants:
               asset: "shared/icons/check.png"
             -
               kind: "button"
+              text: "Reopen console"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "replace"
+              visible_when: >-
+                (screen.console_context_changed ?? false) &&
+                machine.connection_state == "connected" &&
+                machine.capabilities.console == true
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Check firmware in Connection"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              visible_when: >-
+                !(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true
+              id: "n10"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
+            -
+              kind: "button"
               text: "Diagnostics"
               layout:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 64
+                max_height: 46
                 grow: 1
               style:
-                text_role: "compact_title"
+                text_role: "tiny_button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -609,11 +777,11 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/diagnostics/overview.yaml"
                     mode: "push"
-              id: "n9"
+              id: "n11"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "center"
+              text_align: "start"
               asset: "shared/icons/stethoscope.png"
           layout:
             gap: 8
@@ -643,7 +811,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n12"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -667,7 +835,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -679,7 +847,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n11"
+          id: "n12"
       layout:
         width:
           percent: 100
@@ -746,13 +914,12 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  (screen.console_context_changed ?? false) ? "Controller access
-                  changed. Go back and reopen the console." :
-                  machine.capabilities.console == null ? "Console access
-                  unknown. Refresh in Diagnostics." :
-                  machine.capabilities.console == false ? "Console access is
-                  disabled for this controller." : (screen.console_text ?? "")
-                  == "" ? "Enter and commit a command." : "Command not sent."
+                  (screen.console_context_changed ?? false) ? "Controller
+                  changed · draft cleared" : (machine.capabilities.console ??
+                  null) == null ? "Console access not reported" :
+                  (machine.capabilities.console ?? null) == false ? "Console
+                  disabled for this controller" : (screen.console_text ?? "") ==
+                  "" ? "Press Enter to review" : "Ready to send"
               id: "n6"
               text_align: "center"
             -
@@ -794,7 +961,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                disabled_reason: "Commit a command and verify console access before sending."
+                disabled_reason: "Finish editing and verify console access before sending."
               events:
                 activate:
                   -
@@ -807,6 +974,7 @@ variants:
                 !(screen.console_context_changed ?? false) &&
                 machine.capabilities.console == true && (screen.console_text ??
                 "") != ""
+              visible_when: "!(screen.console_context_changed ?? false)"
               id: "n8"
               wrap: "none"
               max_lines: 1
@@ -814,15 +982,75 @@ variants:
               asset: "shared/icons/check.png"
             -
               kind: "button"
+              text: "Reopen console"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "replace"
+              visible_when: >-
+                (screen.console_context_changed ?? false) &&
+                machine.connection_state == "connected" &&
+                machine.capabilities.console == true
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Check firmware in Connection"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              visible_when: >-
+                !(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true
+              id: "n10"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
+            -
+              kind: "button"
               text: "Diagnostics"
               layout:
                 shrink: 0
                 basis: 28
                 min_height: 28
-                max_height: 104
+                max_height: 60
                 grow: 1
               style:
-                text_role: "caption"
+                text_role: "tiny_button"
                 background: "surface"
                 foreground: "foreground"
                 radius: 8
@@ -832,11 +1060,11 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/diagnostics/overview.yaml"
                     mode: "push"
-              id: "n9"
+              id: "n11"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "center"
+              text_align: "start"
               asset: "shared/icons/stethoscope.png"
           layout:
             gap: 10
@@ -853,7 +1081,7 @@ variants:
               kind: "button"
               text: "Back"
               layout:
-                height: 40
+                height: 28
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -866,7 +1094,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n12"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -875,7 +1103,7 @@ variants:
               kind: "button"
               text: "Stop"
               layout:
-                height: 40
+                height: 28
                 shrink: 0
                 grow: 1
                 basis: 0
@@ -890,7 +1118,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -899,10 +1127,10 @@ variants:
             direction: "row"
             gap: 6
             shrink: 0
-            height: 40
+            height: 28
           style:
             background: "transparent"
-          id: "n11"
+          id: "n12"
       layout:
         width:
           percent: 100
@@ -979,13 +1207,12 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  (screen.console_context_changed ?? false) ? "Controller access
-                  changed. Go back and reopen the console." :
-                  machine.capabilities.console == null ? "Console access
-                  unknown. Refresh in Diagnostics." :
-                  machine.capabilities.console == false ? "Console access is
-                  disabled for this controller." : (screen.console_text ?? "")
-                  == "" ? "Enter and commit a command." : "Command not sent."
+                  (screen.console_context_changed ?? false) ? "Controller
+                  changed · draft cleared" : (machine.capabilities.console ??
+                  null) == null ? "Console access not reported" :
+                  (machine.capabilities.console ?? null) == false ? "Console
+                  disabled for this controller" : (screen.console_text ?? "") ==
+                  "" ? "Press Enter to review" : "Ready to send"
               id: "n5"
               text_align: "center"
             -
@@ -1027,7 +1254,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                disabled_reason: "Commit a command and verify console access before sending."
+                disabled_reason: "Finish editing and verify console access before sending."
               events:
                 activate:
                   -
@@ -1040,6 +1267,7 @@ variants:
                 !(screen.console_context_changed ?? false) &&
                 machine.capabilities.console == true && (screen.console_text ??
                 "") != ""
+              visible_when: "!(screen.console_context_changed ?? false)"
               id: "n7"
               wrap: "none"
               max_lines: 1
@@ -1047,6 +1275,66 @@ variants:
               icon_stack: false
               extensions:
                 smoothie:font-size: 11
+            -
+              kind: "button"
+              text: "Reopen console"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "replace"
+              visible_when: >-
+                (screen.console_context_changed ?? false) &&
+                machine.connection_state == "connected" &&
+                machine.capabilities.console == true
+              id: "n8"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Check firmware in Connection"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              visible_when: >-
+                !(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Diagnostics"
@@ -1067,16 +1355,12 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/diagnostics/overview.yaml"
                     mode: "push"
-              id: "n8"
+              id: "n10"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "center"
+              text_align: "start"
               asset: "shared/icons/stethoscope.png"
-              icon_stack: false
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 16
           layout:
             gap: 4
             grow: 1
@@ -1105,7 +1389,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n11"
+              id: "n12"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1128,7 +1412,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n12"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1139,7 +1423,7 @@ variants:
             height: 18
           style:
             background: "transparent"
-          id: "n10"
+          id: "n11"
       layout:
         width:
           percent: 100
@@ -1220,13 +1504,12 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  (screen.console_context_changed ?? false) ? "Controller access
-                  changed. Go back and reopen the console." :
-                  machine.capabilities.console == null ? "Console access
-                  unknown. Refresh in Diagnostics." :
-                  machine.capabilities.console == false ? "Console access is
-                  disabled for this controller." : (screen.console_text ?? "")
-                  == "" ? "Enter and commit a command." : "Command not sent."
+                  (screen.console_context_changed ?? false) ? "Controller
+                  changed · draft cleared" : (machine.capabilities.console ??
+                  null) == null ? "Console access not reported" :
+                  (machine.capabilities.console ?? null) == false ? "Console
+                  disabled for this controller" : (screen.console_text ?? "") ==
+                  "" ? "Press Enter to review" : "Ready to send"
               id: "n6"
               text_align: "center"
             -
@@ -1268,7 +1551,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                disabled_reason: "Commit a command and verify console access before sending."
+                disabled_reason: "Finish editing and verify console access before sending."
               events:
                 activate:
                   -
@@ -1281,12 +1564,73 @@ variants:
                 !(screen.console_context_changed ?? false) &&
                 machine.capabilities.console == true && (screen.console_text ??
                 "") != ""
+              visible_when: "!(screen.console_context_changed ?? false)"
               id: "n8"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               asset: "shared/icons/check.png"
               icon_stack: false
+            -
+              kind: "button"
+              text: "Reopen console"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "replace"
+              visible_when: >-
+                (screen.console_context_changed ?? false) &&
+                machine.connection_state == "connected" &&
+                machine.capabilities.console == true
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Check firmware in Connection"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              visible_when: >-
+                !(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true
+              id: "n10"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Diagnostics"
@@ -1307,13 +1651,12 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/diagnostics/overview.yaml"
                     mode: "push"
-              id: "n9"
+              id: "n11"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "center"
+              text_align: "start"
               asset: "shared/icons/stethoscope.png"
-              icon_stack: false
           layout:
             gap: 4
             grow: 1
@@ -1342,7 +1685,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n12"
+              id: "n13"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1366,7 +1709,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
@@ -1378,7 +1721,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n11"
+          id: "n12"
       layout:
         width:
           percent: 100
@@ -1455,13 +1798,12 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  (screen.console_context_changed ?? false) ? "Controller access
-                  changed. Go back and reopen the console." :
-                  machine.capabilities.console == null ? "Console access
-                  unknown. Refresh in Diagnostics." :
-                  machine.capabilities.console == false ? "Console access is
-                  disabled for this controller." : (screen.console_text ?? "")
-                  == "" ? "Enter and commit a command." : "Command not sent."
+                  (screen.console_context_changed ?? false) ? "Controller
+                  changed · draft cleared" : (machine.capabilities.console ??
+                  null) == null ? "Console access not reported" :
+                  (machine.capabilities.console ?? null) == false ? "Console
+                  disabled for this controller" : (screen.console_text ?? "") ==
+                  "" ? "Press Enter to review" : "Ready to send"
               id: "n6"
               text_align: "center"
             -
@@ -1503,7 +1845,7 @@ variants:
                 foreground: "foreground"
                 radius: 8
               a11y:
-                disabled_reason: "Commit a command and verify console access before sending."
+                disabled_reason: "Finish editing and verify console access before sending."
               events:
                 activate:
                   -
@@ -1516,12 +1858,73 @@ variants:
                 !(screen.console_context_changed ?? false) &&
                 machine.capabilities.console == true && (screen.console_text ??
                 "") != ""
+              visible_when: "!(screen.console_context_changed ?? false)"
               id: "n8"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
               asset: "shared/icons/check.png"
               icon_stack: false
+            -
+              kind: "button"
+              text: "Reopen console"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "replace"
+              visible_when: >-
+                (screen.console_context_changed ?? false) &&
+                machine.connection_state == "connected" &&
+                machine.capabilities.console == true
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Check firmware in Connection"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              visible_when: >-
+                !(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true
+              id: "n10"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
             -
               kind: "button"
               text: "Diagnostics"
@@ -1542,13 +1945,12 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/diagnostics/overview.yaml"
                     mode: "push"
-              id: "n9"
+              id: "n11"
               wrap: "none"
               max_lines: 1
               overflow: "ellipsis"
-              text_align: "center"
+              text_align: "start"
               asset: "shared/icons/stethoscope.png"
-              icon_stack: false
           layout:
             gap: 4
             grow: 1
@@ -1575,7 +1977,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n12"
+              id: "n13"
               asset: "shared/icons/arrow-left.png"
               icon_stack: true
               wrap: "none"
@@ -1597,7 +1999,7 @@ variants:
                     kind: "navigate"
                     target: "shared/machine-v1/common/stop.yaml"
                     mode: "push"
-              id: "n13"
+              id: "n14"
               asset: "shared/icons/player-stop.png"
               icon_stack: true
               wrap: "none"
@@ -1607,7 +2009,7 @@ variants:
             gap: 6
           style:
             background: "transparent"
-          id: "n11"
+          id: "n12"
       layout:
         direction: "row"
         width:

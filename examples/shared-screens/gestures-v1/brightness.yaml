@@ -19,19 +19,21 @@ root:
       kind: container
       layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
       children:
-        - {id: brightness_title, kind: text, text: Brightness percent}
-        - id: brightness_value
-          kind: number_input
+        - kind: "slider"
+          id: "brightness_value"
+          label: "Brightness"
+          unit: "%"
+          size: "medium"
+          variant: "tonal"
           min: 5
           max: 100
           step: 5
-          layout: {height: 48, shrink: 0}
-          bindings: {value: 'settings.display.brightness ?? 80'}
-          a11y: {label: Brightness percent}
-          events:
-            change: [{kind: set_setting, key: display.brightness, value_expr: screen.draft_brightness_value}]
+          bind: "range_brightness_value"
+          bindings: {"value": "(screen.preview_brightness ?? false) ? screen.range_brightness_value : (settings.display.brightness ?? 80)"}
+          events: {"change": [{"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": true}], "commit": [{"kind": "set_setting", "key": "display.brightness", "value_expr": "screen.range_brightness_value"}, {"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": false}]}
     - id: brightness_close
       kind: button
+      style: {background: raised, foreground: foreground, text_role: button}
       text: Back
       layout: {height: 44, shrink: 0}
       events: {activate: [{kind: back}]}
@@ -64,32 +66,18 @@ variants:
             min_height: 0
             overflow: scroll
           children:
-            - id: brightness_title
-              kind: text
-              text: Brightness %
-              layout: {}
-              style:
-                text_role: caption
-              wrap: word
-            - id: brightness_value
-              kind: number_input
+            - kind: "slider"
+              id: "brightness_value"
+              label: "Bright"
+              unit: "%"
+              size: "small"
+              variant: "tonal"
               min: 5
               max: 100
               step: 5
-              layout:
-                height: 28
-                shrink: 0
-              bindings:
-                value: settings.display.brightness ?? 80
-              a11y:
-                label: Brightness percent
-              events:
-                change:
-                  - kind: set_setting
-                    key: display.brightness
-                    value_expr: screen.draft_brightness_value
-              style:
-                text_role: caption
+              bind: "range_brightness_value"
+              bindings: {"value": "(screen.preview_brightness ?? false) ? screen.range_brightness_value : (settings.display.brightness ?? 80)"}
+              events: {"change": [{"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": true}], "commit": [{"kind": "set_setting", "key": "display.brightness", "value_expr": "screen.range_brightness_value"}, {"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": false}]}
         - id: brightness_close
           kind: button
           text: Back

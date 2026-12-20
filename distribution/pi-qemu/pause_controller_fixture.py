@@ -51,7 +51,10 @@ def serve_serial(incoming, send, expect_pause, *, drop_pause_ack=False, idle=Fal
                 response = b"SD printing byte 25/100\nok\n"
         elif command in {b"get status\n", b"?\n"}:
             state = b"Idle" if paused or idle else b"Run"
-            response = b"<" + state + b"|WPos:1,2,3|MPos:1,2,3>\n"
+            if v2_greeting:
+                response = state + b"|WPos:1,2,3|MPos:1,2,3\nok\n"
+            else:
+                response = b"<" + state + b"|WPos:1,2,3|MPos:1,2,3>\n"
         elif command == b"M115\n" and v2_greeting:
             response = b"FIRMWARE_NAME:Smoothieware2, FIRMWARE_VERSION:replay, PROTOCOL_VERSION:1.0\nok\n"
         elif command in replies:
