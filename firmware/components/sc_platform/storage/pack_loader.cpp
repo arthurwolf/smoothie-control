@@ -1,11 +1,11 @@
 // PackLoader (plan Task 4.3): see pack_loader.hpp.
 #include "sc_platform/pack_loader.hpp"
+#include "sc_platform/pack_freshness.hpp"
 #include <mbedtls/sha256.h>
 #include <chrono>
 
 namespace smoothie_control::platform {
 namespace {
-constexpr size_t kMaxPackBytes = 1u << 20;
 constexpr size_t kMaxFormatBytes = 256;
 std::array<uint8_t, 32> sha256_of(const Bytes& bytes) {
     std::array<uint8_t, 32> out{};
@@ -14,9 +14,6 @@ std::array<uint8_t, 32> sha256_of(const Bytes& bytes) {
 }
 uint32_t micros_since(std::chrono::steady_clock::time_point start) {
     return uint32_t(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
-}
-bool same_stamp(const FileStamp& file, const PackStamp& pack) {
-    return file.size == pack.size && file.mtime == pack.mtime;
 }
 CompileDiagnostic diagnostic(const std::string& path, std::string code, std::string message) {
     return CompileDiagnostic{path, 0, 0, std::move(code), std::move(message)};
@@ -63,15 +60,15 @@ bool PackLoader::format_matches(ContentRoot root, uint64_t generation) {
     return true;
 }
 
-bool PackLoader::decode(const Bytes& pack, const PackHeader& header, LoadedContent& out) const {
-    out.header = header;
-    if (header.kind == PackKind::theme) {
+bool PackLoader::decode(const Bytes& pack, PackHeader header, LoadedContent& out) const {
+    out.header = std::move(header);
+    if (out.header.kind == PackKind::theme) {
         auto theme = decode_theme_pack(pack.data(), pack.size(), limits_);
         if (!theme.ok) return false;
         out.theme = std::move(theme.value);
         return true;
     }
-    if (header.kind != PackKind::screen) return false;
+    if (out.header.kind != PackKind::screen) return false;
     auto screen = decode_screen_pack(pack.data(), pack.size(), limits_);
     if (!screen.ok) return false;
     out.screen = std::move(screen.value);
@@ -84,7 +81,7 @@ LoadedContent PackLoader::builtin_screen(const char* below_src, LoadedContent::K
     if (builtin_) {
         if (auto bytes = builtin_(below_src)) {
             auto header = read_pack_header(bytes->data(), bytes->size(), limits_);
-            if (header.ok) decode(*bytes, header.value, out);
+            if (header.ok) decode(*bytes, std::move(header.value), out);
         }
     }
     out.header.source_path = requested;
@@ -137,7 +134,7 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
         LoadedContent out;
         out.kind = LoadedContent::Kind::pack;
         auto header = read_pack_header(bytes->data(), bytes->size(), limits_);
-        if (!header.ok || !decode(*bytes, header.value, out)) {
+        if (!header.ok || !decode(*bytes, std::move(header.value), out)) {
             out = builtin_screen(kCompileErrorScreen, LoadedContent::Kind::compile_error, below);
             out.diagnostics.push_back(diagnostic(below, header.ok ? "pack_invalid" : header.error.code, "Built-in pack does not decode"));
         }
@@ -154,7 +151,7 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
     std::optional<PackHeader> header;
     const auto read_started = std::chrono::steady_clock::now();
     const bool pack_read = (read_ahead_ && read_ahead_->take(pack_path, generation, pack)) ||
-                           store_.read(pack_path, kMaxPackBytes, pack).ok();
+                           store_.read(pack_path, pack_freshness::kMaxPackBytes, pack).ok();
     const uint32_t read_us = micros_since(read_started);
     if (pack_read) {
         auto parsed = read_pack_header(pack.data(), pack.size(), limits_);  // also rejects another compiler ABI
@@ -167,7 +164,7 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
         LoadedContent out;
         out.kind = LoadedContent::Kind::pack;
         const auto decode_started = std::chrono::steady_clock::now();
-        if (decode(pack, *header, out)) {
+        if (decode(pack, std::move(*header), out)) {
             timed(read_us, micros_since(decode_started));
             count(&Counters::bit_hits);
             deliver(std::move(out));
@@ -197,21 +194,20 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
 
     // 4. Stamps of the source and every dependency.
     std::vector<FileStamp> dependency_stamps(header->dependencies.size());
-    bool stamps_equal = !header->pc_stamps && same_stamp(source_stamp, header->source);
+    bool stamps_equal = !header->pc_stamps && pack_freshness::same_stamp(source_stamp, header->source);
     for (size_t i = 0; i < header->dependencies.size(); ++i) {
         if (!store_.stat(source_path(root, header->dependencies[i].path), dependency_stamps[i]).ok()) {
             compile(source, below, std::move(deliver));  // a dependency vanished: the compile reports it
             return;
         }
-        stamps_equal = stamps_equal && same_stamp(dependency_stamps[i], header->dependencies[i].stamp);
+        stamps_equal = stamps_equal && pack_freshness::same_stamp(dependency_stamps[i], header->dependencies[i].stamp);
     }
-    std::vector<uint64_t> dependency_keys;
-    for (const auto& dependency : header->dependencies) dependency_keys.push_back(CheckedSet::key(root, dependency.path));
+    const auto dependency_keys = pack_freshness::dependency_keys(root, *header);
     if (stamps_equal) {
         LoadedContent out;
         out.kind = LoadedContent::Kind::pack;
         const auto decode_started = std::chrono::steady_clock::now();
-        if (decode(pack, *header, out)) {
+        if (decode(pack, std::move(*header), out)) {
             timed(read_us, micros_since(decode_started));
             checked_.mark(root, generation, key, dependency_keys, &ticket);
             count(&Counters::stamp_hits);
@@ -230,10 +226,9 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
     }
     std::vector<Bytes> dependency_bytes(header->dependencies.size());
     std::vector<ContentWriteExpectation> expected{ContentWriteExpectation{source, &source_bytes}};
-    std::vector<PackDependency> restamped_dependencies;
     for (size_t i = 0; i < header->dependencies.size(); ++i) {
         const auto& dependency = header->dependencies[i];
-        if (header->pc_stamps || !same_stamp(dependency_stamps[i], dependency.stamp)) {
+        if (header->pc_stamps || !pack_freshness::same_stamp(dependency_stamps[i], dependency.stamp)) {
             const auto path = source_path(root, dependency.path);
             if (!store_.read(path, limits_.max_document_bytes, dependency_bytes[i]).ok() ||
                 sha256_of(dependency_bytes[i]) != dependency.stamp.sha256) {
@@ -242,24 +237,23 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
             }
             expected.push_back(ContentWriteExpectation{path, &dependency_bytes[i]});
         }
-        restamped_dependencies.push_back(PackDependency{
-            dependency.path, PackStamp{dependency_stamps[i].size, dependency_stamps[i].mtime, dependency.stamp.sha256}});
     }
-    const Bytes restamped = restamp_pack(
-        pack, PackStamp{source_stamp.size, source_stamp.mtime, header->source.sha256}, restamped_dependencies);
+    // Release the original bytes before decoding the replacement.
+    pack = pack_freshness::restamp_verified(pack, *header, source_stamp, dependency_stamps);
+    header.reset();
     LoadedContent out;
     out.kind = LoadedContent::Kind::pack;
-    if (restamped.empty()) {
+    if (pack.empty()) {
         compile(source, below, std::move(deliver));
         return;
     }
-    auto restamped_header = read_pack_header(restamped.data(), restamped.size(), limits_);
-    if (!restamped_header.ok || !decode(restamped, restamped_header.value, out)) {
+    auto restamped_header = read_pack_header(pack.data(), pack.size(), limits_);
+    if (!restamped_header.ok || !decode(pack, std::move(restamped_header.value), out)) {
         compile(source, below, std::move(deliver));
         return;
     }
     // Published only if the files still hold the bytes just hashed; a failed write still opens the screen.
-    if (store_.write_atomic_if(pack_path, restamped, ChangeOrigin::compiler, expected).ok())
+    if (store_.write_atomic_if(pack_path, pack, ChangeOrigin::compiler, expected).ok())
         checked_.mark(root, generation, key, dependency_keys, &ticket);
     else
         count(&Counters::restamp_write_failures);

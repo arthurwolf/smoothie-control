@@ -19,6 +19,79 @@ def write(path, value):
     pending.replace(path)
 
 
+BOOT_ID = Path("/proc/sys/kernel/random/boot_id")
+
+
+def process_start(process):
+    # Field 22 follows a parenthesized process name that can contain spaces.
+    return (process / "stat").read_text().rsplit(")", 1)[1].split()[19]
+
+
+def runner_alive(task):
+    try:
+        owner = json.loads((task / "owner.json").read_text())
+        if owner["boot"] != BOOT_ID.read_text().strip():
+            return False
+        process = Path("/proc") / str(owner["pid"])
+        if "start_ticks" in owner and process_start(process) != owner["start_ticks"]:
+            return False
+        return any(arg.endswith(b"remote_validate.py") for arg in (process / "cmdline").read_bytes().split(b"\0"))
+    except (OSError, KeyError, ValueError, IndexError, TypeError):
+        return False
+
+
+def receipt_exit(log):
+    # The dispatcher publishes this event after verifying the output archive.
+    # Its receipt file can still be incomplete when first visible on disk.
+    if not log.is_file():
+        return None
+    submitted = None
+    with log.open("rb") as stream:
+        for line in stream:
+            if not line.endswith(b"\n"):
+                break
+            try:
+                event = json.loads(line)
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            if not isinstance(event, dict):
+                continue
+            job = event.get("job_id")
+            if not isinstance(job, str) or not job:
+                continue
+            if submitted is None and event.get("type") == "progress":
+                submitted = job
+            if job == submitted and event.get("type") == "receipt" and type(event.get("exit_code")) is int:
+                return event["exit_code"]
+    return None
+
+
+def probe_state(task, mode):
+    state = task / "progress.json"
+    value = json.loads(state.read_text())
+    if value["status"] != "running":
+        return value
+    alive = runner_alive(task)
+    code = receipt_exit(task / "dispatcher.jsonl")
+    if not alive:
+        value = json.loads(state.read_text())
+        if value["status"] != "running":
+            return value
+        if code is None:
+            value.update(status="error", message="ESP32 validation owner unavailable, outcome unknown",
+                         error="Missing or changed process identity without a result")
+            return value
+    if code is not None:
+        # This monitor covers execution. The dispatcher owns subsequent cleanup.
+        value.update(status="error" if code else "done", percent=100,
+                     message=f"ESP32 {mode} receipt exit {code}, dispatcher cleanup unconfirmed",
+                     details="What: Smoothie Control firmware validation\nWhy: Check the requested build or tests"
+                             f"\nNow: Verified receipt exit {code}\nNext: Inspect output and confirm cleanup")
+        if code:
+            value["error"] = f"Remote validation receipt exit {code}"
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("host", "target", "qemu", "emulate", "network"))
@@ -37,7 +110,7 @@ def main():
     parser.add_argument("--emulate-sd-import", action="store_true")
     parser.add_argument("--emulate-scenario", metavar="PATH[:ARGS]", help="emulate only: repository-relative scenario script run after Home (see target_job.py)")
     parser.add_argument("--extra-config", action="append", default=[], metavar="CONFIG_NAME=VALUE", help="Diagnostic Kconfig override appended to a confirmed-profile target build (repeatable)")
-    parser.add_argument("--suite", choices=("all", "sd-select", "content-files", "mtp", "catalogue", "sd-writes", "volume", "target-job", "profiles", "recovery", "rescue-client", "folder-import-client", "folder-import-command", "emulated-sd", "font-import", "font-files", "font-staging", "font-validation", "import-wire", "sd-shell", "http-file", "import-controller", "import-worker-syntax", "browser-catalogue", "boot-trace", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "settings-core", "online", "latency", "interfaces", "debug", "themeprobe"), default="all")
+    parser.add_argument("--suite", choices=("all", "checked-set", "pack-loader", "screen-source", "screen-packs", "compile-service", "background-checker", "sd-select", "content-files", "mtp", "catalogue", "sd-writes", "volume", "target-job", "profiles", "recovery", "rescue-client", "folder-import-client", "folder-import-command", "emulated-sd", "font-import", "font-files", "font-staging", "font-validation", "import-wire", "sd-shell", "http-file", "import-controller", "import-worker-syntax", "browser-catalogue", "boot-trace", "executor", "executor-stress", "interactions", "transport", "display", "inputs", "entry", "settings", "settings-core", "settings-store", "online", "latency", "interfaces", "debug", "themeprobe"), default="all")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","elecrow-crowpanel-advance-50","waveshare-349-bar","waveshare-241-amoled"))
     args = parser.parse_args()
     if args.diagnostic_image_only and (args.mode != "target" or not args.debug_usb or not args.confirmed_board_profile or args.rescue_only):
@@ -85,49 +158,13 @@ def main():
                 "message": "ESP32 validation state is missing; outcome unknown",
                 "error": "Runner has not recorded its boot/process identity or progress"}))
             return
-        value = json.loads(state_file.read_text())
-        if value["status"] == "running":
-            owner = json.loads((task / "owner.json").read_text())
-            process = Path("/proc") / str(owner["pid"])
-            try:
-                command_line = (process / "cmdline").read_bytes().decode(errors="replace")
-            except FileNotFoundError:
-                command_line = ""
-            if Path("/proc/sys/kernel/random/boot_id").read_text().strip() != owner["boot"] or "remote_validate.py" not in command_line:
-                value.update(status="error", message="ESP32 validation process vanished without a result", error="Process identity or boot changed")
-        if value["status"] == "running":
-            # Only Ilium polls this cheap, local structured evidence. The
-            # dispatcher writes its verified receipt before acquiring cleanup.
-            log = task / "dispatcher.jsonl"
-            if log.exists():
-                with log.open() as stream:
-                    for line in stream:
-                        try:
-                            record = json.loads(line)
-                        except json.JSONDecodeError:
-                            continue
-                        if record.get("type") != "progress" or not record.get("job_id"):
-                            continue
-                        receipt_path = Path("/media/arthur/build/ni-build-receipts") / record["job_id"] / "receipt.json"
-                        if receipt_path.exists():
-                            receipt = json.loads(receipt_path.read_text())
-                            code = receipt.get("exit_code")
-                            if isinstance(code, int):
-                                value.update(percent=80, message="ESP32 " + ({"host":"host tests", "target":"target build", "qemu":"SDK QEMU tests", "emulate":"emulated display run", "network":"real network QEMU tests"}[args.mode]) + " finished; dispatcher cleanup pending",
-                                    details="What: Smoothie Control ESP32 validation\nWhy: Qualify authored firmware\nNow: Verified compiler/test receipt exit " + str(code) + "\nNext: Dispatcher must finish owned cleanup\nWatch: Do not interrupt unrelated cleanup-lock owner")
-                                if code:
-                                    value.update(status="error", error="Compiler/test receipt exit " + str(code) + "; dispatcher cleanup still pending")
-                                else:
-                                    # This monitor tracks compiler/test execution.
-                                    # Preserve the live dispatcher and distinguish
-                                    # its cleanup from the verified test outcome.
-                                    value.update(status="done", percent=100)
-                        break
+        value = probe_state(task, args.mode)
         print(json.dumps(value))
         return
     if state_file.exists():
         parser.error("Refuse to overwrite another attempt; use a fresh marked directory")
-    write(task / "owner.json", {"pid": os.getpid(), "boot": Path("/proc/sys/kernel/random/boot_id").read_text().strip()})
+    write(task / "owner.json", {"pid": os.getpid(), "boot": BOOT_ID.read_text().strip(),
+                                "start_ticks": process_start(Path("/proc/self"))})
     subject = {"host":"host regression tests", "target":"ESP-IDF target compilation", "qemu":"SDK execution in QEMU", "emulate":"full app in QEMU with emulated display", "network":"real network QEMU acceptance"}[args.mode]
     value = {"job_id": "smoothie-control-esp32-" + task.name, "status": "running", "percent": 10,
              "message": "ESP32 " + subject + " - remote job submitted (step 1 of 2)",
@@ -195,6 +232,7 @@ def main():
                          "firmware/components/sc_platform/storage/native_compiler_backend.cpp",
                          "firmware/components/sc_platform/storage/pack_loader.cpp",
                          "firmware/components/sc_platform/storage/pack_read_ahead.cpp",
+                         "firmware/components/sc_platform/storage/screen_source.cpp",
                          "firmware/components/sc_platform/storage/background_checker.cpp",
                          "firmware/components/sc_platform/update/system_files.cpp"])  # firmware_update.test.cpp (plan Task 6.7)
     if args.mode == "host" and args.suite in ("all", "settings", "settings-core"):
@@ -246,6 +284,41 @@ def main():
             relative = "firmware/components/sc_platform/include/sc_platform/" + header
             if (source / relative).exists():
                 includes.append(relative)
+    if args.mode == "host" and args.suite == "settings-store":
+        includes = ["firmware/tests/host/run.sh", "firmware/tests/host/include",
+                    "firmware/tests/host/settings_store.test.cpp", "contracts/native/include",
+                    "firmware/components/sc_platform/include", "firmware/components/sc_platform/system/settings_store.cpp"]
+    if args.mode == "host" and args.suite in ("executor", "executor-stress", "transport"):
+        includes = ["firmware/tests/host/run.sh", "firmware/tests/host/include",
+                    "firmware/tests/host/crowpanel_memory_budget.test.py", "firmware/Kconfig.projbuild",
+                    "firmware/sdkconfig.crowpanel-advance-50.defaults", "contracts/native/include",
+                    "firmware/components/sc_platform/include", "firmware/components/sc_platform/system/executor.cpp",
+                    "firmware/components/sc_platform/system/allocation.cpp"]
+        if args.suite == "transport":
+            includes.extend(["firmware/tests/host/transport.test.cpp", "firmware/tools/target_job.py",
+                             "firmware/tools/prepare_host_sdk.py", "firmware/components/sc_platform/transport/transport.cpp",
+                             "firmware/components/sc_platform/transport/endpoint.cpp",
+                             "firmware/components/sc_platform/transport/network.cpp"])
+        else:
+            includes.extend(["firmware/tests/host/executor.test.cpp", "firmware/tests/host/executor_optional.test.cpp"])
+    if args.mode == "host" and args.suite in ("screen-packs", "compile-service", "pack-loader", "screen-source", "background-checker", "checked-set"):
+        # These tests create their own screens. Avoid snapshotting unrelated
+        # demo assets and the generated visual fixture archive.
+        includes = ["firmware/tests/host/run.sh", "firmware/tests/host/include",
+                    "firmware/components/sc_platform/include", "contracts/native/include",
+                    "firmware/components/sc_platform/storage/content_files.cpp"]
+        if args.suite == "screen-packs":
+            includes.extend(["firmware/tests/host/checked_set.test.cpp", "firmware/tests/host/content_files.test.cpp"])
+        if args.suite == "checked-set":
+            includes.append("firmware/tests/host/checked_set.test.cpp")
+        else:
+            includes.extend(["native/core/include", "native/core/src", "themes/light.yaml", "firmware/tests/host/screen_packs.mk",
+                             "firmware/tests/host/content_store_fakes.hpp"])
+            for name in ("compile_service", "pack_loader", "screen_source", "background_checker"):
+                includes.extend([f"firmware/tests/host/{name}.test.cpp",
+                                 f"firmware/components/sc_platform/storage/{name}.cpp"])
+            includes.extend(["firmware/components/sc_platform/storage/native_compiler_backend.cpp",
+                             "firmware/components/sc_platform/storage/pack_read_ahead.cpp"])
     if args.mode == "host" and args.suite == "font-files":
         includes = ["firmware/tests/host/run.sh", "firmware/tests/host/sd_font_files.test.cpp", "firmware/tests/host/include",
                     "firmware/components/sc_platform/include/sc_platform",

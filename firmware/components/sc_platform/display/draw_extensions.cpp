@@ -75,7 +75,15 @@ void Renderer::paint_extended_draw(lv_layer_t* layer,const RenderNode& node,
                 draw.bg_color=color;draw.bg_opa=previous;
                 const lv_area_t bounds{run,y,end,y};lv_draw_rect(layer,&draw,&bounds);
             };
+            // Every subsample fully covers the common interior. Keep fractional edge sampling exact.
+            const double inside=std::ceil(*std::max_element(starts,starts+4));
+            const double until=std::floor(*std::min_element(ends,ends+4));
             for(int x=left;x<=right;++x) {
+                if(x>=inside && x<until) {
+                    if(previous!=opacity){paint(x-1);run=x;previous=opacity;}
+                    x=int(std::min(double(right),until-1));
+                    continue;
+                }
                 double coverage=0;
                 for(unsigned sample=0;sample<4;++sample)
                     coverage+=std::clamp(std::min(double(x+1),ends[sample])-std::max(double(x),starts[sample]),0.0,1.0);
@@ -109,6 +117,7 @@ void Renderer::paint_extended_draw(lv_layer_t* layer,const RenderNode& node,
 // once per presented frame; the painter draws the line where the plan says.
 DrawPlan Renderer::plan_draw(const RenderNode& node,const DrawPrimitive& value,const std::string& theme_id) const {
     DrawPlan plan;
+    plan.color=theme_palette().resolve_text(value.color);
     plan.extent=draw_extent::of(node.bounds.x,node.bounds.y,value);
     if(value.kind!=DrawPrimitive::Kind::text)return plan;
     if(value.text.empty()) {

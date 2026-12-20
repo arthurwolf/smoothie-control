@@ -1,6 +1,7 @@
 // Actual dialog/editor/gesture code; presentation and font measurement are
 // explicit in-memory doubles. No rendering, raster decoding or hardware claim.
 #include "sc_platform/renderer.hpp"
+#include "../../components/sc_platform/display/alarm_overlay.hpp"
 #include "sc_platform/recovery_geometry.hpp"
 #include <iostream>
 #include <tuple>
@@ -14,13 +15,15 @@ Status Board::shutdown(){return {};}
 Status SdSelect::shutdown(){return {};}
 Status Volume::unmount(){return {};}
 Status Renderer::shutdown(){cancel_dialog();cancel_editor();return {};}
-Status Renderer::stage_frame(RenderFrame frame){static lv_obj_t surface;surface_=&surface;staged_frame=frame;frame_=std::move(frame);recovery_visible_=false;return {};}
-Status Renderer::present(RenderFrame frame){return stage_frame(std::move(frame));}
-const lv_font_t* Renderer::font(const std::string&,const std::string&)const{return &lv_font_montserrat_14;}
+Status Renderer::stage_frame(std::shared_ptr<const RenderFrame> frame){static lv_obj_t surface;surface_=&surface;staged_frame=*frame;frame_=std::move(frame);recovery_visible_=false;return {};}
+Status Renderer::present(std::shared_ptr<const RenderFrame> frame){return stage_frame(std::move(frame));}
+bool Renderer::alarm_overlay_visible() const { return frame_ && platform::alarm_overlay_visible(*frame_); }
+namespace sd_fonts {bool loaded(){return false;}}
+const lv_font_t* Renderer::font(const std::string&,const std::string&,double)const{return &lv_font_montserrat_14;}
 Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest& request){const auto lines=1+std::count(request.text.begin(),request.text.end(),'\n');return Result<TextMetrics>::success({double(request.text.size()*7),double(lines*14),11,double(lines),14});}
 Result<AssetMetrics> Renderer::measure_asset(const AssetReference&){return Result<AssetMetrics>::failure(sc_error("test_boundary","Asset measurement is outside this interaction fixture"));}
 }
-struct Fixture {Board board{{}};Volume store{board};AssetCache assets{store,1024};Diagnostics diagnostics;Renderer renderer{board,assets,diagnostics};Fixture(){renderer.present({});}};
+struct Fixture {Board board{{}};Volume store{board};AssetCache assets{store,1024};Diagnostics diagnostics;Renderer renderer{board,assets,diagnostics};Fixture(){renderer.present(RenderFrame{});}};
 InputEvent event(InputEvent::Kind kind){InputEvent result;result.kind=kind;return result;}
 InputEvent key(const std::string& value){auto result=event(InputEvent::Kind::key);result.key=value;result.pressed=true;return result;}
 InputEvent text(const std::string& value,InputEvent::EditMode mode=InputEvent::EditMode::append){auto result=event(InputEvent::Kind::text);result.text=value;result.edit_mode=mode;return result;}
@@ -143,6 +146,31 @@ void modal_draft_can_be_reopened_with_directional_controls(){
     CHECK(f.renderer.dialog_input(event(InputEvent::Kind::activate)));
     CHECK(calls==1);
     CHECK(std::get<std::string>(std::get<JsonValue::Object>(payload.data).at("value").data)=="abc");
+}
+void alarm_yields_dialog_and_editor_input_until_clear(){
+    Fixture f; RenderFrame frame; frame.screen_instance_id=17; frame.focus_id="field";
+    RenderNode field; field.id="field"; field.kind=PrimitiveKind::text_input; field.interaction.enabled=true;
+    field.bounds={0,0,100,50}; field.clip=field.bounds; field.value=JsonValue("old"); frame.nodes.push_back(field);
+    CHECK(f.renderer.present(frame).ok()); unsigned calls=0;
+    CHECK(f.renderer.show_dialog(dialog(),[&](std::string,JsonValue){++calls;}).ok());
+    RenderFrame alarm; alarm.screen_instance_id=frame.screen_instance_id; RenderNode backdrop; backdrop.id="~alarm.backdrop"; alarm.nodes.push_back(backdrop);
+    CHECK(f.renderer.present(alarm).ok()); CHECK(!f.renderer.alarm_overlay_visible());
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::focus_next))); CHECK(calls==0);
+    for (const auto *id : {"~alarm.panel", "~alarm.title", "~alarm.reason", "~alarm.unlock", "~alarm.home"}) {
+        RenderNode node; node.id=id; alarm.nodes.push_back(node);
+    }
+    CHECK(f.renderer.present(alarm).ok()); CHECK(f.renderer.alarm_overlay_visible());
+    CHECK(!f.renderer.dialog_input(event(InputEvent::Kind::activate))); CHECK(calls==0);
+    std::vector<InputEvent> output; auto sink=[&](InputEvent e){output.push_back(std::move(e));};
+    CHECK(!f.renderer.content_input(event(InputEvent::Kind::activate),sink)); CHECK(output.empty());
+    CHECK(f.renderer.present(frame).ok()); CHECK(!f.renderer.alarm_overlay_visible());
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::activate))); CHECK(calls==1);
+    CHECK(f.renderer.content_input(event(InputEvent::Kind::activate),sink));
+    CHECK(f.renderer.content_input(text("new",InputEvent::EditMode::replace),sink));
+    CHECK(f.renderer.present(alarm).ok());
+    CHECK(!f.renderer.content_input(key("Enter"),sink)); CHECK(output.empty());
+    CHECK(f.renderer.present(frame).ok()); CHECK(f.renderer.content_input(key("Enter"),sink));
+    CHECK(output.size()==3); CHECK(output[1].text=="new");
 }
 void native_editor_stages_focus_replace_and_commit(){
     Fixture f;RenderFrame frame;frame.screen_instance_id=17;frame.plugin_session_id=4;frame.focus_id="field";
@@ -387,4 +415,4 @@ void recovery_preserves_long_unicode_diagnostic(){
     CHECK(staged_frame.nodes[0].text->find(std::string(4095,'a')+"\n[message truncated]")!=std::string::npos);
     CHECK(staged_frame.nodes[0].text->find("é")==std::string::npos);
 }
-int main(){modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();modal_touch_keyboard_uses_shared_entry_geometry();overflowing_modal_prompt_is_a_separate_focus_stop();modal_draft_can_be_reopened_with_directional_controls();native_editor_stages_focus_replace_and_commit();entry_scan_mode_types_through_two_levels_and_commits();entry_scan_mode_cancel_stages_nothing();rejected_numeric_draft_reopens_in_scan_modes();entry_grid_mode_types_with_arrows_and_discards_on_back();entry_touch_and_buttons_switch_between_modes();entry_secret_and_charset_limits_hold_in_both_modes();recovery_fits_and_accepts_touch_at_center_of_each_display();recovery_scroll_does_not_activate_a_choice();recovery_button_reader_preserves_choices();recovery_drag_tracks_its_pointer();short_status_uses_space_reserved_for_actions();short_recovery_reads_directions_and_reaches_all_actions();recovery_preserves_long_unicode_diagnostic();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+int main(){alarm_yields_dialog_and_editor_input_until_clear();modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();modal_touch_keyboard_uses_shared_entry_geometry();overflowing_modal_prompt_is_a_separate_focus_stop();modal_draft_can_be_reopened_with_directional_controls();native_editor_stages_focus_replace_and_commit();entry_scan_mode_types_through_two_levels_and_commits();entry_scan_mode_cancel_stages_nothing();rejected_numeric_draft_reopens_in_scan_modes();entry_grid_mode_types_with_arrows_and_discards_on_back();entry_touch_and_buttons_switch_between_modes();entry_secret_and_charset_limits_hold_in_both_modes();recovery_fits_and_accepts_touch_at_center_of_each_display();recovery_scroll_does_not_activate_a_choice();recovery_button_reader_preserves_choices();recovery_drag_tracks_its_pointer();short_status_uses_space_reserved_for_actions();short_recovery_reads_directions_and_reaches_all_actions();recovery_preserves_long_unicode_diagnostic();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

@@ -6,7 +6,7 @@ mkdir -p host-output
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 host-output/debug-protocol
 
 /usr/bin/g++ -std=c++17 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=address,undefined -g -DCONFIG_SC_DEBUG_USB=1 -DCONFIG_SC_USB_COMPOSITE=1 -Ifirmware/tests/host/debug_restart_fakes -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/debug_restart.test.cpp firmware/components/sc_platform/system/debug.cpp -o host-output/debug-restart
-for scenario in storage maintenance-on maintenance-off rescue download maintenance-error download-error partial disconnected disconnected-complete missed-disconnect partial-missed-disconnect zero-missed-disconnect completed-missed-disconnect; do
+for scenario in storage normal normal-error maintenance-on maintenance-off rescue download maintenance-error download-error partial disconnected disconnected-complete missed-disconnect partial-missed-disconnect zero-missed-disconnect completed-missed-disconnect; do
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 host-output/debug-restart "$scenario"
 done
 

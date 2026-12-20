@@ -1,6 +1,7 @@
 // Production panel initialization, flush, present and shutdown. LVGL drawing,
 // LCD/board devices, asset lookup and font measurement are explicit doubles.
 #include "sc_platform/renderer.hpp"
+#include "sc_platform/asset_retry.hpp"
 #include "sc_platform/recovery_geometry.hpp"
 #if defined(SC_TEST_DIRECT_CAPTURE)
 #include "sc_platform/debug_protocol.hpp"
@@ -35,13 +36,16 @@ Status Board::backlight(bool){return {};}
 Status Board::pulse_alt_lcd_reset(){return {};}
 Status SdSelect::shutdown(){return {};}
 Status Volume::unmount(){return {};}
-std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference&){return {};}
+static std::shared_ptr<AssetCache::Entry> available_image;
+std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference&){return available_image;}
 void Renderer::draw(lv_event_t*){}
-const lv_font_t* Renderer::font(const std::string&,const std::string&)const{return &lv_font_montserrat_14;}
+namespace sd_fonts {bool loaded(){return false;}}
+const lv_font_t* Renderer::font(const std::string&,const std::string&,double)const{return &lv_font_montserrat_14;}
 Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest& request){return Result<TextMetrics>::success({double(request.text.size()*7),14,11,std::nullopt,std::nullopt});}
 Result<AssetMetrics> Renderer::measure_asset(const AssetReference&){return Result<AssetMetrics>::failure(sc_error("test_boundary","No image decoding in panel fixture"));}
 // Planning measures text with LVGL; the fixture paints nothing, so every node plans no ink and bands are the engine regions alone.
-void Renderer::plan_frame(){plan_.assign(frame_.nodes.size(),NodePlan{});}
+bool Renderer::plan_current()const{return true;}
+void Renderer::plan_frame(const RenderFrame*){plan_.assign(frame_->nodes.size(),NodePlan{});}
 }
 extern "C" esp_err_t esp_lcd_new_panel_axs15231b(esp_lcd_panel_io_handle_t, const esp_lcd_panel_dev_config_t*, esp_lcd_panel_handle_t* out){*out=reinterpret_cast<void*>(2);return ESP_OK;}
 struct Fixture {
@@ -57,8 +61,11 @@ struct Fixture {
 void completion_returns_dma_ownership_on_ui_turn(){
     Fixture f;CHECK(f.renderer.initialize(8).ok());CHECK(host_live_allocations.load()==f.baseline+2);CHECK(panel_double::config.trans_queue_depth==2);
     uint8_t pixels[]={0x12,0x34,0x56,0x78};f.flush({0,0,1,0},pixels);CHECK(f.renderer.busy());CHECK(pixels[0]==0x34&&pixels[1]==0x12);CHECK(display_double::ready==0);
+    CHECK(f.renderer.completed_spi_bytes()==0);
     panel_double::complete();CHECK(f.renderer.busy());CHECK(display_double::ready==0);f.renderer.tick();CHECK(!f.renderer.busy());CHECK(display_double::ready==1);CHECK(display_double::timer_calls==1);
+    CHECK(f.renderer.completed_spi_bytes()==4);
     panel_double::immediate_completion=true;f.flush({0,0,1,0},pixels);CHECK(f.renderer.busy());display_double::display.wait(&display_double::display);CHECK(!f.renderer.busy());CHECK(display_double::ready==2);
+    CHECK(f.renderer.completed_spi_bytes()==8);
 }
 // The ISR double signals a semaphore: the wait sleeps until the transfer is done and a token left by a UI-turn completion cannot end a later wait early.
 void flush_wait_sleeps_on_the_transfer_semaphore(){
@@ -161,6 +168,7 @@ void strip_buffers_shrink_to_the_available_dma_block(){
 }
 void flush_error_and_bounds_release_lvgl_once(){
     Fixture f;CHECK(f.renderer.initialize(8).ok());uint8_t pixels[2]={1,2};panel_double::draw_error=ESP_FAIL;f.flush({0,0,0,0},pixels);CHECK(!f.renderer.busy());CHECK(display_double::ready==1);CHECK(panel_double::draws==1);
+    CHECK(f.renderer.completed_spi_bytes()==0);
     f.flush({0,0,359,359},pixels);CHECK(!f.renderer.busy());CHECK(display_double::ready==2);CHECK(panel_double::draws==1);f.renderer.tick();CHECK(display_double::ready==2);
 }
 void detach_failure_retains_dma_and_retries_exact_owner(){
@@ -174,7 +182,45 @@ void failed_initialization_and_frame_admission(){
     // Geometry is admitted where the frame is produced (frame_admission.hpp, render_pure.test.cpp); present keeps the node ceiling.
     frame.screen_instance_id=4;frame.nodes.clear();frame.nodes.resize(1025);CHECK(f.renderer.present(frame).code=="resource_limit");CHECK(f.renderer.input_owner(3,{}));
 }
+void late_images_and_retry() {
+    AssetRetry retry;
+    const auto busy=Status::failure("resource_limit","Asset cache pinned capacity");
+    CHECK(retry.retry("a",busy,false,10));
+    CHECK(!retry.retry("a",busy,false,11));
+    CHECK(!retry.allowed("a",5010)&&retry.allowed("a",5011));
+    retry.resolved("a");
+    CHECK(!retry.retry("a",Status::failure("asset_digest_mismatch",""),false,20));
+    CHECK(!retry.allowed("a",900000));
+    retry.clear();
+    CHECK(retry.allowed("a",30));
+    Fixture f;CHECK(f.renderer.initialize(8).ok());
+    RenderFrame frame;frame.screen_instance_id=8;frame.revision=1;frame.viewport.width=frame.viewport.height=360;
+    RenderNode node;node.id="image";node.asset=AssetReference{"demo","a"};node.bounds=node.clip={20,30,40,50};
+    frame.nodes.push_back(node);
+    auto shared=std::make_shared<const RenderFrame>(frame);
+    CHECK(f.renderer.present(shared).ok());
+    available_image=std::make_shared<AssetCache::Entry>();
+    CHECK(f.renderer.present(shared).ok());
+    CHECK(display_double::area_invalidations.size()==1);
+    auto full=display_double::full_invalidations;
+    available_image=std::make_shared<AssetCache::Entry>();
+    ++frame.revision;
+    CHECK(f.renderer.present(frame).ok());
+    CHECK(display_double::full_invalidations==full+1);
+    available_image.reset();
+}
 void partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames(){
+    using dirty_bands::axs15231b_prefix;
+    CHECK(axs15231b_prefix({},172,640).empty());
+    CHECK(axs15231b_prefix({{0,642,10,5},{174,3,7,9}},172,640).empty());
+    int rows=-1;
+    const auto bar=axs15231b_prefix({{42,307.5,20,10},{1,15,12,10}},172,640,&rows);
+    CHECK(rows==13);
+    CHECK(axs15231b_prefix({{10,1,5,8}},172,640,&rows).y2==10 && rows==0);
+    CHECK(axs15231b_prefix({{10,308.9,5,8}},172,640,&rows).y2==318 && rows==306);
+    CHECK(axs15231b_prefix({},172,640,&rows).empty() && rows==0);
+    CHECK(bar.x1==0&&bar.y1==0&&bar.x2==171&&bar.y2==319);
+    CHECK(axs15231b_prefix({{10,638,2,8}},172,640).y2==639);
     Fixture f;CHECK(f.renderer.initialize(8).ok());
     RenderFrame a;a.screen_instance_id=7;a.revision=10;a.viewport.width=a.viewport.height=360;RenderNode node;node.id="test-only";node.bounds={0,0,5,5};node.clip=node.bounds;a.nodes.push_back(node);
     CHECK(f.renderer.present(a).ok());CHECK(display_double::full_invalidations==1&&display_double::area_invalidations.empty()); // nothing painted before: whole surface
@@ -204,6 +250,31 @@ void manufacturer_identity_selects_only_evidenced_tables(){
     {Fixture f("waveshare-original-touch-185");panel_double::identity[1]=0x42;CHECK(f.renderer.initialize(8).code=="display_panel_unknown");CHECK(panel_double::selected_init_count==0);CHECK(f.renderer.shutdown().ok());CHECK(panel_double::io_deletes==1);}
 }
 #if defined(SC_TEST_DIRECT_CAPTURE)
+void keyboard_tracks_touches_without_repainting_until_release(){
+    Fixture f;CHECK(f.renderer.initialize(8).ok());
+    RenderFrame frame;frame.screen_instance_id=8;frame.revision=1;frame.viewport.width=frame.viewport.height=360;
+    CHECK(f.renderer.present(frame).ok());
+    CHECK(f.renderer.show_text_entry({},[](bool,std::string){}).ok());
+    const auto view=f.renderer.entry_view();
+    CHECK(!view.cells.empty());
+    const auto &box=view.cells.front().box;
+    InputEvent event;event.x=box.x+1;event.y=box.y+1;
+    auto send=[&](InputEvent::Kind kind){
+        event.kind=kind;
+        CHECK(f.renderer.entry_input(event,[]{CHECK(false);},[]{CHECK(false);}));
+    };
+    const auto before=display_double::full_invalidations;
+    send(InputEvent::Kind::pointer_down);
+    send(InputEvent::Kind::pointer_cancel);
+    send(InputEvent::Kind::pointer_up);
+    CHECK(f.renderer.entry_->draft().empty());
+    send(InputEvent::Kind::pointer_down);
+    CHECK(display_double::full_invalidations==before);
+    send(InputEvent::Kind::pointer_up);
+    CHECK(f.renderer.entry_->draft()=="1");
+    CHECK(display_double::full_invalidations==before+1);
+    f.renderer.cancel_host_text_entry();
+}
 // A direct-mode dirty rectangle still presents a complete framebuffer. Capture
 // must become available only after that framebuffer's scan-out flip completes.
 void direct_framebuffer_capture_waits_for_presented_frame(){
@@ -262,7 +333,16 @@ void timeout_cancels_unclaimed_flip_without_publishing_capture(){
     f.flush({0,0,1,1},reinterpret_cast<uint8_t*>(pixels.data()));f.renderer.tick();CHECK(f.renderer.busy());
     CHECK(f.renderer.flip_.on_frame());f.renderer.flushes_done_.fetch_add(1);f.renderer.tick();CHECK(!f.renderer.busy());
 }
-int main(){direct_framebuffer_capture_waits_for_presented_frame();timeout_waits_for_claimed_interrupt_completion();timeout_cancels_unclaimed_flip_without_publishing_capture();std::cout<<"direct framebuffer capture passed\n";}
+int main(){ { Fixture f; CHECK(f.renderer.initialize(8).ok()); f.renderer.frame_.reset(); CHECK(!f.renderer.alarm_overlay_visible());
+    RenderFrame normal; CHECK(f.renderer.present(normal).ok());
+    f.renderer.recovery_list({"one", "two"}, [](std::size_t, double){}, []{}, 1, 0);
+    CHECK(f.renderer.recovery_list_.has_value());
+    RenderFrame alarm; for (const auto *id : {"~alarm.backdrop", "~alarm.panel", "~alarm.title", "~alarm.reason", "~alarm.unlock", "~alarm.home"}) {
+        RenderNode node; node.id=id; alarm.nodes.push_back(node);
+    }
+    CHECK(f.renderer.present(alarm).ok()); CHECK(f.renderer.recovery_list_.has_value());
+    CHECK(f.renderer.present(normal).ok()); CHECK(f.renderer.recovery_visible_ && f.renderer.recovery_list_.has_value());
+    CHECK(!f.renderer.present(std::shared_ptr<const RenderFrame>{}).ok()); } keyboard_tracks_touches_without_repainting_until_release();direct_framebuffer_capture_waits_for_presented_frame();timeout_waits_for_claimed_interrupt_completion();timeout_cancels_unclaimed_flip_without_publishing_capture();std::cout<<"direct framebuffer capture passed\n";}
 #else
-int main(){recovery_catalogue_scrolls_and_keeps_back_visible();manufacturer_identity_selects_only_evidenced_tables();flush_wait_sleeps_on_the_transfer_semaphore();flush_completion_wakes_the_registered_task();refresh_request_renders_on_the_next_tick();present_and_recovery_coalesce_until_the_scheduler_tick();strip_buffers_shrink_to_the_available_dma_block();completion_returns_dma_ownership_on_ui_turn();flush_error_and_bounds_release_lvgl_once();detach_failure_retains_dma_and_retries_exact_owner();failed_initialization_and_frame_admission();partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_display\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+int main(){late_images_and_retry();recovery_catalogue_scrolls_and_keeps_back_visible();manufacturer_identity_selects_only_evidenced_tables();flush_wait_sleeps_on_the_transfer_semaphore();flush_completion_wakes_the_registered_task();refresh_request_renders_on_the_next_tick();present_and_recovery_coalesce_until_the_scheduler_tick();strip_buffers_shrink_to_the_available_dma_block();completion_returns_dma_ownership_on_ui_turn();flush_error_and_bounds_release_lvgl_once();detach_failure_retains_dma_and_retries_exact_owner();failed_initialization_and_frame_admission();partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_display\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
 #endif

@@ -158,7 +158,8 @@ class Client:
             if not chunk:
                 raise ConnectionError('serial device disconnected')
             self.pending.extend(chunk)
-            if len(self.pending) > 4096:
+            # Match the supervised client's extended health report budget.
+            if len(self.pending) > (8192 if command == 'info' else 4096):
                 raise RuntimeError('oversized response; reconnect and query hello')
 
 

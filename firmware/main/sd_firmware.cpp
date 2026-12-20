@@ -3,6 +3,7 @@
 // reboot on request. The copy runs on the storage worker so the scheduler and the console keep responding;
 // "fs ota-status" reports progress. The new image still has to confirm itself (SDK rollback) after boot.
 #include "composition.hpp"
+#include "sc_platform/debug.hpp"
 #include "sc_platform/local_firmware_trust.hpp"
 #include "sc_platform/system_files.hpp"
 #include <esp_log.h>
@@ -55,14 +56,15 @@ std::string Application::sd_ota_command(const std::vector<std::string> &request)
         return "OK " + sd_ota_status_ + " fw_state=" + std::to_string(int(state)) +
                (state == FirmwareState::reboot_pending ? " can_reboot=1" : " can_reboot=0");
     }
-    if (args[1] == "reboot" && args.size() == 2) {
-        xTaskCreate([](void *) { vTaskDelay(pdMS_TO_TICKS(500)); esp_restart(); }, "sd_reboot", 2048, nullptr, 5, nullptr);
-        return "OK rebooting";
-    }
-    if (args[1] == "ota-reboot") {
-        if (firmware_.state() != FirmwareState::reboot_pending)
+    if ((args[1] == "reboot" && args.size() == 2) || args[1] == "ota-reboot") {
+        if (args[1] == "ota-reboot" && firmware_.state() != FirmwareState::reboot_pending)
             return "ERR firmware_not_selected";
-        xTaskCreate([](void *) { vTaskDelay(pdMS_TO_TICKS(500)); esp_restart(); }, "sd_ota_reboot", 2048, nullptr, 5, nullptr);
+#if CONFIG_SC_USB_COMPOSITE
+        if (!debug_command_from_web())
+            return debug_schedule_normal_restart() ? "OK rebooting" : "ERR restart_busy";
+#endif
+        if (xTaskCreate([](void *) { vTaskDelay(pdMS_TO_TICKS(500)); esp_restart(); }, "sd_reboot", 2048, nullptr, 5, nullptr) != pdPASS)
+            return "ERR restart_unavailable";
         return "OK rebooting";
     }
     if (args[1] != "ota" || args.size() != 4 || !SdShell::valid_path(args[2]) || args[3].size() != 64 ||

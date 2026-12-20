@@ -18,7 +18,7 @@ int main(){
  std::ifstream input("themes/light.yaml");CHECK(bool(input));std::string theme{std::istreambuf_iterator<char>(input),{}};
  config.theme=require(decode_theme(Bytes(theme.begin(),theme.end()),config.limits));
  auto runtime=require(create_runtime(config));uint64_t now=0;unsigned admitted=0;bool recovery_visible=true;
- auto consume=[&](const std::vector<CoreEffect>& effects){unsigned renders=0;for(const auto& effect:effects)if(auto render=std::get_if<Render>(&effect)){++renders;if(current_screen_owner(render->frame,runtime->get_snapshot())){++admitted;recovery_visible=false;}}return renders;};
+ auto consume=[&](const std::vector<CoreEffect>& effects){unsigned renders=0;for(const auto& effect:effects)if(auto render=std::get_if<Render>(&effect)){++renders;if(current_screen_owner(render->frame(),runtime->get_snapshot())){++admitted;recovery_visible=false;}}return renders;};
  auto send=[&](auto event){return require(runtime->dispatch(CoreEvent{++now,std::move(event)}));};
  // Settings/network roots are published while SD recovery is still pending.
  auto settings=send(HostRootChanged{"settings",JsonValue::Object{{"interfaces",JsonValue::Object{{"count",0.0}}}}, {}});

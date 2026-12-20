@@ -351,7 +351,7 @@ size_t Application::effect_bytes(const Effect &value) {
         [&](const auto &service) {
             std::visit(
                 Visitor{
-                    [&](const Render &e) { bytes = accounting::sum(bytes, accounting::frame(e.frame)); },
+                    [&](const Render &e) { bytes = accounting::sum(bytes, accounting::frame(e.frame())); },
                     [&](const SceneChanged &e) { bytes = accounting::sum(bytes, accounting::screen(e.screen)); },
                     [&](const SnapshotChanged &e) { bytes = accounting::sum(bytes, accounting::snapshot(e.snapshot)); },
                     [&](const WriteBytes &e) { bytes = accounting::sum(bytes, e.bytes.capacity()); },
@@ -1055,6 +1055,7 @@ Status Application::initialize() try {
                                    (!configuration_.controls ? "legacy" :
                                     configuration_.controls_error.ok() ? "explicit" : "rejected");
                                line+=" "+format_boot_health(health);
+                               line += " lcd_spi_bytes=" + std::to_string(renderer_.completed_spi_bytes());
                                if(runtime_){ // current screen id, lets host tools (the navigation walk) avoid settings screens
                                    const auto snapshot=runtime_->get_snapshot();
                                    line+=" screen="+(snapshot.screen_id?*snapshot.screen_id:std::string("none"));
@@ -1096,7 +1097,7 @@ Status Application::initialize() try {
 void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32> screen, std::optional<U32> plugin) {
     if (!runtime_)
         return;
-    if (screen_ai_editor_ && std::holds_alternative<CoreGesture>(e.data)) return;
+    if (screen_ai_editor_ && !renderer_.alarm_overlay_visible() && std::holds_alternative<CoreGesture>(e.data)) return;
     runtime_context_.observe(e);
     runtime_context_.configure(runtime_configuration_);
     std::optional<uint64_t> input_origin; // console request id of the injected input being dispatched
@@ -1119,14 +1120,14 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
                 input_origin = input_origins_.dispatched();
             if (renderer_.dialog_input(input->event))
                 return;
-            if (!renderer_.input_owner(current.screen_instance_id, visible.second))
+            if (!renderer_.alarm_overlay_visible() && !renderer_.input_owner(current.screen_instance_id, visible.second))
                 return;
             const auto owner = renderer_.visible_owner();
             if (renderer_.content_input(input->event, [this, owner](InputEvent input) {
                     event(EditorInput{std::move(input), owner.first, owner.second});
                 }))
                 return;
-            if (input->event.kind==InputEvent::Kind::back && current.stack_depth<=1 && current.screen_id && current.screen_id==interface_entry_screen_) {
+            if (!renderer_.alarm_overlay_visible() && input->event.kind==InputEvent::Kind::back && current.stack_depth<=1 && current.screen_id && current.screen_id==interface_entry_screen_) {
                 interface_chooser();
                 return;
             }
@@ -1247,45 +1248,46 @@ void Application::dispatch(Event value) {
                         runtime_->get_snapshot().interface_id !=
                             std::optional<std::string>{ready.reference.interface_id})
                         return;
-                    const auto identity = ready.reference.interface_id + "\n" + ready.reference.path;
-                    bool asset_available = false;
-                    if (ready.status.ok()) {
-                        std::shared_ptr<AssetCache::Entry> asset;
-                        auto s = assets_.ingest(ready.reference, ready.digest, std::move(ready.bytes), asset);
-                        asset_available = s.ok() && static_cast<bool>(asset);
-                        if (!s.ok()) {
-                            failed_assets_.insert(identity);
-                            trace_asset_failure(ready.reference.path, s.code, ready.frame_revision);
-#if CONFIG_SC_BOARD_EMULATED
-                            ESP_LOGW("sc_assets", "decode rejected: %s (%s); bulk largest=%u", s.code.c_str(),
-                                     s.message.c_str(), unsigned(heap_caps_get_largest_free_block(kBulkCaps)));
-#endif
-                            diagnostic(canonical(s), "asset_decode");
+                    const auto &identity = read_identity;
+                    std::shared_ptr<AssetCache::Entry> asset;
+                    const bool reading = !ready.status.ok();
+                    const auto status = reading ? ready.status :
+                        assets_.ingest(ready.reference, ready.digest, std::move(ready.bytes), asset);
+                    if (asset && status.ok()) {
+                        asset_retry_.resolved(identity);
+                        // Only image nodes consult geometry. Canvas images use explicit dimensions,
+                        // and the placeholder measurement already reports 32 by 32.
+                        if (asset->image.header.w != 32 || asset->image.header.h != 32) {
+                            for (const auto &node : pending_frame_->nodes)
+                                if (node.asset && node.asset->path == ready.reference.path &&
+                                    node.asset->interface_id == ready.reference.interface_id &&
+                                    !node.icon_stack && !(node.kind == PrimitiveKind::button && node.text_rotation))
+                                    pending_asset_metrics_ = true;
                         }
-                    } else {
-                        failed_assets_.insert(identity);
-                        trace_asset_failure(ready.reference.path, ready.status.code, ready.frame_revision);
+                        arriving_assets_.push_back(std::move(asset));
+                        pending_asset_repaint_ = true;
+                    } else if (!status.ok()) {
+                        if (asset_retry_.retry(identity, status, reading, now_ms())) {
+                            inspect_asset(ready.reference, ready.frame_revision);
+                            return;
+                        }
 #if CONFIG_SC_BOARD_EMULATED
-                        ESP_LOGW("sc_assets", "read rejected: %s (%s)", ready.status.code.c_str(), ready.status.message.c_str());
+                        ESP_LOGW("sc_assets", "%s rejected: %s (%s); bulk largest=%u", reading ? "read" : "decode",
+                                 status.code.c_str(), status.message.c_str(), unsigned(heap_caps_get_largest_free_block(kBulkCaps)));
 #endif
-                        diagnostic(canonical(ready.status), "asset_read");
+                        trace_asset_failure(ready.reference.path, status.code, ready.frame_revision);
+                        diagnostic(canonical(status), reading ? "asset_read" : "asset_decode");
                     }
-                    if (pending_asset_count_)
-                        --pending_asset_count_;
-                    // Repaint the still-current frame after each asset admission so its
-                    // icons appear progressively instead of all staying as placeholders
-                    // until the slowest storage read finishes.
-                    if (asset_available && !interface_chooser_visible_ && pending_frame_) {
-                        const auto presented = renderer_.present(*pending_frame_);
-                        if (!presented.ok()) debug_record("frame_failed", 0, ready.frame_revision);
-                    }
+                    if (pending_asset_count_) --pending_asset_count_;
                     if (!pending_asset_count_) {
                         if (!interface_chooser_visible_) {
                             debug_record("frame_scene", pending_frame_->screen_instance_id.value_or(0), pending_frame_->revision);
                             debug_record("frame_assets", 0, pending_frame_->revision);
                         }
+                        paint_arrivals();
                         pending_frame_.reset();
-                        event(CoreEvent{now_ms(), MeasurementsChanged{++measure_generation_}});
+                        if (pending_asset_metrics_) event(CoreEvent{now_ms(), MeasurementsChanged{++measure_generation_}});
+                        pending_asset_metrics_ = false;
                     }
                 },
                 [this](AdminFinished e) {
@@ -1952,7 +1954,7 @@ void Application::route(CoreEffect effect) {
                     enqueue(ScreenEditReady{CoreScreenEditCompleted{e.key,Result<ScreenEditCommit>::success(ScreenEditCommit{e.base_interface_id,e.path,std::move(result.value.bytes),result.value.changed})}});
                 },[fail]{fail(sc_error("resource_limit","Screen edit storage queue allocation failed"));}))fail(sc_error("resource_limit","Screen edit storage queue is full"));
             },
-            [this](Render e) { frame(std::move(e.frame)); },
+            [this](Render e) { frame(std::move(e.shared)); },
             [this](SettingWrite e) { settings_write(e); },
             [this](MachineRequestEffect e) { machine_request(Service::core, e.key, e.intent, {}, &e.origin, e.direct_activation); },
             [this](CorePluginRequest e) { plugin_start(e); },
@@ -2587,6 +2589,8 @@ void Application::interface_chooser(std::size_t selected, const std::string &mes
         return;
     }
     interface_chooser_visible_ = true;
+    paint_arrivals();
+    pending_asset_metrics_ = false;
     pending_frame_.reset();
     pending_asset_count_ = 0;
     selected = std::min(selected, interfaces_.size() - 1);
@@ -2825,7 +2829,7 @@ void Application::interface_loaded(InterfaceLoaded loaded) {
     runtime_configuration_.theme = loaded.theme;
     renderer_.theme_tokens(loaded.theme);
     event(CoreEvent{now_ms(), ThemeChanged{std::move(loaded.theme)}});
-    failed_assets_.clear();
+    asset_retry_.clear();
     event(CoreEvent{now_ms(), CoreStart{loaded.interface_id, entry_screen, package_frame}});
 }
 void Application::boot_attempt_ended(InterfaceBootTrial::Attempt attempt, std::optional<ScError> error) {
@@ -3018,9 +3022,19 @@ void Application::present_recovery_catalogue_warning() {
     });
     if(shown.ok())recovery_catalogue_warning_.reset();
 }
-void Application::frame(RenderFrame next) {
+void Application::paint_arrivals() {
+    if (pending_asset_repaint_ && pending_frame_ && !interface_chooser_visible_) {
+        if (!renderer_.present(pending_frame_).ok()) debug_record("frame_failed", 0, pending_frame_->revision);
+    }
+    pending_asset_repaint_ = false;
+    arriving_assets_.clear();
+}
+void Application::frame(std::shared_ptr<const RenderFrame> shared) {
+    const auto &next = *shared;
     DebugSpan debug_frame("frame");
-    if (interface_chooser_visible_) return;
+    const bool restore_chooser = interface_chooser_visible_ && renderer_.alarm_overlay_visible() &&
+                                 !frame_admission::alarm_overlay(next);
+    if (interface_chooser_visible_ && !frame_admission::alarm_overlay(next) && !restore_chooser) return;
     if (!runtime_) return;
     const auto snapshot = runtime_->get_snapshot();
     if (!frame_admission::current_screen_owner(next, snapshot)) {
@@ -3031,6 +3045,11 @@ void Application::frame(RenderFrame next) {
     if (const auto refused = frame_admission::refusal(next)) {
         debug_record("frame_failed", 0, next.revision);
         diagnostic(sc_error(refused->code, refused->message), "render");
+        return;
+    }
+    if (restore_chooser) {
+        const auto status = renderer_.present(std::move(shared));
+        if (!status.ok()) diagnostic(sc_error(status.code, status.message), "render");
         return;
     }
     debug_record("frame_scene", next.screen_instance_id.value_or(0), next.revision);
@@ -3054,8 +3073,8 @@ void Application::frame(RenderFrame next) {
     auto include = [&](AssetReference reference) {
         // AssetReady records the first failure with its cause. Re-reporting
         // cached failures every frame would evict that evidence from the ring.
-        if (unique.insert(reference.interface_id + "\n" + reference.path).second &&
-            !failed_assets_.count(reference.interface_id + "\n" + reference.path) && !assets_.find(reference))
+        const auto key = reference.interface_id + "\n" + reference.path;
+        if (unique.insert(key).second && asset_retry_.allowed(key, now_ms()) && !assets_.find(reference))
             missing.push_back(std::move(reference));
     };
     renderer_.interface_id(snapshot.interface_id.value_or(""));
@@ -3066,12 +3085,16 @@ void Application::frame(RenderFrame next) {
             if (draw.kind == DrawPrimitive::Kind::image)
                 include({snapshot.interface_id.value_or(""), draw.asset});
     }
+    pending_asset_repaint_ = false;
+    arriving_assets_.clear();
     debug_record("frame_assets", missing.size(), next.revision);
     if (missing.empty()) {
+        if (pending_asset_metrics_) event(CoreEvent{now_ms(), MeasurementsChanged{++measure_generation_}});
+        pending_asset_metrics_ = false;
         pending_frame_.reset();
         pending_asset_count_ = 0;
         const auto revision = next.revision;
-        auto s = renderer_.present(std::move(next));
+        auto s = renderer_.present(std::move(shared));
         if (!s.ok()) {
             debug_record("frame_failed", 0, revision);
             diagnostic(canonical(s), "render");
@@ -3079,14 +3102,17 @@ void Application::frame(RenderFrame next) {
         return;
     }
     if (missing.size() > 64) {
+        pending_frame_.reset();
+        pending_asset_count_ = 0;
+        pending_asset_metrics_ = false;
         diagnostic(sc_error("resource_limit", "Frame asset count"), "render");
-        renderer_.present(std::move(next));
+        renderer_.present(std::move(shared));
         return;
     }
     pending_asset_count_ = missing.size();
-    pending_frame_ = std::move(next);
+    pending_frame_ = std::move(shared);
     // Display the coherent frame with missing-asset fallbacks while loading.
-    const auto presented = renderer_.present(*pending_frame_);
+    const auto presented = renderer_.present(pending_frame_);
     if (!presented.ok()) debug_record("frame_failed", 0, pending_frame_->revision);
     else present_recovery_catalogue_warning();
     for (auto &reference : missing)
@@ -3459,6 +3485,7 @@ void Application::turn() {
         start_pump();
     }
     const auto render_started = esp_timer_get_time();
+    if (pending_asset_repaint_) paint_arrivals();
     renderer_.tick();
     // The first frame of the attempted interface reached the display: the boot attempt succeeded.
     if(boot_trial_.active() && !stopping_ && interface_entry_screen_ && !pending_frame_ && renderer_.frame_flushed() && runtime_){

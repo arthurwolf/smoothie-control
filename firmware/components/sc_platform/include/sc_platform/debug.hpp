@@ -19,6 +19,10 @@ void debug_poll();
 // Runs on the scheduler during debug_poll; providers must not perform blocking I/O.
 // True while the console runs a line submitted by debug_remote_command (the web console).
 bool debug_command_from_web();
+#if CONFIG_SC_USB_COMPOSITE
+// Scheduler only. Wait for the serial reply to drain and detach USB before restarting.
+bool debug_schedule_normal_restart();
+#endif
 void debug_console_extension(std::function<std::string(const std::vector<std::string>&)> provider);
 bool debug_maintenance_mode();
 /** Runs one console command (without the request id, e.g. "fs ls /") on the scheduler turn on behalf of another task
@@ -39,6 +43,7 @@ void debug_storage_status(std::function<std::string()> provider);
 void debug_flush(int,int,int,int,const uint8_t*,bool last,uint64_t revision=0);
 void debug_present();
 void debug_complete();
+const uint16_t *debug_completed_pixels(unsigned width,unsigned height);
 void debug_fail_frame();
 void debug_record(const char*,uint64_t duration=0,uint64_t value=0);
 /** Console request id of the input being admitted right now (0 outside the sink call); lets the sink tag the event it queues. */
@@ -65,6 +70,7 @@ inline void debug_storage_status(std::function<std::string()>){}
 inline void debug_flush(int,int,int,int,const uint8_t*,bool,uint64_t=0){}
 inline void debug_present(){}
 inline void debug_complete(){}
+inline const uint16_t *debug_completed_pixels(unsigned,unsigned){return nullptr;}
 inline void debug_fail_frame(){}
 inline void debug_record(const char*,uint64_t=0,uint64_t=0){}
 struct DebugSpan {explicit DebugSpan(const char*){}};

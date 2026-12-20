@@ -21,7 +21,7 @@ class Shell:
 
     FAST_TIMEOUT = 1.5
     SLOW_TIMEOUT = 30.0
-    IDEMPOTENT = ('ls', 'stat', 'df', 'cat', 'put', 'crc', 'close', 'mkdir')
+    IDEMPOTENT = ('ls', 'stat', 'df', 'cat', 'put', 'crc', 'close', 'mkdir', 'ota-status')
 
     def req(self, text, attempts=30):
         """One request line. A lost reply (the firmware drops a half-received line after a scheduler stall of

@@ -48,6 +48,8 @@ The start-of-text byte resets an interrupted request without executing its prefi
 | `maintenance 1` / `maintenance 0` | Persist maintenance (console only, no panel UI) / normal mode and reboot |
 | `reboot download` | Enter ROM download mode from maintenance |
 
+On SPI displays, `info` includes `lcd_spi_bytes`, a 32-bit unsigned counter of RGB565 pixel bytes acknowledged by the scheduler after LVGL transfers complete. Subtract two readings modulo 2³² within one boot, allowing for at most one wrap. A 172 × 640 full redraw contributes 220,160 bytes. The counter excludes panel initialization, the startup clear, addressing commands, rejected writes, emulation and parallel RGB scan-out. Other redraws during the interval also count. Transfer completion cannot establish what is visible on the panel.
+
 The screenshot client uses `snapshot` followed by `bmp` chunks, with a 900-second total transfer deadline for slower serial links and a separate per-request timeout. BMP offsets/counts are bytes; `pixels` offsets/counts are pixel indices. A new snapshot invalidates the previous generation. `not_ready` means no complete successful raster has been captured, not a black image. `pixels` remains available to compatible readers; the current screenshot client does not automatically fall back to it.
 
 ## Web console, human output, `man` and boot timeline (CrowPanel 5-inch)
@@ -63,7 +65,7 @@ The screenshot client uses `snapshot` followed by `bmp` chunks, with a 900-secon
 
 The display's partial RGB565 transfers also update a PSRAM shadow before wire byte swapping. Capture becomes ready after full pixel coverage and completion of the final transfer. A separate immutable snapshot lets rendering continue during download. Transfer failure invalidates readiness until coverage is rebuilt. The rectangular raster includes pixels outside circular glass.
 
-A capture represents pixels submitted to the LCD, not proof of optical output, orientation, brightness or undamaged glass. Full shadow, snapshot and coverage use five bytes per pixel: a 360 × 360 raster needs 648,000 bytes. Allocation failure advertises `pixels=0` while leaving console/input/trace available. The maximum raster is 1024 × 1024. BMP bytes are generated on demand without a third full framebuffer.
+A capture records pixels submitted to the LCD. It cannot verify optical output, orientation, brightness or undamaged glass. The RGB565 shadow and frozen snapshot use four bytes per pixel together. Coverage adds one bit per pixel, rounded up to whole bytes. A 360 × 360 raster needs 534,600 bytes and the 172 × 640 bar needs 454,080 bytes. On the bar these buffers are allocated together at debug startup. Taking a snapshot copies into the existing frozen buffer. Allocation failure advertises `pixels=0` while leaving console/input/trace available. The maximum raster is 1024 × 1024. BMP bytes are generated on demand without a third full framebuffer.
 
 The timing ring holds up to 256 records when compiled. Record layout is compiler-dependent; trace-disabled target builds reserve one unused record. Records carry monotonic microsecond timestamps, stage names and numeric metadata, not user text, credentials or machine payloads. Old records are overwritten with explicit sequence/loss reporting. Reset or power loss destroys the log.
 

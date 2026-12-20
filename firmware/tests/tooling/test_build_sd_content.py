@@ -51,7 +51,7 @@ class BuildSdContentPacksTest(unittest.TestCase):
                     self.assertEqual((header[:4], header[9]), (b'SCPK', 1), f'{pack}: pc_stamps')
             registry = hashlib.sha256(
                 (ROOT / 'contracts/components/out/component-registry.screg').read_bytes()).hexdigest()
-            self.assertRegex((screens / 'compiled/FORMAT').read_text(), rf'^scpk 1 abi \d+ registry {registry}\n$')
+            self.assertRegex((screens / 'compiled/FORMAT').read_text(), rf'^scpk 5 abi 5 registry {registry}\n$')
             summary = [json.loads(line) for line in output.getvalue().splitlines()]
             self.assertIn(len(sources) * len(targets), [line.get('packs') for line in summary])
 

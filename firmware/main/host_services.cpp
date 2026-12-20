@@ -46,6 +46,7 @@ bool Application::publish_root(const char *root, JsonValue value, std::vector<Se
                 const auto active=runtime_->get_snapshot().interface_id;
                 if(active) catalogue["active"]=*active;
             }
+            if(!loading_interface_.empty()) catalogue["loading"]=loading_interface_;
             if(!interface_selection_error_.empty()) catalogue["error"]=interface_selection_error_;
             (*object)["interfaces"]=std::move(catalogue);
         }
@@ -156,8 +157,15 @@ void Application::settings_write(const SettingWrite &write) {
         interface_selection_error_.clear();
         const auto* family=std::get_if<std::string>(&write.value.data);
         if(!family)rejected.push_back({write.key,"invalid_setting_value"});
+        else if(!loading_interface_.empty())rejected.push_back({write.key,"interface_busy"});
         else {
+            loading_interface_=*family;
+            for(const auto& entry:interfaces_)if(entry.interface_id==*family&&!entry.info.title.empty()){
+                loading_interface_=entry.info.title;
+                break;
+            }
             const auto status=select_interface_owned(key(),*family,true,[this](AdminResult result){
+                loading_interface_.clear();
                 std::vector<SettingRejection> failures;
                 if(!result.result.ok) {
                     interface_selection_error_=result.result.error.message;
@@ -166,6 +174,7 @@ void Application::settings_write(const SettingWrite &write) {
                 if(!publish_root("settings",host_settings_.snapshot(settings_available_),failures))settings_publish_pending_=true;
             },true);
             if(!status.ok()) {
+                loading_interface_.clear();
                 interface_selection_error_="Could not start the interface switch. Try again.";
                 rejected.push_back({write.key,status.code});
             }
@@ -296,6 +305,17 @@ void Application::apply_wifi() {
         std::string ssid, password, hostname;
     } plan{as_bool(host_settings_.get("wifi.enabled")), wifi_paused_, wifi_startup_.pending_scan(), as_text(host_settings_.get("wifi.ssid")),
            as_text(host_settings_.get("wifi.password")), as_text(host_settings_.get("network.hostname"))};
+    // Keep the selected name in settings, but leave the station in scan-only
+    // mode while a known secured network is waiting for its password.
+    if (plan.enabled && !plan.paused && !plan.ssid.empty() && plan.password.empty()) {
+        const auto status = network_.status();
+        for (const auto &entry : status.networks) {
+            if (entry.ssid == plan.ssid && entry.secure) {
+                plan.ssid.clear();
+                break;
+            }
+        }
+    }
     const auto request = key();
     auto op = std::make_shared<Operation>(OperationId{request.session_id, request.request_id}, now_ms() + 60000);
     const auto attempt = wifi_startup_.submitted();

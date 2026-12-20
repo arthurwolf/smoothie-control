@@ -44,6 +44,10 @@ class DebugProtocol {
     }
 public:
     static size_t coverage_bytes(size_t pixels){return pixels/8+(pixels%8!=0);}
+    static size_t capture_bytes(size_t pixels){return 2*sizeof(uint16_t)*pixels+coverage_bytes(pixels);}
+    const uint16_t *completed_pixels(unsigned width,unsigned height) const {
+        return ready_ && width_==width && height_==height ? live_ : nullptr;
+    }
     std::function<bool(const DebugInput&)> input;
     // Optional scheduler-owned capture-memory lease; absent means legacy eager capture.
     std::function<bool(bool)> capture;
@@ -75,6 +79,21 @@ public:
             const auto count=size_t(width_)*height_;
             std::memmove(live_,pixels,count*sizeof(*live_));
             std::memset(seen_,0xff,coverage_bytes(count));covered_=count;
+            return;
+        }
+        // Once every pixel is known, further strips cannot change coverage.
+        // Copy whole rows without rechecking the coverage bit of each pixel.
+        if(covered_==size_t(width_)*height_){
+            auto* dest=live_+size_t(y1)*width_+x1;
+            const auto bytes=size_t(x2-x1+1)*sizeof(*live_);
+            if(x1==0&&unsigned(x2)+1==width_){
+                std::memmove(dest,pixels,bytes*size_t(y2-y1+1));
+            }else{
+                for(int y=y1;y<=y2;++y){
+                    std::memmove(dest+size_t(y-y1)*width_,pixels,bytes);
+                    pixels+=bytes;
+                }
+            }
             return;
         }
         for(int y=y1;y<=y2;++y)for(int x=x1;x<=x2;++x){

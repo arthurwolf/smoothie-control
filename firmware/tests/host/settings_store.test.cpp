@@ -193,7 +193,29 @@ void concurrent_access_is_serialized(){
     writer.join();reader.join();
     SettingsStore final_copy;CHECK(final_copy.load(store.serialize())==0);CHECK(final_copy.get("wifi.ssid")==store.get("wifi.ssid"));
 }
-int main(){reduced_motion_round_trips_without_resetting_brightness();
+void parsed_values_outlive_the_file_and_reject_partial_numbers() {
+    SettingsStore store;
+    std::string config = "display.timeout_s: 25";
+    config.push_back('\0');
+    config += "6\n wifi.ssid: \"Workshop WiFi\" # comment\r\nfuture.label: \"hello world\"\n";
+    CHECK(store.load(config) == 1);
+    config.assign(config.size(), 'x');
+    CHECK(!store.is_explicit("display.timeout_s"));
+    CHECK(store.get("display.timeout_s") == num(0));
+    CHECK(store.get("wifi.ssid") == JsonValue("Workshop WiFi"));
+    CHECK(store.serialize().find("future.label: \"hello world\"") != std::string::npos);
+    for (const auto& spec : SettingsStore::registry()) {
+        SettingsStore copy;
+        bool changed = false;
+        CHECK(copy.set(std::string(spec.key), spec.fallback, changed).ok() && changed);
+        SettingsStore reopened;
+        CHECK(reopened.load(copy.serialize()) == 0);
+        CHECK(reopened.is_explicit(spec.key));
+        CHECK(reopened.get(spec.key) == spec.fallback);
+    }
+}
+int main(){parsed_values_outlive_the_file_and_reject_partial_numbers();
+    reduced_motion_round_trips_without_resetting_brightness();
     input_availability_round_trips_and_rejects_invalid_modes();
     defaults_are_not_written();validation_enforces_type_range_and_length();set_reports_changes_and_marks_explicit();round_trip_keeps_values_and_awkward_text();
     hand_written_files_parse_leniently_and_report_bad_lines();unknown_keys_survive_a_rewrite_within_a_bound();seeds_fill_defaults_only();

@@ -1,5 +1,6 @@
 #include <sdkconfig.h>
 #if CONFIG_SC_USB_COMPOSITE
+#include <esp_attr.h>
 #include <sc_platform/usb_device.hpp>
 #include <sc_platform/debug.hpp>
 #include <cstdarg>
@@ -26,17 +27,39 @@ struct ByteQueue {
     void clear(){head=0;count=0;}
     size_t push(const uint8_t* source,size_t size) {
         const size_t accepted=std::min(size,bytes.size()-count);
-        for(size_t i=0;i<accepted;++i)bytes[(head+count+i)%bytes.size()]=source[i];
+        if(!accepted)return 0;
+        const size_t tail=(head+count)%bytes.size();
+        const size_t first=std::min(accepted,bytes.size()-tail);
+        std::memcpy(bytes.data()+tail,source,first);
+        if(first<accepted)std::memcpy(bytes.data(),source+first,accepted-first);
         count+=accepted;return accepted;
+    }
+    void peek(uint8_t* destination,size_t length) const {
+        if(!length)return;
+        const size_t first=std::min(length,bytes.size()-head);
+        std::memcpy(destination,bytes.data()+head,first);
+        if(first<length)std::memcpy(destination+first,bytes.data(),length-first);
     }
     size_t pop(uint8_t* destination,size_t size) {
         const size_t copied=std::min(size,count);
-        for(size_t i=0;i<copied;++i)destination[i]=bytes[(head+i)%bytes.size()];
-        head=(head+copied)%bytes.size();count-=copied;return copied;
+        peek(destination,copied);
+        consume(copied);
+        return copied;
+    }
+    void consume(size_t copied) {
+        head=(head+copied)%bytes.size();
+        count-=copied;
     }
 };
 std::mutex lifecycle_mutex,queue_mutex;
+// Task-only software queues. TinyUSB still gets the USB task's internal
+// staging buffer. Keep interrupts, DMA and cache-off code off these queues.
+#if CONFIG_IDF_TARGET_ESP32S3 && CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY
+EXT_RAM_BSS_ATTR ByteQueue receive_queue;
+EXT_RAM_BSS_ATTR ByteQueue transmit_queue;
+#else
 ByteQueue receive_queue,transmit_queue;
+#endif
 std::atomic<bool> running{false},connected{false},reset_queues{true},stack_detached{true};
 std::atomic<bool> output_drained{true};
 std::atomic<uint32_t> output_epoch{0},output_discard_epoch{0};
@@ -140,14 +163,14 @@ void usb_task(void*) {
             const auto count=tud_cdc_read(buffer,std::min(room,sizeof(buffer)));
             receive_queue.push(buffer,count);
         }
-        const auto available=tud_cdc_write_available();
+        const auto available=transmit_queue.count ? tud_cdc_write_available() : 0;
         const auto count=std::min({transmit_queue.count,size_t(available),sizeof(buffer)});
         if(count) {
-            for(size_t i=0;i<count;++i)buffer[i]=transmit_queue.bytes[(transmit_queue.head+i)%transmit_queue.bytes.size()];
+            transmit_queue.peek(buffer,count);
             // Consume only bytes actually accepted by TinyUSB, including short writes.
             const auto accepted=tud_cdc_write(buffer,count);
             if(accepted){payload_completed=false;payload_in_flight=true;}
-            transmit_queue.pop(buffer,accepted);
+            transmit_queue.consume(accepted);
             tud_cdc_write_flush();
         }
         output_drained.store(transmit_queue.count==0 && payload_completed &&

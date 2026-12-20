@@ -2,7 +2,7 @@
 #include "base.hpp"
 #include "wifi_preferences.hpp"
 #include <map>
-#include <set>
+#include <string_view>
 namespace smoothie_control::platform {
 // Typed registry plus the flat dotted-key YAML subset of /sd/config.yaml.
 // Pure logic: no file or network access, so the host tests exercise it as is.
@@ -17,8 +17,12 @@ struct SettingSpec {
 };
 class SettingsStore {
     mutable std::mutex mutex_;
-    std::map<std::string, JsonValue> values_;   // every registry key, defaults first
-    std::set<std::string> explicit_;            // keys written by the user or a panel edit
+    struct Setting {
+        JsonValue value;
+        bool written = false;  // set by a file or panel edit, never by seeding
+    };
+    // Only the constructor inserts keys. All views refer to static registry literals.
+    std::map<std::string_view, Setting> values_;
     std::map<std::string, std::string> unknown_; // unrecognised keys, verbatim value text, kept on rewrite
     uint64_t revision_ = 0;
 public:

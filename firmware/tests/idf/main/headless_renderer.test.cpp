@@ -68,7 +68,7 @@ Status Renderer::initialize(unsigned lines){
 void Renderer::refresh_now(){if(refresh_requested_){refresh_requested_=false;++scheduled_refreshes;}}
 void Renderer::tick(){refresh_now();lv_tick_inc(40);lv_timer_handler();}
 Status Renderer::shutdown(){
-    cancel_dialog();cancel_editor();frame_assets_.clear();frame_.nodes.clear();assets_.clear();
+    cancel_dialog();cancel_editor();frame_assets_.clear();frame_=std::make_shared<const RenderFrame>();assets_.clear();
     if(display_){lv_display_delete(display_);display_=nullptr;surface_=nullptr;}
     first_.reset();second_.reset();
     if(lvgl_owned_){lv_deinit();lvgl_owned_=false;}
@@ -352,6 +352,30 @@ TEST_CASE("headless LVGL paints engine decorations with exact alpha and bounded 
     auto full=changed;full.revision=9;full.dirty_regions.clear();
     flushed_pixels=0;TEST_ASSERT_TRUE(renderer.present(full).ok());renderer.tick();
     TEST_ASSERT_GREATER_THAN_UINT(width*height/2,flushed_pixels);
+    TEST_ASSERT_TRUE(partial==pixels);
+    TEST_ASSERT_TRUE(renderer.shutdown().ok());pixels.clear();pixels.shrink_to_fit();
+}
+
+// A rejected machine request is simulated as presentation-only frame data; no machine or transport exists here.
+TEST_CASE("removing a request notification restores the underlying pixels", "[platform][render][toast]"){
+    BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);Volume store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    TEST_ASSERT_TRUE(renderer.initialize(8).ok());
+    RenderFrame frame;frame.screen_instance_id=1;frame.revision=1;frame.viewport.width=width;frame.viewport.height=height;
+    RenderNode background;background.id="background";background.kind=PrimitiveKind::container;background.bounds={0,0,width,height};background.clip=background.bounds;background.style.background="#234567";frame.nodes.push_back(background);
+    TEST_ASSERT_TRUE(renderer.present(frame).ok());renderer.tick();const auto clean=pixels;
+    RenderNode toast;toast.id="~toast.0.box";toast.kind=PrimitiveKind::container;toast.bounds={120,140,130,30};toast.clip=toast.bounds;toast.decoration=true;toast.interaction.enabled=false;toast.style.background="#ffffff";toast.style.border_color="#ff0000";toast.style.border_width=3;toast.style.opacity=0.3;toast.style.radius=15;
+    frame.revision=2;frame.dirty_regions={toast.bounds};frame.nodes.push_back(toast);
+    TEST_ASSERT_TRUE(renderer.present(frame).ok());renderer.tick();TEST_ASSERT_TRUE(clean!=pixels);
+    // At the pill's midline the red border and translucent white fill must both paint over the background.
+    const auto border=pixels[155*width+121],fill=pixels[155*width+140];
+    TEST_ASSERT_TRUE(border!=clean[155*width+121]);TEST_ASSERT_TRUE(fill!=clean[155*width+140]);
+    TEST_ASSERT_GREATER_THAN_INT((border>>5)&63,((border>>11)&31)*2);
+    TEST_ASSERT_GREATER_THAN_INT((border>>5)&63,(fill>>5)&63);
+    frame.revision=3;frame.nodes.pop_back();frame.dirty_regions={toast.bounds};flushed_pixels=0;
+    TEST_ASSERT_TRUE(renderer.present(frame).ok());renderer.tick();const auto partial=pixels;
+    TEST_ASSERT_GREATER_THAN_UINT(0,flushed_pixels);TEST_ASSERT_LESS_THAN_UINT(width*height/4,flushed_pixels);
+    TEST_ASSERT_TRUE(clean==partial);
+    frame.revision=9;frame.dirty_regions.clear();TEST_ASSERT_TRUE(renderer.present(frame).ok());renderer.tick();
     TEST_ASSERT_TRUE(partial==pixels);
     TEST_ASSERT_TRUE(renderer.shutdown().ok());pixels.clear();pixels.shrink_to_fit();
 }

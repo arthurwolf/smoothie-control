@@ -189,6 +189,20 @@ void deep_pass_detects_same_stamp_change() {
     mbedtls_sha256(reinterpret_cast<const uint8_t*>(text.data()), text.size(), digest.data(), 0);
     CHECK(header.ok && header.value.source.sha256 == digest);
 }
+void deep_pass_bounds_a_source_that_grew_after_compilation() {
+    Fixture f;
+    f.compile_all();
+    f.settle();
+    const auto before = f.checker.counters().deep_mismatches;
+    put(f.root / "data/screens/src/cnc/plain.yaml", std::string(smoothie_control::Limits{}.max_document_bytes + 1, 'x'));
+    f.store.reset_counts();
+    f.now += 600000;
+    f.pump();
+    CHECK(f.store.reads["data/screens/src/cnc/plain.yaml"] == 17);
+    CHECK(f.service.queued() == 1);
+    CHECK(f.checker.counters().deep_mismatches == before);
+    CHECK(f.reloads.empty());
+}
 void deep_rotation_respects_period() {
     Fixture f;
     f.compile_all();
@@ -295,6 +309,7 @@ int main() {
     slice_reads_at_most_16_KiB();
     quick_pass_compiles_missing_pack_in_background();
     deep_pass_detects_same_stamp_change();
+    deep_pass_bounds_a_source_that_grew_after_compilation();
     deep_rotation_respects_period();
     requested_deep_rotation_starts_at_once();
     volume_serial_change_resets();

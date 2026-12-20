@@ -57,4 +57,19 @@ inline std::vector<Box> bands(const std::vector<Rect> &regions, double width, do
     }
     return out;
 }
+// The bar's AXS15231B driver has no row address command. RAMWR starts at
+// row zero and RAMWRC only continues from the end of the preceding strip.
+// Submit one contiguous prefix so LVGL cannot split it into disjoint windows.
+inline Box axs15231b_prefix(const std::vector<Rect> &regions, int width, int height, int *unchanged_rows = nullptr) {
+    int bottom = 0, top = height;
+    for (const auto &r : regions) {
+        if (!(r.width >= 0 && r.height >= 0 && r.x < width + 2 && r.x + r.width > -2 &&
+              r.y < height + 2 && r.y + r.height > -2))
+            continue;
+        top = std::min(top, int(std::max(0.0, std::floor(double(r.y)) - 2)));
+        bottom = std::max(bottom, int(std::min(double(height), std::ceil(double(r.y + r.height)) + 2)));
+    }
+    if (unchanged_rows) *unchanged_rows = bottom > top ? top : 0;
+    return {0, 0, width - 1, bottom - 1};
+}
 } // namespace smoothie_control::platform::dirty_bands

@@ -85,6 +85,7 @@ private:
         CheckTicket ticket;
         uint64_t generation = 0;
         Bytes pack;
+        Bytes chunk;  // reused across read slices of this file
         PackHeader header;
         FileStamp source_stamp;
         std::vector<FileStamp> dependency_stamps;

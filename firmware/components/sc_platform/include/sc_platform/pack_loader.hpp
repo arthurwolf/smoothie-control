@@ -72,7 +72,7 @@ private:
     enum class Freshness : uint8_t { fresh, stale };
     bool format_matches(ContentRoot root, uint64_t generation);
     // Decodes a pack into `out` (screen or theme); false when the body does not decode.
-    bool decode(const Bytes& pack, const PackHeader& header, LoadedContent& out) const;
+    bool decode(const Bytes& pack, PackHeader header, LoadedContent& out) const;
     LoadedContent builtin_screen(const char* below_src, LoadedContent::Kind kind, const std::string& requested) const;
     void compile(const ContentPath& source, const std::string& below_src, Deliver deliver);
     void count(uint32_t Counters::*field);

@@ -176,10 +176,12 @@ class Link:
         self.serial.write(b"\x021 "+command.encode("ascii")+b"\n")
         deadline=time.monotonic()+5
         pending=bytearray()
+        # A full USB trace plus catalogue, stack and health fields exceeds 4 KiB.
+        limit=8192 if command=="info" else APPLICATION_REPLY_LIMIT
         while time.monotonic()<deadline:
-            pending.extend(self.serial.read_until(b"\n",APPLICATION_REPLY_LIMIT-len(pending)))
+            pending.extend(self.serial.read_until(b"\n",limit-len(pending)))
             if not pending.endswith(b"\n"):
-                if len(pending)>=APPLICATION_REPLY_LIMIT:
+                if len(pending)>=limit:
                     raise ValueError("Application response exceeds protocol limit")
                 continue
             line=bytes(pending);pending.clear()

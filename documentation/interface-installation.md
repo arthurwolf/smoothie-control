@@ -2,6 +2,25 @@
 
 For configurable long, double and triple presses, their defaults, contextual screens and YAML export, see [Button gestures](button-gestures.md).
 
+## Filament preparation
+
+On a supported single-extruder printer, open **Filament** and use **Hotend controls** to choose a target appropriate for the installed material. Check the measured and reported target temperatures. Each **Load** press advances the indicated 1 or 5 mm. **Unload** reverses by the indicated amount. Each request uses 1 mm/s. Wait for the controller to report Idle before the next press. **Print flow** changes the print multiplier separately. The offline demo simulates these tasks.
+
+Feed is disabled by default. A host profile author must verify that the installed Smoothieware V2 build supports active-tool E jogging and that the configured tool, heater and temperature label describe the same physical extruder. Smoothieware V1 and multiple tools are unsupported. Keep the controller's own protection enabled. The software checks cannot determine which material is loaded.
+
+In the browser, open **Connection → Documented machine profile**. Use the existing controller profile with these settings.
+
+- Set `firmware_generation` to `v2` and `firmware_version` to the exact build returned by the controller's firmware query.
+- Enable `jog` and `jog.extruder` in `capabilities`. Keep `E` out of `axis_map`. Enable `query.machine_config`, `query.firmware_identity`, `query.status`, `query.temperature` and `query.job_progress` for the required observations. Heater changes separately require `set_output`.
+- Map one readable `heater` in `output_map` with `tool` set to the number 0, `role` set to `hotend`, `readable` set to true and `unit` set to `celsius`. Its identifier must match the measured hotend label in the M105 report and use `celsius` in `units`. Use the printer's actual limits and the M104 write mapping with parameter S.
+- Choose Smoothieware V2 in the connection form and allow machine changes for this connection. The console permission is unnecessary. Verify the controller firmware from **Filament** when prompted.
+
+An embedded panel can opt in with explicit `generation=v2`, `control=1`, one `hotend` in `outputs` and `filament_build` set to the URL-encoded exact firmware build. This preset assumes tool 0, heater T and a 0–300 °C mapping. Use a documented machine profile instead if the mapping or limits differ. Read-only panels cannot feed filament.
+
+The controller must report Idle without an active or paused job. Feed requires a current measurement and target from the same observation. Both must fall within the mapped heater range and be at least 170 °C, with the measurement within 5 °C of target. These are admission checks, not a recommended material temperature.
+
+## SD card layout
+
 An SD card uses this layout:
 
 ```text

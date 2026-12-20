@@ -4,7 +4,7 @@
 #include "board.hpp"
 #include <driver/uart.h>
 #include <esp_http_client.h>
-#include <esp_websocket_client.h>
+#include "websocket_message.hpp"
 #include "network.hpp"
 namespace smoothie_control::platform {
 // IDF 5.5.2 cleanup consumes every non-null client and returns ESP_OK.
@@ -24,8 +24,7 @@ class Transport {
     uart_port_t uart_=UART_NUM_1;bool uart_owned_=false;unsigned uart_pins_owned_=0;QueueHandle_t uart_events_=nullptr;
     esp_websocket_client_handle_t websocket_=nullptr;
     std::mutex mutex_;RequestKey connection_key_{};
-    Bytes websocket_message_;size_t websocket_expected_=0,websocket_offset_=0;
-    bool websocket_binary_=false,websocket_fragmented_=false,websocket_frame_active_=false;
+    WebsocketMessage websocket_message_;
     std::atomic<bool> connected_{false},overflow_{false},closing_{false},terminal_reported_{false},opened_reported_{false};
     void emit(MachineEvent);
     static void websocket_event(void*,esp_event_base_t,int32_t,void*);

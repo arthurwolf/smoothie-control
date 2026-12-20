@@ -84,6 +84,10 @@ void write_atomic_emits_one_written_event_after_rename() {
     CHECK(files.read(sd("data/system/config.yaml"), 100, back).ok() && back == bytes("a: 1\n"));
     CHECK(files.read(sd("data/system/config.yaml"), 2, back).code == "content_too_large");
     CHECK(files.read_range(sd("data/system/config.yaml"), 2, 10, back).ok() && back == bytes(" 1\n"));
+    CHECK(files.read_range(sd("data/system/config.yaml"), 0, 3, back).ok() && back == bytes("a: "));
+    CHECK(files.read_range(sd("data/system/config.yaml"), 5, 3, back).ok() && back.empty());
+    CHECK(files.read_range(sd("data/system/config.yaml"), 1, 2, back).ok() && back == bytes(": "));
+    CHECK(files.read_range(sd("data/system/config.yaml"), UINT64_MAX, 3, back).ok() && back.empty());
 }
 
 void interrupted_session_publishes_nothing() {

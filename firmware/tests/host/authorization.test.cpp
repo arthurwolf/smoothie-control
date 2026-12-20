@@ -31,6 +31,14 @@ int main(){Authorization authority;Origin owner;owner.service=Origin::Service::c
     authority.configure(true,true,true);grant=authority.mint(owner,mutation,100);CHECK(grant.ok);CHECK(authority.authorize(grant.value,owner,mutation,101).value.allowed);
     auto changed=mutation;changed.delta=2;CHECK(!authority.authorize(grant.value,owner,changed,101).value.allowed);authority.configure(true,false,true);CHECK(!authority.authorize(grant.value,owner,mutation,101).value.allowed);
     authority.configure(true,true,true);auto console=mutation;console.kind=MachineIntent::Kind::console_command;console.text="test-only";auto console_grant=authority.mint(owner,console,100);CHECK(console_grant.ok);authority.configure(true,true,false);CHECK(!authority.authorize(console_grant.value,owner,console,101).value.allowed);
+    MachineIntent unlock; unlock.kind=MachineIntent::Kind::unlock;
+    authority.configure(true,true,false); CHECK(!authority.mint(owner,unlock,100).ok);
+    authority.configure(true,false,true); CHECK(!authority.mint(owner,unlock,100).ok);
+    authority.configure(true,true,true); auto unlock_grant=authority.mint(owner,unlock,100); CHECK(unlock_grant.ok);
+    CHECK(authority.authorize(unlock_grant.value,owner,unlock,101).value.allowed);
+    authority.configure(true,true,false); CHECK(!authority.authorize(unlock_grant.value,owner,unlock,101).value.allowed);
+    authority.configure(true,false,true); CHECK(!authority.authorize(unlock_grant.value,owner,unlock,101).value.allowed);
+    authority.configure(true,true,true);
     authority.revoke_owner(Origin::Service::core,10);CHECK(!authority.authorize(grant.value,owner,mutation,101).value.allowed);
     grant=authority.mint(owner,query,100);CHECK(grant.ok);authority.shutdown();authority.configure(true,true,true);CHECK(!authority.authorize(grant.value,owner,query,101).value.allowed);
     for(unsigned i=0;i<128;++i)CHECK(authority.mint(owner,query,100).ok);CHECK(!authority.mint(owner,query,100).ok);CHECK(authority.mint(owner,query,30100).ok);

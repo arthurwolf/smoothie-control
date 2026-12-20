@@ -22,7 +22,9 @@ void esp_restart(){++restarted;order.push_back("restart");throw Restarted{};}
 void host_register_write(unsigned address,unsigned value){assert(address==1&&value==2);++forced;order.push_back("download");}
 namespace smoothie_control::platform {
 std::string host_boot_trace_error;
-Status usb_device_start(){return {};}
+static void (*detach_handler)()=nullptr;
+void usb_device_set_dfu_handler(void (*handler)()){detach_handler=handler;}
+Status usb_device_start(){assert(detach_handler);return {};}
 void usb_device_stop(){}
 int usb_device_read(uint8_t* bytes,size_t count){if(!count||receive.empty())return 0;*bytes=receive.front();receive.pop_front();return 1;}
 int usb_device_write(const uint8_t* bytes,size_t count){count=std::min(count,write_limit);sent.append(reinterpret_cast<const char*>(bytes),count);return int(count);}
@@ -65,7 +67,17 @@ int main(int argc,char** argv){
         debug_stop();std::cout<<"storage status reply passed\n";
         return 0;
     }
-    const std::string command=download?"reboot download":rescue?"reboot rescue":leaving?"maintenance 0":"maintenance 1";
+    const bool normal=scenario=="normal"||scenario=="normal-error";
+    if(normal){
+        fail_prepare=scenario=="normal-error";
+        debug_console_extension([](const std::vector<std::string>& args){
+            assert(args.size()==3 && args[1]=="fs" && args[2]=="ota-reboot");
+            assert(debug_schedule_normal_restart());
+            assert(!debug_schedule_normal_restart());
+            return std::string("OK rebooting");
+        });
+    }
+    const std::string command=normal?"fs ota-reboot":download?"reboot download":rescue?"reboot rescue":leaving?"maintenance 0":"maintenance 1";
     if(partial)write_limit=scenario=="zero-missed-disconnect"?0:2;
     feed(command);
     assert(sent.find("SCDBG1 1 OK")!=std::string::npos||partial);

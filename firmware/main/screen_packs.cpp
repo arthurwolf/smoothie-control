@@ -126,8 +126,11 @@ void Application::start_screen_packs() {
     packs->loader->set_read_ahead(&packs->read_ahead);
     packs->source->set_delivered_listener([raw](const ContentPath &source, const PackHeader &header) {
         raw->checker->set_focus(source, header);
-        if (header.kind == PackKind::screen && source.root != ContentRoot::builtin)
-            raw->read_ahead.want(source.root, raw->loader->target(), header.source_path, header.links);
+        // A newly delivered screen should not inherit the checker's 500 ms idle delay.
+        // The scheduler still gives pending foreground reads priority.
+        if (header.kind == PackKind::screen && source.root != ContentRoot::builtin &&
+            raw->read_ahead.want(source.root, raw->loader->target(), header.source_path, header.links))
+            raw->next_poll_ms = 0;
     });
     packs->checker->set_reload_listener([raw](const ContentPath &source) { raw->source->touch(source, now_ms()); });
     // Any thread: the listener only takes the services' own locks.

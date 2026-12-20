@@ -1,5 +1,6 @@
 // CompileService (plan Task 4.2): see compile_service.hpp.
 #include "sc_platform/compile_service.hpp"
+#include "sc_platform/pack_freshness.hpp"
 #include <map>
 
 namespace smoothie_control::platform {
@@ -212,6 +213,7 @@ bool CompileService::run(Pending& pending, CompileResult& result) {
     }
     const ContentPath pack{job.root, content_layout::pack_relative(pending.target, job.source_path)};
     std::vector<ContentWriteExpectation> expected;
+    expected.reserve(seen.size());
     for (const auto& [below, file] : seen)
         expected.push_back(ContentWriteExpectation{ContentPath{job.root, std::string(content_layout::kSourcePrefix) + below},
                                                    file.bytes ? &*file.bytes : nullptr});
@@ -226,9 +228,7 @@ bool CompileService::run(Pending& pending, CompileResult& result) {
     }
     if (written.ok()) {
         ensure_format(job.root, result.header.registry_sha256);
-        std::vector<uint64_t> dependency_keys;
-        for (const auto& dependency : result.header.dependencies)
-            dependency_keys.push_back(CheckedSet::key(job.root, dependency.path));
+        const auto dependency_keys = pack_freshness::dependency_keys(job.root, result.header);
         checked_.mark(job.root, generation, CheckedSet::key(job.root, job.source_path), dependency_keys, &ticket);
     }
     // A pack that could not be published (full or read-only card, conflicts beyond the retries) is still a valid

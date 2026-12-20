@@ -83,6 +83,13 @@ bool read_fully(int fd, uint8_t* data, size_t size) {
     }
     return true;
 }
+// Every returned byte is overwritten. Reuse an existing chunk without
+// zeroing it first, and avoid geometric growth on a larger request.
+bool read_chunk(int fd, size_t size, std::vector<uint8_t>& out) {
+    if (size > out.capacity()) out.assign(size, 0);
+    else out.resize(size);
+    return read_fully(fd, out.data(), size);
+}
 std::string parent_of(const std::string& physical) {
     const auto slash = physical.rfind('/');
     return slash == std::string::npos ? std::string(".") : physical.substr(0, slash);
@@ -299,8 +306,7 @@ Status ContentFiles::read(const ContentPath& path, size_t limit, std::vector<uin
             ::close(fd);
             return Status::failure("content_too_large", path.relative + " exceeds the read limit");
         }
-        out.assign(size_t(size), 0);
-        const bool complete = read_fully(fd, out.data(), out.size());
+        const bool complete = read_chunk(fd, size_t(size), out);
         ::close(fd);
         if (!complete) {
             out.clear();
@@ -318,8 +324,8 @@ Status ContentFiles::read_range(const ContentPath& path, uint64_t offset, size_t
         const int fd = open_regular(physical, size);
         if (fd < 0) return fd == kNotFound ? Status::failure("content_not_found", path.relative) : io_error("open", physical);
         const size_t available = offset >= size ? 0 : size_t(std::min<uint64_t>(count, size - offset));
-        out.assign(available, 0);
-        const bool ok = !available || (::lseek(fd, off_t(offset), SEEK_SET) == off_t(offset) && read_fully(fd, out.data(), available));
+        const bool positioned = !available || !offset || ::lseek(fd, off_t(offset), SEEK_SET) == off_t(offset);
+        const bool ok = positioned && read_chunk(fd, available, out);
         ::close(fd);
         if (!ok) {
             out.clear();

@@ -1,3 +1,4 @@
+#include "alarm_overlay.hpp"
 #include "sc_platform/renderer.hpp"
 #include "sc_platform/recovery_geometry.hpp"
 #include "sc_platform/sd_fonts.hpp"
@@ -27,7 +28,7 @@ bool contains(const Rect& r,double x,double y){return x>=r.x&&y>=r.y&&x<r.x+r.wi
 }
 int64_t Renderer::entry_clock_ms(){return esp_timer_get_time()/1000;}
 entry::View Renderer::entry_view(){
-    const auto& viewport=frame_.viewport;
+    const auto& viewport=frame_->viewport;
     return entry_->layout(int(viewport.width),int(viewport.height),viewport.shape==Viewport::Shape::round,entry_clock_ms(),composition_text_);
 }
 void Renderer::reveal_expired(lv_timer_t* timer){
@@ -45,8 +46,12 @@ void Renderer::arm_reveal_timer(){
 // panel drawn before this call is never visible. Every rectangle comes from entry::Model::layout.
 void Renderer::paint_entry(lv_layer_t* layer){
     const auto view=entry_view();const auto ink=chrome();
+#if CONFIG_SC_BOARD_WS_349_BAR
+    // Include the counter even when it is currently empty. It appears near the length limit.
+    entry_header_rows_=view.counter_box.y+view.counter_box.h;
+#endif
     const bool multiline=entry_->config().charset==entry::Charset::multiline;
-    const int width=frame_.viewport.width>0?int(frame_.viewport.width):360,height=frame_.viewport.height>0?int(frame_.viewport.height):360;
+    const int width=frame_->viewport.width>0?int(frame_->viewport.width):360,height=frame_->viewport.height>0?int(frame_->viewport.height):360;
     auto bounds_of=[](const entry::Box& b){return lv_area_t{int32_t(b.x),int32_t(b.y),int32_t(b.x+b.w-1),int32_t(b.y+b.h-1)};};
     auto fill=[&](const entry::Box& b,const palette::Rgba& color,const palette::Rgba* border,int radius){
         auto area=bounds_of(b);lv_draw_rect_dsc_t box;lv_draw_rect_dsc_init(&box);
@@ -63,7 +68,7 @@ void Renderer::paint_entry(lv_layer_t* layer){
         label.color=lv_color_hex(color.packed());label.align=align;lv_draw_label(layer,&label,&area);
     };
     fill(entry::Box{0,0,width,height},ink.panel,nullptr,0);
-    const bool small_round_number=frame_.viewport.shape==Viewport::Shape::round && std::min(width,height)>=160 &&
+    const bool small_round_number=frame_->viewport.shape==Viewport::Shape::round && std::min(width,height)>=160 &&
         std::min(width,height)<230 && entry_->config().charset==entry::Charset::number;
     write(view.title_box,view.title,ink.text,LV_TEXT_ALIGN_CENTER,small_round_number?12:14,view.title_box.h>22);
     fill(view.draft_box,ink.key,&ink.panel_border,4);
@@ -85,13 +90,27 @@ bool Renderer::paint_editor(lv_layer_t* layer){
 // staged for the core until Done (single commit semantics, as the legacy keyboard).
 bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& accept,const std::function<void()>& cancel){
     auto& model=*entry_;const auto& config=model.config();const int64_t now=entry_clock_ms();
-    const auto& viewport=frame_.viewport;
+    const auto& viewport=frame_->viewport;
     model.set_viewport(int(viewport.width),int(viewport.height),viewport.shape==Viewport::Shape::round);
     auto step=[&](entry::Op op,const std::string& text={},size_t index=0){entry::Step s;s.op=op;s.text=text;s.index=index;s.now_ms=now;model.apply(s);};
-    auto finish=[&]{
+    auto finish=[&](bool draft_only=false){
         if(model.outcome()==entry::Outcome::committed){drop_reveal_timer();accept();return true;}
         if(model.outcome()==entry::Outcome::cancelled){if(cancel)cancel();else cancel_editor();return true;}
         if(model.reveal_active(now))arm_reveal_timer();else drop_reveal_timer();
+#if CONFIG_SC_BOARD_WS_349_BAR
+        // The sequential controller needs a full-width prefix. Selection, shift,
+        // page and mode changes still invalidate the whole keyboard.
+        if(draft_only && surface_ && !refresh_requested_ && entry_header_rows_>0 &&
+           entry_header_rows_<viewport.height && viewport.width==board_.profile().width){
+            unchanged_rows_=0;
+            const lv_area_t header{0,0,int32_t(viewport.width)-1,entry_header_rows_-1};
+            lv_obj_invalidate_area(surface_,&header);
+            refresh_requested_=true;
+            return true;
+        }
+#else
+        (void)draft_only;
+#endif
         invalidate();return true;
     };
     using Kind=InputEvent::Kind;
@@ -153,8 +172,10 @@ bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& acce
         if(grid&&key&&pressed_key_&&*key==*pressed_key_){op=entry::Op::pick;index=*key;}
         pressed_key_.reset();
     }
-    if(op)step(*op,text,index);
-    return finish();
+    // Pointer tracking alone changes no visible state. Keep any reveal timer armed.
+    if(!op)return true;
+    step(*op,text,index);
+    return finish(*op==entry::Op::text || *op==entry::Op::replace || *op==entry::Op::backspace);
 }
 void Renderer::cancel_editor(){drop_reveal_timer();entry_.reset();composing_=false;composition_text_.clear();editor_.reset();editor_result_={};host_entry_result_={};pressed_node_.reset();pressed_key_.reset();invalidate();}
 
@@ -172,6 +193,7 @@ void Renderer::cancel_host_text_entry() {
 }
 
 bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)> output){
+    if (alarm_overlay_visible()) return false;
     if(recovery_visible_)return recovery_input(e);
     if(host_entry_result_){
         const auto finish=[this](bool accepted){
@@ -194,7 +216,7 @@ bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)>
         });
     }
     const RenderNode* hit=nullptr;
-    for(auto i=frame_.nodes.rbegin();i!=frame_.nodes.rend();++i)if(i->interaction.enabled&&contains(i->bounds,e.x,e.y)&&contains(i->clip,e.x,e.y)){hit=&*i;break;}
+    for(auto i=frame_->nodes.rbegin();i!=frame_->nodes.rend();++i)if(i->interaction.enabled&&contains(i->bounds,e.x,e.y)&&contains(i->clip,e.x,e.y)){hit=&*i;break;}
     const auto cancel_pointer = [&] {
         InputEvent cancel;
         cancel.kind = InputEvent::Kind::pointer_cancel;
@@ -203,7 +225,15 @@ bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)>
         cancel.timestamp = e.timestamp;
         output(std::move(cancel));
     };
-    if(e.kind==InputEvent::Kind::pointer_down){pressed_node_=hit?std::optional<std::string>{hit->id}:std::nullopt;pointer_x_=pointer_start_x_=e.x;pointer_y_=pointer_start_y_=e.y;dragging_=false;}
+    auto row_key = [&](const RenderNode &list) -> std::optional<std::string> {
+        const auto face=font(list.style.text_role.value_or("body"),frame_->theme_tokens?frame_->theme_tokens->id:std::string{});
+        const auto index=size_t((e.y-list.bounds.y)/list_row_height(list,face->line_height+6));
+        if(index>=list.list_items.size())return {};
+        return list.list_items[index].key;
+    };
+    if(e.kind==InputEvent::Kind::pointer_down){
+        pressed_row_key_=hit&&hit->kind==PrimitiveKind::list?row_key(*hit):std::nullopt;
+        pressed_node_=hit?std::optional<std::string>{hit->id}:std::nullopt;pointer_x_=pointer_start_x_=e.x;pointer_y_=pointer_start_y_=e.y;dragging_=false;}
     if(e.kind==InputEvent::Kind::pointer_move&&pressed_node_){
         if(!dragging_&&std::hypot(e.x-pointer_start_x_,e.y-pointer_start_y_)>=10){dragging_=true;cancel_pointer();}
         if(dragging_){InputEvent scroll;scroll.kind=InputEvent::Kind::scroll;scroll.node_id=*pressed_node_;scroll.dx=pointer_x_-e.x;scroll.dy=pointer_y_-e.y;output(scroll);pointer_x_=e.x;pointer_y_=e.y;return true;}
@@ -215,19 +245,27 @@ bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)>
         if(hit&&pressed_node_&&*pressed_node_==hit->id){
             if(hit->kind==PrimitiveKind::number_input||hit->kind==PrimitiveKind::text_input)edit=hit;
             if(hit->kind==PrimitiveKind::list){
-                const auto face=font(hit->style.text_role.value_or("body"),frame_.theme_tokens?frame_.theme_tokens->id:std::string{});
-                auto row=size_t((e.y-hit->bounds.y)/(face->line_height+6));
+                const auto key=row_key(*hit);
+                const auto id=hit->id;
                 cancel_pointer();
-                if(row<hit->list_items.size()){InputEvent select;select.kind=InputEvent::Kind::select_item;select.node_id=hit->id;select.item_key=hit->list_items[row].key;output(std::move(select));}
-                pressed_node_.reset();return true; // stable-key selection stages; Activate commits separately
+                if(key && key==pressed_row_key_){
+                    InputEvent select;
+                    select.kind=InputEvent::Kind::select_item;
+                    select.node_id=id;
+                    select.item_key=*key;
+                    output(std::move(select));
+                }
+                pressed_node_.reset();
+                pressed_row_key_.reset();
+                return true;
             }
         }
         pressed_node_.reset();
     }
-    if(e.kind==InputEvent::Kind::activate&&frame_.focus_id)for(const auto& node:frame_.nodes)
-        if(node.id==*frame_.focus_id&&node.interaction.enabled&&(node.kind==PrimitiveKind::number_input||node.kind==PrimitiveKind::text_input))edit=&node;
+    if(e.kind==InputEvent::Kind::activate&&frame_->focus_id)for(const auto& node:frame_->nodes)
+        if(node.id==*frame_->focus_id&&node.interaction.enabled&&(node.kind==PrimitiveKind::number_input||node.kind==PrimitiveKind::text_input))edit=&node;
     if(!edit)return false;
-    Editor draft;draft.node_id=edit->id;draft.numeric=edit->kind==PrimitiveKind::number_input;draft.max_length=std::min<size_t>(edit->max_length.value_or(256),4096);draft.screen=frame_.screen_instance_id;draft.plugin=frame_.plugin_session_id;
+    Editor draft;draft.node_id=edit->id;draft.numeric=edit->kind==PrimitiveKind::number_input;draft.max_length=std::min<size_t>(edit->max_length.value_or(256),4096);draft.screen=frame_->screen_instance_id;draft.plugin=frame_->plugin_session_id;
     if(edit->value){if(auto text=std::get_if<std::string>(&edit->value->data))draft.draft=*text;
         if(auto number=std::get_if<double>(&edit->value->data)){char value[48];snprintf(value,sizeof(value),"%.8g",*number);draft.draft=value;}}
     if (edit->interaction.error_reason && edit->text)
@@ -342,7 +380,11 @@ bool Renderer::recovery_list_input(const InputEvent &event) {
     }
 
     if (event.kind == Kind::back || (activate && list.selected == count)) {
-        if (auto back = list.back) back();
+        if (auto back = list.back) {
+            // The callback stages its own replacement. Do not refresh the outgoing list in between.
+            back();
+            return true;
+        }
     } else if (activate && list.selected < count) {
         if (auto open = list.open) open(list.selected, list.scroll);
     }

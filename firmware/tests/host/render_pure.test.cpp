@@ -332,6 +332,34 @@ void frame_admission_refuses_unbounded_geometry() {
     CHECK(!fa::refusal(many) && !fa::node_count(many));
     many.nodes.resize(1025);
     CHECK(fa::refusal(many)->message == "Render node ceiling" && fa::node_count(many)->code == "resource_limit");
+    many.nodes.clear();
+    for (const auto *id : {"~alarm.backdrop", "~alarm.panel", "~alarm.title", "~alarm.reason", "~alarm.unlock", "~alarm.home"}) {
+        RenderNode overlay; overlay.id = id; many.nodes.push_back(std::move(overlay));
+    }
+    CHECK(!fa::refusal(many));
+    many.nodes.back().bounds.x = nan;
+    CHECK(fa::refusal(many)->code == "render_geometry_invalid");
+    many.nodes.back().bounds.x = 0;
+    many.nodes.insert(many.nodes.begin(), 1019, RenderNode{});
+    CHECK(fa::node_count(many));
+    many.nodes.erase(many.nodes.begin(), many.nodes.begin() + 1019);
+    RuntimeSnapshot snapshot;
+    CHECK(fa::current_screen_owner(many, snapshot));
+    snapshot.screen_instance_id = 7;
+    CHECK(!fa::current_screen_owner(many, snapshot));
+    many.screen_instance_id = 7;
+    CHECK(fa::current_screen_owner(many, snapshot));
+    many.nodes[0].id = "wrong";
+    CHECK(!fa::node_count(many));
+    many.screen_instance_id.reset(); snapshot.screen_instance_id.reset();
+    CHECK(!fa::current_screen_owner(many, snapshot));
+    RenderFrame home;
+    for (const auto *id : {"~home.backdrop", "~home.panel", "~home.title", "~home.axis.X", "~home.cancel"}) {
+        RenderNode node; node.id=id; home.nodes.push_back(node);
+    }
+    CHECK(fa::alarm_overlay(home)); CHECK(fa::current_screen_owner(home, snapshot));
+    home.nodes[3].id="~home.axis.Q"; CHECK(!fa::alarm_overlay(home)); CHECK(!fa::current_screen_owner(home, snapshot));
+
 }
 // A partial repaint covers the engine's dirty region padded by two pixels, widened to the text that overhangs it.
 void dirty_bands_follow_regions_and_text_ink() {

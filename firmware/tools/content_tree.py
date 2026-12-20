@@ -116,7 +116,7 @@ def interface_sources(root=None):
     """Map card folder name -> repository folder for every first-party interface.
 
     The demo (demos/3d-printer) is staged as "demo"; every directory of
-    examples/interface-sets is one family. A family directory must hold
+    examples/interface-sets that holds a YAML file is one family. It must hold
     package.yaml; links, the reserved name "shared", invalid folder names and
     case-folded duplicates are errors.
     """
@@ -127,7 +127,8 @@ def interface_sources(root=None):
     for folder in sorted(families.iterdir()):
         if folder.is_symlink():
             raise ValueError(f'Linked interface directory: {folder}')
-        if not folder.is_dir():
+        # The screen generator keeps its layout data and Python bytecode beside the families; neither holds a screen.
+        if not folder.is_dir() or not any(folder.rglob('*.yaml')):
             continue
         if (not FOLDER_NAME.fullmatch(folder.name) or portable_key(folder.name) == SHARED_FOLDER
                 or portable_key(folder.name) in {portable_key(name) for name in sources}):

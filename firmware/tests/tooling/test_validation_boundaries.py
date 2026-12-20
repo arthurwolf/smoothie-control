@@ -51,6 +51,26 @@ class ValidationBoundaries(unittest.TestCase):
         (self.task / "progress.json").write_text(json.dumps(state))
         self.assertEqual(self.probe(), state)
 
+    def test_receipt_must_be_complete_and_match_the_submitted_job(self):
+        state = {"job_id": "test-only", "status": "running", "percent": 10, "message": "test-only"}
+        (self.task / "progress.json").write_text(json.dumps(state))
+        log = self.task / "dispatcher.jsonl"
+        progress = json.dumps({"type": "progress", "job_id": "expected"}) + "\n"
+        for job, code, ending, expected in [
+            ("other", 0, "\n", "error"),
+            ("expected", False, "\n", "error"),
+            ("expected", 0, "", "error"),
+            ("expected", 75, "\n", "error"),
+            ("expected", 0, "\n", "done"),
+        ]:
+            with self.subTest(job=job, code=code, ending=ending):
+                event = json.dumps({"type": "receipt", "job_id": job, "exit_code": code})
+                log.write_text(progress + "not JSON\n[]\n" + event + ending)
+                status = self.probe()
+                self.assertEqual(status["status"], expected)
+                if code == 75:
+                    self.assertIn("75", status["error"])
+
     def test_cached_archive_must_match_pinned_digest(self):
         spec = importlib.util.spec_from_file_location("target_job", TOOLS / "target_job.py")
         module = importlib.util.module_from_spec(spec)

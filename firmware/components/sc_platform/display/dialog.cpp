@@ -1,6 +1,8 @@
+#include "alarm_overlay.hpp"
 #include "sc_platform/renderer.hpp"
 #include "sc_platform/recovery_geometry.hpp"
 #include "sc_platform/screen_edit_dialog_geometry.hpp"
+#include "sc_platform/sd_fonts.hpp"
 #include <cmath>
 #include <cstdlib>
 namespace smoothie_control::platform {
@@ -12,6 +14,7 @@ Status Renderer::show_dialog(DialogDefinition d, std::function<void(std::string,
     if (d.text.size() > 4096 || d.choices.empty() || d.choices.size() > 256)
         return Status::failure("resource_limit", "Platform dialog bounds");
     cancel_editor();
+    dialog_layout_.reset();
     dialog_ = std::move(d);
     dialog_result_ = std::move(result);
     dialog_selection_ = 0;
@@ -33,7 +36,7 @@ Status Renderer::show_dialog(DialogDefinition d, std::function<void(std::string,
 Status Renderer::show_screen_edit_review(DialogDefinition dialog, std::optional<RenderFrame> preview,
                                           std::function<void(std::string, JsonValue)> result) {
     auto status = show_dialog(std::move(dialog), std::move(result));
-    if (status.ok()) screen_edit_preview_ = std::move(preview);
+    if (status.ok()) screen_edit_preview_ = preview ? std::make_shared<const RenderFrame>(std::move(*preview)) : nullptr;
     return status;
 }
 bool Renderer::screen_edit_review_visible() const {
@@ -47,33 +50,41 @@ std::string_view Renderer::screen_ai_dialog_id() const {
     return dialog_->id;
 }
 const char* Renderer::dialog_description_role() const {
-    const auto& viewport = frame_.viewport;
+    const auto& viewport = frame_->viewport;
     constexpr double compact_round_dialog_width = 200;
     return viewport.shape == Viewport::Shape::round && viewport.width > 0 &&
         viewport.width < compact_round_dialog_width ? "caption" : "body";
 }
 
 ScreenEditDialogGeometry Renderer::dialog_geometry() {
+    const bool fonts = sd_fonts::loaded();
+    if (dialog_layout_ && dialog_frame_.lock() == frame_ && dialog_epoch_ == theme_epoch_ && dialog_fonts_ == fonts)
+        return *dialog_layout_;
+    dialog_layout_.reset();
+    dialog_frame_ = frame_;
+    dialog_epoch_ = theme_epoch_;
+    dialog_fonts_ = fonts;
     const bool review = screen_edit_review_visible();
     const bool has_input = dialog_->input.has_value();
-    auto geometry = platform_dialog_geometry(frame_.viewport, dialog_->choices.size(), review, has_input);
+    auto geometry = platform_dialog_geometry(frame_->viewport, dialog_->choices.size(), review, has_input);
     if (review || dialog_->text.empty())
         return geometry;
-    const auto theme = frame_.theme_tokens ? frame_.theme_tokens->id : std::string{};
+    const auto theme = frame_->theme_tokens ? frame_->theme_tokens->id : std::string{};
     auto measure = [&](double width) {
         return measure_text({dialog_->text, dialog_description_role(), std::floor(width), theme, 0, {}, {}});
     };
     const auto measured = measure(geometry.description.width);
-    if (!measured.ok || measured.value.height <= geometry.description.height)
-        return geometry;
-    geometry = platform_dialog_geometry(frame_.viewport, dialog_->choices.size(), review, has_input,
+    if (!measured.ok) return geometry;
+    if (measured.value.height <= geometry.description.height)
+        return dialog_layout_.emplace(geometry);
+    geometry = platform_dialog_geometry(frame_->viewport, dialog_->choices.size(), review, has_input,
                                        measured.value.height);
     if (measured.value.height > geometry.description.height && geometry.description.width > 12) {
         geometry.description.width -= 6;
         const auto with_gutter = measure(geometry.description.width);
         geometry.description_content_height = with_gutter.ok ? with_gutter.value.height : measured.value.height;
     }
-    return geometry;
+    return dialog_layout_.emplace(geometry);
 }
 void Renderer::begin_dialog_entry(bool opened_by_pointer) {
     entry::Config config;
@@ -95,6 +106,7 @@ void Renderer::finish_dialog_entry() {
     cancel_editor();
 }
 bool Renderer::dialog_input(const InputEvent &incoming) {
+    if (alarm_overlay_visible()) return false;
     if (!dialog_)
         return false;
     if (dialog_->id == "screen_ai_saving") return true;
@@ -278,6 +290,7 @@ bool Renderer::dialog_input(const InputEvent &incoming) {
         auto callback = std::move(dialog_result_);
         auto id = dialog_->id;
         dialog_.reset();
+        preview_plan_.clear();
         screen_edit_preview_.reset();
         if (callback)
             callback(id, JsonValue(std::move(payload)));
@@ -291,6 +304,7 @@ void Renderer::cancel_dialog() {
     auto callback = std::move(dialog_result_);
     auto id = dialog_->id;
     dialog_.reset();
+    preview_plan_.clear();
     screen_edit_preview_.reset();
     dialog_text_.clear();
     cancel_editor();
@@ -351,10 +365,10 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     recovery_back_ = std::move(back);
 }
 void Renderer::scroll_recovery(double delta) {
-    if (!std::isfinite(delta) || frame_.nodes.empty()) return;
+    if (!std::isfinite(delta) || frame_->nodes.empty()) return;
     const double next = std::clamp(recovery_scroll_offset_ + delta, 0.0, recovery_scroll_limit_);
     if (next == recovery_scroll_offset_) return;
-    auto shell = frame_;
+    auto shell = *frame_;
     shell.nodes[0].bounds.y = shell.nodes[0].clip.y - next;
     auto saved = std::move(recovery_choices_);
     auto back = std::move(recovery_back_);

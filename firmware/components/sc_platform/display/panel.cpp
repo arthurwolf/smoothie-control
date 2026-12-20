@@ -466,6 +466,16 @@ Status Renderer::initialize(unsigned lines) {
     else
         lv_display_set_buffers(display_, first_.get(), second_.get(), buffer_bytes_, LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(display_, &Renderer::flush);
+#if CONFIG_SC_BOARD_WS_349_BAR
+    // The AXS15231B advances rows sequentially. Every refresh must start at
+    // row zero and finish the last row, including editor and focus updates.
+    lv_display_add_event_cb(display_, [](lv_event_t *event) {
+        auto *self = static_cast<Renderer *>(lv_event_get_user_data(event));
+        auto *area = static_cast<lv_area_t *>(lv_event_get_param(event));
+        const auto &panel = self->board_.profile();
+        *area = {0, 0, int32_t(panel.width) - 1, int32_t(panel.height) - 1};
+    }, LV_EVENT_INVALIDATE_AREA, this);
+#endif
 #if CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50 && CONFIG_SC_CROW_DOUBLE_BUFFER && CONFIG_SC_CROW_ALIGN_DIRTY_AREAS
     // Whole-cache-line repaint areas: the scan-out interrupt reads the same PSRAM while LVGL and its buffer sync write.
     if (direct_mode_)
@@ -536,7 +546,11 @@ bool Renderer::transferred(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_dat
     return woken == pdTRUE;
 }
 void Renderer::refresh_request(lv_event_t *event) {
-    static_cast<Renderer *>(lv_event_get_user_data(event))->refresh_requested_ = true;
+    auto *self = static_cast<Renderer *>(lv_event_get_user_data(event));
+    self->refresh_requested_ = true;
+#if CONFIG_SC_BOARD_WS_349_BAR
+    self->unchanged_rows_ = 0;
+#endif
 }
 void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
     auto *self = static_cast<Renderer *>(lv_display_get_user_data(d));
@@ -552,7 +566,7 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
     // transfer whose early chunks could outlive a later queue failure.
     // LVGL owns host-endian RGB565; this adapter alone swaps to wire order.
     if (!self->direct_mode_)
-        debug_flush(area->x1,area->y1,area->x2,area->y2,pixels,lv_display_flush_is_last(d),self->frame_.revision);
+        debug_flush(area->x1,area->y1,area->x2,area->y2,pixels,lv_display_flush_is_last(d),self->frame_->revision);
     if (!self->panel_) { // Emulated board: the strip is "transferred" as soon as the debug tap has copied it.
         xSemaphoreTake(self->flush_done_, 0);
         self->flush_pending_.store(true);
@@ -579,7 +593,7 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
         // In direct mode pixels points to the complete framebuffer even when
         // LVGL reports a small dirty area. Capture it once, on the final flush;
         // completion is reported only when scan-out has adopted the buffer.
-        debug_flush(0, 0, p.width - 1, p.height - 1, pixels, true, self->frame_.revision);
+        debug_flush(0, 0, p.width - 1, p.height - 1, pixels, true, self->frame_->revision);
         self->debug_direct_capture_pending_ = true;
         auto s = idf_status(esp_lcd_panel_draw_bitmap(self->panel_, 0, 0, p.width, p.height, pixels), "LCD flip");
         if (!s.ok()) {
@@ -608,6 +622,8 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
         lv_display_flush_ready(d);
         return;
     }
+    if (!rgb_panel)
+        self->pending_spi_bytes_ = static_cast<uint32_t>(count * 2);
     if (rgb_panel) { // draw_bitmap has copied the strip into the framebuffer: complete as the emulated path does.
         self->flushes_done_.fetch_add(1);
         xSemaphoreGive(self->flush_done_);
@@ -672,6 +688,8 @@ void Renderer::complete_flush() {
     if (!display_)
         return;
     if (flush_pending_.load() && flushes_done_.exchange(0)) {
+        completed_spi_bytes_ += pending_spi_bytes_;
+        pending_spi_bytes_ = 0;
         const bool capture_submitted = !direct_mode_ || debug_direct_capture_pending_;
         debug_direct_capture_pending_ = false;
         if (direct_mode_ && scan_flip_requested_ms_) {
@@ -691,7 +709,25 @@ void Renderer::refresh_now() {
         return;
     refresh_requested_ = false;
     DebugSpan debug_draw("lvgl");
+#if CONFIG_SC_BOARD_WS_349_BAR
+    // The scheduler owns both capture and rendering. Borrow only a completed
+    // image for this refresh. Strips are read before their own capture writes.
+    const auto &p = board_.profile();
+    if (unchanged_rows_ && plan_current()) {
+        previous_pixels_.header.magic = LV_IMAGE_HEADER_MAGIC;
+        previous_pixels_.header.cf = LV_COLOR_FORMAT_RGB565;
+        previous_pixels_.header.w = p.width;
+        previous_pixels_.header.h = p.height;
+        previous_pixels_.header.stride = p.width * 2;
+        previous_pixels_.data_size = size_t(p.width) * p.height * 2;
+        previous_pixels_.data = reinterpret_cast<const uint8_t *>(debug_completed_pixels(p.width,p.height));
+    }
+#endif
     lv_refr_now(display_);
+#if CONFIG_SC_BOARD_WS_349_BAR
+    previous_pixels_.data = nullptr;
+    unchanged_rows_ = 0;
+#endif
 }
 void Renderer::tick() {
     if (!display_)
@@ -712,6 +748,8 @@ Status Renderer::shutdown() {
     if (io_ && flush_pending_.load()) {
         while (!flushes_done_.exchange(0))
             xSemaphoreTake(flush_done_, pdMS_TO_TICKS(100));
+        completed_spi_bytes_ += pending_spi_bytes_;
+        pending_spi_bytes_ = 0;
         flush_pending_.store(false);
         if (display_)
             lv_display_flush_ready(display_);
@@ -722,7 +760,9 @@ Status Renderer::shutdown() {
     recovery_back_ = {};
     recovery_list_.reset();
     frame_assets_.clear();
-    frame_.nodes.clear();
+    static const RenderFrame empty;
+    frame_ = std::shared_ptr<const RenderFrame>(std::shared_ptr<const RenderFrame>{}, &empty);
+    plan_.clear();
     if (display_) {
         lv_display_delete(display_);
         display_ = nullptr;

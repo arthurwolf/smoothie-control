@@ -23,8 +23,15 @@ Status Executor::start(const char *name, unsigned stack, unsigned priority, bool
         finished_.store(true);
         return Status::failure("resource_limit", "Executor stop semaphore");
     }
+#if CONFIG_SC_BOARD_EMULATED
+    // The emulated flash cache never stalls. On hardware only explicitly
+    // eligible workers can safely run with an external stack.
+    (void)external_stack;
+    const bool use_external = stack > 32768;
+#else
+    const bool use_external = CONFIG_SC_EXTERNAL_WORKER_STACKS && external_stack;
+#endif
 #ifdef ESP_PLATFORM
-    pthread_mode_ = as_pthread;
     if (as_pthread) {
         // WAMR's ESP-IDF platform layer calls pthread_self(), which asserts on a plain FreeRTOS task.
         esp_pthread_cfg_t cfg = esp_pthread_get_default_config();
@@ -32,16 +39,11 @@ Status Executor::start(const char *name, unsigned stack, unsigned priority, bool
         cfg.prio = priority;
         cfg.thread_name = name;
         cfg.inherit_cfg = false;
-#if CONFIG_SC_BOARD_EMULATED
-        if (stack > 32768)
+        if (use_external)
             cfg.stack_alloc_caps = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
-#else
-        if (CONFIG_SC_EXTERNAL_WORKER_STACKS && external_stack)
-            cfg.stack_alloc_caps = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
-#endif
-        esp_pthread_set_cfg(&cfg);
+        kind_ = WorkerKind::pthread;
         pthread_t thread;
-        if (pthread_create(&thread, nullptr, pthread_entry, this) != 0) {
+        if (esp_pthread_set_cfg(&cfg) != ESP_OK || pthread_create(&thread, nullptr, pthread_entry, this) != 0) {
             vSemaphoreDelete(stopped_);
             stopped_ = nullptr;
             finished_.store(true);
@@ -55,22 +57,18 @@ Status Executor::start(const char *name, unsigned stack, unsigned priority, bool
 #else
     (void)as_pthread;
 #endif
-#if CONFIG_SC_BOARD_EMULATED
-    // QEMU emulation only: stacks over 32 KiB come from PSRAM (internal RAM is exhausted by the main task); the
-    // emulated flash cache never stalls, which is why this is unsafe on hardware.
-    const BaseType_t created = stack > 32768 ? xTaskCreateWithCaps(entry, name, stack, this, priority, &task_, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
-                                              : xTaskCreate(entry, name, stack, this, priority, &task_);
-#else
-    const BaseType_t created = (CONFIG_SC_EXTERNAL_WORKER_STACKS && external_stack)
-        ? xTaskCreateWithCaps(entry, name, stack, this, priority, &task_, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
-        : xTaskCreate(entry, name, stack, this, priority, &task_);
-#endif
+    TaskHandle_t task = nullptr;
+    kind_ = use_external ? WorkerKind::capability_task : WorkerKind::task;
+    const BaseType_t created = use_external
+        ? xTaskCreateWithCaps(entry, name, stack, this, priority, &task, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        : xTaskCreate(entry, name, stack, this, priority, &task);
     if (created != pdPASS) {
         vSemaphoreDelete(stopped_);
         stopped_ = nullptr;
         finished_.store(true);
         return Status::failure("resource_limit", "Executor task");
     }
+    task_.store(task);
     return {};
 }
 bool Executor::submit(std::shared_ptr<Operation> operation, std::function<void()> work,
@@ -93,7 +91,7 @@ bool Executor::submit_impl(std::shared_ptr<Operation> operation,std::function<vo
         return false;
     operations_.erase(std::remove_if(operations_.begin(), operations_.end(), [](auto &w) { return w.expired(); }),
                       operations_.end());
-    if (operations_.size() >= 32)
+    if (operations_.size() >= kCapacity)
         return false;
     if(optional) {
         OptionalAllocationScope scope;
@@ -112,7 +110,7 @@ bool Executor::submit_impl(std::shared_ptr<Operation> operation,std::function<vo
         operations_.pop_back();
         return false;
     }
-    xTaskNotifyGive(task_);
+    xTaskNotifyGive(task_.load());
     return true;
 }
 bool Executor::run_sync(std::shared_ptr<Operation> operation, std::function<void()> work) {
@@ -208,11 +206,20 @@ void Executor::entry(void *p) {
         }
         ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(100));
     }
-    self->finished_.store(true);
+    // A worker can observe stopping_ before request_stop has notified it.
+    // Finish that notification before retiring the task handle.
+    {
+        std::lock_guard<std::mutex> lock(self->operations_mutex_);
+        self->finished_.store(true);
+    }
+    const auto kind = self->kind_;
     xSemaphoreGive(self->stopped_);
-    if (self->pthread_mode_)
-        return;
-    vTaskDelete(nullptr);
+    // The owner can destroy the executor as soon as the semaphore is given.
+    if (kind == WorkerKind::task)
+        vTaskDelete(nullptr);
+    else if (kind == WorkerKind::capability_task)
+        vTaskSuspend(nullptr);  // owner frees the stack without creating a cleanup task
+    // A pthread returns to the SDK's thread trampoline.
 }
 #ifdef ESP_PLATFORM
 void *Executor::pthread_entry(void *p) {
@@ -228,17 +235,19 @@ void Executor::request_stop() {
         finished_.store(true);
         return;
     }
-    stopping_.store(true);
+    if (stopping_.exchange(true)) return;  // the first stop owns the last notification
     for (auto &weak : operations_)
         if (auto op = weak.lock())
             op->cancel();
-    xTaskNotifyGive(task_);
+    xTaskNotifyGive(task_.load());
 }
 void Executor::shutdown() {
     if (!task_)
         return;
     request_stop();
     xSemaphoreTake(stopped_, portMAX_DELAY);
+    if (kind_ == WorkerKind::capability_task)
+        vTaskDeleteWithCaps(task_.load());
     {
         std::lock_guard<std::mutex> lock(operations_mutex_);
         task_ = nullptr;

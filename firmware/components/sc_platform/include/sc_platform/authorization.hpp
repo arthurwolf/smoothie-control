@@ -20,13 +20,16 @@ public:
     static bool mutation(MachineIntent::Kind kind){
         return kind!=MachineIntent::Kind::connect&&kind!=MachineIntent::Kind::disconnect&&kind!=MachineIntent::Kind::refresh_status&&kind!=MachineIntent::Kind::query&&kind!=MachineIntent::Kind::job_list;
     }
+    static bool requires_console(MachineIntent::Kind kind) {
+        return kind == MachineIntent::Kind::console_command || kind == MachineIntent::Kind::unlock;
+    }
     static bool same_intent(const MachineIntent& a,const MachineIntent& b){
         return a.kind==b.kind&&a.query_kind==b.query_kind&&a.axis==b.axis&&a.output_id==b.output_id&&
             a.unit==b.unit&&a.path==b.path&&a.text==b.text&&a.axes==b.axes&&a.delta==b.delta&&
             a.feed_rate==b.feed_rate&&a.value==b.value;
     }
     Result<HostGrantRef> mint(const Origin& origin,const MachineIntent& intent,uint64_t at){
-        if(!enabled_||(mutation(intent.kind)&&!allow_mutations_)||(intent.kind==MachineIntent::Kind::console_command&&!allow_console_))
+        if(!enabled_||(mutation(intent.kind)&&!allow_mutations_)||(requires_console(intent.kind)&&!allow_console_))
             return Result<HostGrantRef>::failure(sc_error("permission_denied","Host machine policy denies this action"));
         for(auto i=grants_.begin();i!=grants_.end();)if(i->second.expires<=at)i=grants_.erase(i);else ++i;
         if(grants_.size()>=128)return Result<HostGrantRef>::failure(sc_error("resource_limit","Live authorization grants"));
@@ -49,7 +52,7 @@ public:
             allowed=g.ref.session_id==ref.session_id&&same_intent(g.intent,intent)&&g.expires>at&&
                 g.origin.service==origin.service&&g.origin.session_id==origin.session_id&&
                 g.origin.screen_instance_id==origin.screen_instance_id&&g.origin.node_id==origin.node_id&&g.origin.plugin_id==origin.plugin_id&&
-                (!g.mutating||allow_mutations_)&&(intent.kind!=MachineIntent::Kind::console_command||allow_console_);
+                (!g.mutating||allow_mutations_)&&(!requires_console(intent.kind)||allow_console_);
         }
         AuthorizationDecision decision;decision.allowed=allowed;
         if(!allowed)decision.reason="Host grant expired, revoked, mismatched or disabled";

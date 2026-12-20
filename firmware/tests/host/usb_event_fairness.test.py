@@ -72,6 +72,7 @@ std::atomic<bool> output_drained{false};
 std::atomic<uint32_t> output_epoch{0},output_discard_epoch{0};
 bool payload_completed=true,payload_in_flight=false;
 bool tud_cdc_connected() { return true; }
+void mtp_pump_events() {}
 void tud_cdc_read_flush() {}
 void tud_cdc_write_clear() {}
 unsigned tud_cdc_available() { return 4; }
@@ -103,6 +104,20 @@ void run_case(unsigned backlog,unsigned expected_events) {
     assert(std::memcmp(received,"ping",4)==0);
 }
 int main() {
+    ByteQueue queue;
+    std::array<uint8_t,8192> pattern{}, output{};
+    for(size_t i=0;i<pattern.size();++i)pattern[i]=uint8_t(i%251);
+    assert(queue.push(pattern.data(),8190)==8190);
+    assert(queue.pop(output.data(),8189)==8189);
+    assert(queue.push(pattern.data(),pattern.size())==8191);
+    assert(queue.push(pattern.data(),1)==0);
+    queue.peek(output.data(),512);
+    assert(output[0]==pattern[8189]);
+    assert(std::memcmp(output.data()+1,pattern.data(),511)==0);
+    queue.consume(2); // TinyUSB accepted only two bytes of the peeked span.
+    assert(queue.pop(output.data(),output.size())==8190);
+    assert(std::memcmp(output.data(),pattern.data()+1,8190)==0);
+    assert(queue.pop(output.data(),1)==0);
     run_case(64,1); // A permanently busy burst must not defer CDC until batch 16.
     run_case(0,0);  // No USB event must not prevent queued console traffic.
     std::cout << "USB event fairness: busy and idle CDC RX/TX cases passed\n";

@@ -2,8 +2,16 @@
 #include "sc_platform/renderer.hpp"
 #include <cstring>
 namespace smoothie_control::platform {
+namespace {
+std::string cache_key(const AssetReference &ref) {
+    std::string key;
+    key.reserve(ref.interface_id.size() + 1 + ref.path.size());
+    key.append(ref.interface_id).append("\n").append(ref.path);
+    return key;
+}
+}
 std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference &r) {
-    auto i = entries_.find(r.interface_id + "\n" + r.path);
+    auto i = entries_.find(cache_key(r));
     if (i == entries_.end())
         return {};
     i->second->used = ++sequence_;
@@ -87,12 +95,17 @@ Status AssetCache::ingest(const AssetReference &reference, const std::string &ex
             return {"resource_limit", "Decoder exceeded admitted raster allocation"};
     }
     // The admitted cost was the worst case of 4 bytes a pixel; the retained raster is what the charge becomes.
-    if (entry->compact())
-        entry->cost = entry->encoded.size() + entry->packed->data_size;
+    if (entry->compact()) {
+        // compact closed the decoder. Detach the cached source before freeing its bytes.
+        lv_image_cache_drop(&entry->source);
+        entry->source = {};
+        Bytes().swap(entry->encoded);
+        entry->cost = entry->packed->data_size;
+    }
     entry->use_decoded_image();
     entry->used = ++sequence_;
     bytes_ += entry->cost;
-    entries_[reference.interface_id + "\n" + reference.path] = entry;
+    entries_[cache_key(reference)] = entry;
     out = std::move(entry);
     return {};
 }

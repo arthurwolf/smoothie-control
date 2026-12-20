@@ -395,9 +395,12 @@ void read_ahead_serves_a_linked_pack_without_reading_it_again() {
     f.loader->set_read_ahead(&ahead);
     f.device_compile("cnc/home.yaml");
     f.device_compile("cnc/plain.yaml");
-    ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", {"cnc/home.yaml", "cnc/plain.yaml"});
+    CHECK(!ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", {"cnc/home.yaml"}));
+    CHECK(ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", {"cnc/home.yaml", "cnc/plain.yaml"}));
+    CHECK(ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", {"cnc/plain.yaml"})); // pending
     f.store.reset_counts();
     CHECK(ahead.fill_one(f.store));   // plain (the screen itself is never read ahead)
+    CHECK(!ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", {"cnc/plain.yaml"})); // already loaded
     CHECK(!ahead.fill_one(f.store));  // nothing else wanted
     CHECK(f.store.reads[kPlainPack] == 1 && f.store.reads[kHomePack] == 0);
     auto got = f.load("cnc/plain.yaml");
@@ -424,6 +427,38 @@ void read_ahead_keeps_at_most_two_packs_and_prefers_the_last_transition() {
     f.store.reset_counts();
     CHECK(ahead.fill_one(f.store));
     CHECK(f.store.reads[kPlainPack] == 1);  // the remembered next screen comes first
+    CHECK(ahead.fill_one(f.store));  // a single return still allows exploration
+    ahead.want(ContentRoot::sd, "round-360", "cnc/plain.yaml", {});
+    ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", links);
+    f.store.reset_counts();
+    CHECK(ahead.fill_one(f.store));
+    CHECK(!ahead.fill_one(f.store) && f.store.reads[kPlainPack] == 1);
+    std::vector<uint8_t> consumed;
+    CHECK(ahead.take(ContentPath{ContentRoot::sd, kPlainPack}, f.gen(), consumed) && !consumed.empty());
+    // Leaving the pair immediately restores both slots. Skip duplicate and self links.
+    ahead.want(ContentRoot::sd, "round-360", "cnc/a.yaml",
+               {"cnc/a.yaml", "cnc/b.yaml", "cnc/b.yaml", "cnc/plain.yaml"});
+    f.store.reset_counts();
+    CHECK(ahead.fill_one(f.store) && ahead.fill_one(f.store) && !ahead.fill_one(f.store));
+    CHECK(f.store.reads[kPlainPack] == 1 && f.store.total_reads() == 2);
+}
+void read_ahead_evicts_only_the_oldest_transition() {
+    Fixture f;
+    f.device_compile("cnc/plain.yaml");
+    const std::vector<std::string> links{"cnc/home.yaml", "cnc/plain.yaml"};
+    for (int steps : {30, 31}) {
+        PackReadAhead ahead;
+        ahead.want(ContentRoot::sd, "round-360", "origin.yaml", {});
+        ahead.want(ContentRoot::sd, "round-360", "cnc/plain.yaml", {});
+        for (int i = 0; i < steps; ++i)
+            ahead.want(ContentRoot::sd, "round-360", std::to_string(i) + ".yaml", {});
+        // Returning to origin records transition 32 or 33 respectively.
+        CHECK(ahead.want(ContentRoot::sd, "round-360", "origin.yaml", links));
+        f.store.reset_counts();
+        CHECK(ahead.fill_one(f.store));
+        CHECK(f.store.reads[kPlainPack] == (steps == 30 ? 1 : 0));
+        CHECK(f.store.reads[kHomePack] == (steps == 31 ? 1 : 0));
+    }
 }
 void read_ahead_never_serves_bytes_older_than_a_pack_write() {
     Fixture f;
@@ -512,6 +547,7 @@ int main() {
     non_source_path_is_not_found();
     read_ahead_serves_a_linked_pack_without_reading_it_again();
     read_ahead_keeps_at_most_two_packs_and_prefers_the_last_transition();
+    read_ahead_evicts_only_the_oldest_transition();
     read_ahead_never_serves_bytes_older_than_a_pack_write();
     read_ahead_never_serves_a_pack_whose_source_was_rewritten_unnoticeably();
     read_ahead_drops_a_read_raced_by_a_change();

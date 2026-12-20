@@ -34,9 +34,11 @@ public:
     /**
      * The screen `source` (a source path below data/screens/src/, e.g. "demo/wifi.yaml") was delivered with these
      * `links` (also below src/). Wants the packs of up to kMaxPacks links on `root`: first the screen the user went to
-     * from `source` last time, then the links in their recorded order. Entries no longer wanted are dropped.
+     * from `source` last time, then the links in their recorded order. During repeated A-B-A-B navigation,
+     * read just the predicted return link. Entries no longer wanted are dropped.
+     * Return true if a storage slice is needed, including a retained pending read.
      */
-    void want(ContentRoot root, const std::string& target, const std::string& source, const std::vector<std::string>& links);
+    bool want(ContentRoot root, const std::string& target, const std::string& source, const std::vector<std::string>& links);
     /** Storage worker, while no screen read waits: reads one wanted pack. False when there was nothing to read. */
     bool fill_one(const ContentStore& store);
     /** PackLoader: moves the read-ahead bytes of `pack` into `out` when present for `generation`; counts a hit or miss. */
@@ -56,6 +58,7 @@ private:
     std::vector<Entry> entries_;
     uint64_t epoch_ = 0;
     std::string last_source_;
+    unsigned consecutive_returns_ = 0;
     // (from, to) screen transitions seen, newest last; used to order the links of `from`.
     std::vector<std::pair<std::string, std::string>> transitions_;
     Counters counters_;

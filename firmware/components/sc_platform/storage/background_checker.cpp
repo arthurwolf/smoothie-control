@@ -1,11 +1,10 @@
 // BackgroundChecker (plan Task 4.5): see background_checker.hpp.
 #include "sc_platform/background_checker.hpp"
+#include "sc_platform/pack_freshness.hpp"
 
 namespace smoothie_control::platform {
 namespace {
-constexpr size_t kMaxPackBytes = 1u << 20;
 constexpr size_t kMaxListEntries = 4096;
-bool same_stamp(const FileStamp& file, const PackStamp& pack) { return file.size == pack.size && file.mtime == pack.mtime; }
 std::string source_relative_path(const std::string& below_src) { return std::string(content_layout::kSourcePrefix) + below_src; }
 std::string join(const std::string& directory, const std::string& name) { return directory.empty() ? name : directory + "/" + name; }
 bool is_temporary(const std::string& name) { return name.find(".sc-tmp-") != std::string::npos; }
@@ -147,7 +146,7 @@ void BackgroundChecker::stat_round(Work& work) {
     }
     bump(work.deep ? &Counters::deep_checks : &Counters::quick_checks);
     std::optional<PackHeader> header;
-    if (store_.read(ContentPath{root_, content_layout::pack_relative(target_, work.below_src)}, kMaxPackBytes, work.pack).ok()) {
+    if (store_.read(ContentPath{root_, content_layout::pack_relative(target_, work.below_src)}, pack_freshness::kMaxPackBytes, work.pack).ok()) {
         auto parsed = read_pack_header(work.pack.data(), work.pack.size(), Limits{});
         if (parsed.ok && parsed.value.target == target_ && parsed.value.registry_sha256 == registry_sha256_ &&
             format_matches(work.generation))
@@ -162,30 +161,33 @@ void BackgroundChecker::stat_round(Work& work) {
     for (const auto& dependency : work.header.dependencies)
         if (content_layout::starts_with(dependency.path, "shared/")) enqueue(dependency.path);
     work.dependency_stamps.resize(work.header.dependencies.size());
-    bool stamps_equal = !work.header.pc_stamps && same_stamp(work.source_stamp, work.header.source);
+    bool stamps_equal = !work.header.pc_stamps && pack_freshness::same_stamp(work.source_stamp, work.header.source);
     for (size_t i = 0; i < work.header.dependencies.size(); ++i) {
         if (!store_.stat(ContentPath{root_, source_relative_path(work.header.dependencies[i].path)}, work.dependency_stamps[i]).ok()) {
             submit_compile(work.below_src);
             finish_file();
             return;
         }
-        stamps_equal = stamps_equal && same_stamp(work.dependency_stamps[i], work.header.dependencies[i].stamp);
+        stamps_equal = stamps_equal && pack_freshness::same_stamp(work.dependency_stamps[i], work.header.dependencies[i].stamp);
     }
     if (work.deep) {
         // Full hash of the source whatever the stamps say: the same-size, same-mtime edit (U7).
         work.to_hash.push_back(Hashing{work.below_src, work.header.source.sha256, 0, {}});
+        // Deep checks never restamp. Keep only the digest and streaming state.
+        Bytes{}.swap(work.pack);
+        work.header = PackHeader{};
+        std::vector<FileStamp>{}.swap(work.dependency_stamps);
         return;
     }
     if (stamps_equal) {
-        std::vector<uint64_t> keys;
-        for (const auto& dependency : work.header.dependencies) keys.push_back(CheckedSet::key(root_, dependency.path));
+        const auto keys = pack_freshness::dependency_keys(root_, work.header);
         checked_.mark(root_, work.generation, CheckedSet::key(root_, work.below_src), keys, &work.ticket);
         finish_file();
         return;
     }
     work.to_hash.push_back(Hashing{work.below_src, work.header.source.sha256, 0, {}});
     for (size_t i = 0; i < work.header.dependencies.size(); ++i)
-        if (work.header.pc_stamps || !same_stamp(work.dependency_stamps[i], work.header.dependencies[i].stamp))
+        if (work.header.pc_stamps || !pack_freshness::same_stamp(work.dependency_stamps[i], work.header.dependencies[i].stamp))
             work.to_hash.push_back(Hashing{work.header.dependencies[i].path, work.header.dependencies[i].stamp.sha256, 0, {}});
 }
 
@@ -196,15 +198,16 @@ void BackgroundChecker::hash_slice(Work& work) {
         work.sha_open = true;
         mbedtls_sha256_starts(&work.sha, 0);
     }
-    Bytes chunk;
+    auto& chunk = work.chunk;
+    const auto limit = Limits{}.max_document_bytes;
     if (!store_.read_range(ContentPath{root_, source_relative_path(item.below_src)}, item.offset, options_.slice_bytes, chunk).ok() ||
-        item.bytes.size() + chunk.size() > Limits{}.max_document_bytes) {
+        item.offset > limit || chunk.size() > limit - item.offset) {
         submit_compile(work.below_src);  // vanished or too large: the compile reports it
         finish_file();
         return;
     }
     mbedtls_sha256_update(&work.sha, chunk.data(), chunk.size());
-    item.bytes.insert(item.bytes.end(), chunk.begin(), chunk.end());
+    if (!work.deep) item.bytes.insert(item.bytes.end(), chunk.begin(), chunk.end());
     item.offset += chunk.size();
     if (chunk.size() == options_.slice_bytes) return;  // more to read in the next slice
     std::array<uint8_t, 32> digest{};
@@ -223,32 +226,29 @@ void BackgroundChecker::hash_slice(Work& work) {
         return;
     }
     if (++work.hash_index < work.to_hash.size()) return;
-    if (!work.deep) restamp(work);
+    if (!work.deep) {
+        Bytes{}.swap(work.chunk);
+        restamp(work);
+    }
     finish_file();
 }
 
 void BackgroundChecker::restamp(Work& work) {
-    std::vector<PackDependency> dependencies;
-    for (size_t i = 0; i < work.header.dependencies.size(); ++i)
-        dependencies.push_back(PackDependency{work.header.dependencies[i].path,
-                                              PackStamp{work.dependency_stamps[i].size, work.dependency_stamps[i].mtime,
-                                                        work.header.dependencies[i].stamp.sha256}});
-    const Bytes restamped =
-        restamp_pack(work.pack, PackStamp{work.source_stamp.size, work.source_stamp.mtime, work.header.source.sha256}, dependencies);
-    if (restamped.empty()) {
+    work.pack = pack_freshness::restamp_verified(work.pack, work.header, work.source_stamp, work.dependency_stamps);
+    if (work.pack.empty()) {
         submit_compile(work.below_src);
         return;
     }
     std::vector<ContentWriteExpectation> expected;
+    expected.reserve(work.to_hash.size());
     for (const auto& item : work.to_hash)
         expected.push_back(ContentWriteExpectation{ContentPath{root_, source_relative_path(item.below_src)}, &item.bytes});
-    if (!store_.write_atomic_if(ContentPath{root_, content_layout::pack_relative(target_, work.below_src)}, restamped,
+    if (!store_.write_atomic_if(ContentPath{root_, content_layout::pack_relative(target_, work.below_src)}, work.pack,
                                 ChangeOrigin::compiler, expected)
              .ok())
         return;  // changed meanwhile: the change event restarts the rotation
     bump(&Counters::restamps);
-    std::vector<uint64_t> keys;
-    for (const auto& dependency : work.header.dependencies) keys.push_back(CheckedSet::key(root_, dependency.path));
+    const auto keys = pack_freshness::dependency_keys(root_, work.header);
     checked_.mark(root_, work.generation, CheckedSet::key(root_, work.below_src), keys, &work.ticket);
 }
 

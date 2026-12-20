@@ -1,3 +1,4 @@
+#include "alarm_overlay.hpp"
 #include "sc_platform/renderer.hpp"
 #include "sc_platform/recovery_geometry.hpp"
 #include "sc_platform/screen_edit_dialog_geometry.hpp"
@@ -271,13 +272,12 @@ TextPlan plan_text(TextLayoutCache &cache, lv_area_t box, const std::string &tex
     plan.layout = cache.get(std::move(key), [&] {
         TextLayout layout;
         size_t index = 0;
-        std::string piece;
         const auto counted = shared::layout(text, options, Advance{face, spec.tracking}, [&](const shared::Line &line) {
             if (index++ >= visible)
                 return;
-            piece.clear();
+            std::string piece;
             shared::append_line_text(piece, text, line);
-            layout.lines.push_back({piece, int32_t(std::ceil(line.width))});
+            layout.lines.push_back({std::move(piece), int32_t(std::ceil(line.width))});
         });
         layout.kept = counted.kept;
         return layout;
@@ -357,8 +357,9 @@ NodeColors resolve_colors(const RenderNode &n, const palette::Palette &pal) {
     c.border = pal.resolve(n.style.border_color);
     // Every colour of a node comes from the core-resolved style, else from the active theme's tokens (section 6
     // fallback chains); emergency colours exist only for a theme that never arrived (palette.hpp).
-    c.foreground = pal.resolve(n.style.foreground).value_or(pal.token_or("foreground", palette::Emergency::foreground));
-    c.edge = c.border.value_or(pal.token_or("border", c.foreground));
+    const auto foreground = pal.resolve(n.style.foreground);
+    c.foreground = foreground ? *foreground : pal.token_or("foreground", palette::Emergency::foreground);
+    c.edge = c.border ? *c.border : pal.token_or("border", c.foreground);
     c.opacity = palette::node_opacity(n);
     const bool has_fill = c.background && opa(c.background, c.opacity) > LV_OPA_TRANSP;
     // Fill of a control's own part (progress track, toggle box, list row) when the node has no visible surface.
@@ -384,38 +385,47 @@ void Renderer::draw(lv_event_t *e) try {
 void Renderer::paint(lv_layer_t *layer) {
     DebugSpan debug_paint("paint");
     const lv_area_t original = layer->_clip_area;
+#if CONFIG_SC_BOARD_WS_349_BAR
+    if (original.y2 < unchanged_rows_ && previous_pixels_.data) {
+        lv_draw_image_dsc_t image;
+        lv_draw_image_dsc_init(&image);
+        image.src = &previous_pixels_;
+        const lv_area_t screen{0, 0, int(previous_pixels_.header.w)-1, int(previous_pixels_.header.h)-1};
+        lv_draw_image(layer, &image, &screen);
+        return;
+    }
+#endif
     ScopeExit restore_clip([&] { layer->_clip_area = original; });
     // Preview is a paint-only override. Keep the live frame and its input ownership intact.
-    const bool preview_active = dialog_ && screen_edit_preview_.has_value();
-    std::vector<NodePlan> live_plan;
-    const auto live_plan_epoch = plan_epoch_;
-    const auto live_plan_fonts = plan_fonts_;
-    if (preview_active) {
-        std::swap(frame_, *screen_edit_preview_);
-        live_plan = std::move(plan_);
-        plan_.clear();
-    }
-    ScopeExit restore_live([&] {
+    const bool alarm = alarm_overlay_visible();
+    const bool preview_active = !alarm && dialog_ && bool(screen_edit_preview_);
+    auto toggle_preview = [&] {
         if (!preview_active) return;
-        std::swap(frame_, *screen_edit_preview_);
-        plan_ = std::move(live_plan);
-        plan_epoch_ = live_plan_epoch;
-        plan_fonts_ = live_plan_fonts;
-    });
+        std::swap(frame_, screen_edit_preview_);
+        plan_.swap(preview_plan_);
+        std::swap(plan_epoch_, preview_epoch_);
+        std::swap(plan_fonts_, preview_fonts_);
+    };
+    toggle_preview();
+    ScopeExit restore_live([&] { toggle_preview(); });
     // Clip every horizontal run to the physical circle, preserving core geometry.
     // The viewport stays 360x360; no global scaling hides layout defects.
     if (!plan_current())
         plan_frame();
     auto render = [&] {
-        paint_backdrop(layer);
-        for (size_t i = 0; i < frame_.nodes.size(); ++i)
-            if (!plan_[i].paint_with_owner)
-                paint_node(layer, frame_.nodes[i], plan_[i]);
-        if (!paint_editor(layer) && dialog_) {
+        // The editor fills the viewport opaquely before drawing its controls.
+        const bool editing = !alarm && paint_editor(layer);
+        if (!editing) {
+            paint_backdrop(layer);
+            for (size_t i = 0; i < frame_->nodes.size(); ++i)
+                if (!plan_[i].paint_with_owner)
+                    paint_node(layer, frame_->nodes[i], plan_[i]);
+        }
+        if (!alarm && !editing && dialog_) {
             const auto ink = chrome();
             const auto geometry = dialog_geometry();
             rectangle(layer, area(geometry.panel), lv(ink.panel), LV_OPA_COVER, 8, lv(ink.panel_border), 2);
-            const auto theme = frame_.theme_tokens ? frame_.theme_tokens->id : std::string{};
+            const auto theme = frame_->theme_tokens ? frame_->theme_tokens->id : std::string{};
             auto description = area(geometry.description);
             const double scroll_limit = geometry.description_scroll_limit();
             if (screen_edit_review_visible()) {
@@ -466,9 +476,9 @@ void Renderer::paint(lv_layer_t *layer) {
                     label(layer, choice, dialog_->choices[i].label, lv(selected ? ink.selected_text : ink.text));
                 }
         }
-        if (recovery_list_) {
+        if (!alarm && recovery_list_) {
             paint_recovery_list(layer);
-        } else if (recovery_visible_) {
+        } else if (!alarm && recovery_visible_) {
             const auto ink = chrome();
             const auto geometry =
                 recovery_geometry(board_.profile().width, board_.profile().height, !recovery_choices_.empty());
@@ -490,7 +500,7 @@ void Renderer::paint(lv_layer_t *layer) {
         }
     };
     render();
-    if (frame_.viewport.shape == Viewport::Shape::round) {
+    if (frame_->viewport.shape == Viewport::Shape::round) {
         // Render each node once, then mask the two exterior runs of the dirty rows. Consecutive rows with the same
         // runs are one rectangle per side. This avoids multiplying every canvas/image draw by display height.
         // The mask is the physical bezel (unlit glass), not themed content.
@@ -503,11 +513,19 @@ void Renderer::paint(lv_layer_t *layer) {
                 rectangle(layer, {std::max<int32_t>(original.x1, right + 1), first, original.x2, last}, lv_color_black(),
                           LV_OPA_COVER);
         };
+        const int diameter = board_.profile().width;
+        if (round_insets_.empty()) {
+            round_insets_.reserve((diameter + 1) / 2);
+            for (int y = 0; y < (diameter + 1) / 2; ++y) {
+                const double dy = y + 0.5 - radius;
+                round_insets_.push_back(uint16_t(std::ceil(radius - std::sqrt(radius * radius - dy * dy))));
+            }
+        }
         int first = original.y1, run_left = 0, run_right = 0;
         for (int y = original.y1; y <= original.y2; ++y) {
-            const double dy = y + 0.5 - radius;
-            const double half = std::abs(dy) < radius ? std::sqrt(radius * radius - dy * dy) : 0;
-            const int left = int(std::ceil(radius - half)), right = int(std::floor(radius + half - 1));
+            const int row = std::min(y, diameter - 1 - y);
+            const int left = row < 0 ? int(std::ceil(radius)) : round_insets_[row];
+            const int right = diameter - 1 - left;
             if (y > first && (left != run_left || right != run_right)) {
                 mask(first, y - 1, run_left, run_right);
                 first = y;
@@ -530,7 +548,8 @@ void Renderer::paint_recovery_list(lv_layer_t *layer) {
     const auto back = area(geometry.back);
     rectangle(layer, back, lv(ink.recovery_fill), LV_OPA_COVER, 3,
               lv(list.selected == count ? ink.selected_border : ink.recovery_border), list.selected == count ? 2 : 1);
-    label(layer, back, "Back", lv(ink.text), LV_OPA_COVER, sd_fonts::face(14), 0, true, LV_TEXT_ALIGN_CENTER);
+    if (dirty_bands::overlaps(box_of(back), box_of(layer->_clip_area)))
+        label(layer, back, "Back", lv(ink.text), LV_OPA_COVER, sd_fonts::face(14), 0, true, LV_TEXT_ALIGN_CENTER);
     const auto original_clip = layer->_clip_area;
     const auto viewport = area(geometry.list);
     lv_area_t clipped;
@@ -541,6 +560,8 @@ void Renderer::paint_recovery_list(lv_layer_t *layer) {
     for (std::size_t index = first; index < count; ++index) {
         const auto row = geometry.row(index, list.scroll);
         if (row.y >= geometry.list.y + geometry.list.height) break;
+        if (row.y > clipped.y2 + 1) break;
+        if (row.y + row.height <= clipped.y1) continue;
         const bool selected = index == list.selected;
         const auto bounds = area(row);
         rectangle(layer, bounds, lv(ink.recovery_fill), LV_OPA_COVER, 3,
@@ -565,26 +586,34 @@ void Renderer::paint_recovery_list(lv_layer_t *layer) {
 // Theme `backdrop` (gradient, discs, grid), painted under every repaint strip. The gradient is drawn as bands along
 // its main axis (diagonals are approximated) and a soft disc as stacked rings: no blur on this hardware.
 void Renderer::paint_backdrop(lv_layer_t *layer) {
-    if (!frame_.theme_tokens || !frame_.theme_tokens->backdrop)
+    if (!frame_->theme_tokens || !frame_->theme_tokens->backdrop)
         return;
-    const auto &backdrop = *frame_.theme_tokens->backdrop;
+    const auto &backdrop = *frame_->theme_tokens->backdrop;
     const auto pal = theme_palette();
-    const int32_t width = pixels(frame_.viewport.width, 1, 4096), height = pixels(frame_.viewport.height, 1, 4096);
+    const int32_t width = pixels(frame_->viewport.width, 1, 4096), height = pixels(frame_->viewport.height, 1, 4096);
     const lv_area_t screen{0, 0, width - 1, height - 1};
     if (const auto base = pal.token("background"))
         rectangle(layer, screen, lv(*base), LV_OPA_COVER);
-    std::vector<Rgba> stops;
-    for (const auto &stop : backdrop.stops)
-        if (const auto color = pal.resolve(std::optional<std::string>(stop)))
-            stops.push_back(*color);
-    if (stops.size() > 1) {
+    if (gradient_theme_.lock() != frame_->theme_tokens) {
+        gradient_stops_.clear();
+        gradient_stops_.reserve(backdrop.stops.size());
+        for (const auto &stop : backdrop.stops)
+            if (const auto color = pal.resolve_text(stop))
+                gradient_stops_.push_back(*color);
         const double radians = backdrop.angle * 3.14159265358979323846 / 180.0;
         const double dx = std::sin(radians), dy = -std::cos(radians);
-        const bool vertical = std::abs(dy) >= std::abs(dx);
-        const bool reversed = vertical ? dy < 0 : dx < 0;
+        gradient_vertical_ = std::abs(dy) >= std::abs(dx);
+        gradient_reversed_ = gradient_vertical_ ? dy < 0 : dx < 0;
+        gradient_theme_ = frame_->theme_tokens;
+    }
+    const auto &stops = gradient_stops_;
+    if (stops.size() > 1) {
+        const bool vertical = gradient_vertical_, reversed = gradient_reversed_;
         const int32_t length = vertical ? height : width;
         constexpr int32_t band = 6;
-        for (int32_t at = 0; at < length; at += band) {
+        const auto first = std::max<int32_t>(0, vertical ? layer->_clip_area.y1 : layer->_clip_area.x1);
+        const auto last = vertical ? layer->_clip_area.y2 : layer->_clip_area.x2;
+        for (int32_t at = first / band * band; at < length && at <= last; at += band) {
             const lv_area_t bar = vertical ? lv_area_t{0, at, width - 1, std::min(at + band, height) - 1}
                                            : lv_area_t{at, 0, std::min(at + band, width) - 1, height - 1};
             if (!dirty_bands::overlaps(box_of(bar), box_of(layer->_clip_area)))
@@ -619,9 +648,9 @@ void Renderer::paint_backdrop(lv_layer_t *layer) {
         if (const auto color = pal.resolve(std::optional<std::string>(grid.color))) {
             const int32_t step = pixels(grid.size, 8, 512), line = std::max<int32_t>(1, pixels(grid.width, 0, 4));
             const auto line_opacity = opa(color, LV_OPA_COVER);
-            for (int32_t x = 0; x < width; x += step)
+            for (int32_t x = std::max<int32_t>(0, layer->_clip_area.x1) / step * step; x < width && x <= layer->_clip_area.x2; x += step)
                 rectangle(layer, {x, 0, x + line - 1, height - 1}, lv(*color), line_opacity);
-            for (int32_t y = 0; y < height; y += step)
+            for (int32_t y = std::max<int32_t>(0, layer->_clip_area.y1) / step * step; y < height && y <= layer->_clip_area.y2; y += step)
                 rectangle(layer, {0, y, width - 1, y + line - 1}, lv(*color), line_opacity);
         }
     }
@@ -703,7 +732,8 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
     // A surface that is not authored (or fully transparent) paints nothing: no kind invents a box. A border
     // exists only where border_width asks for one.
     const bool has_fill = background && background_opacity > LV_OPA_TRANSP;
-    if (!n.decoration && (has_fill || border_width > 0))
+    // Decorations can explicitly author a surface too (for example a toast pill).
+    if (has_fill || border_width > 0)
         rectangle(layer, bounds, lv(background.value_or(Rgba{})), has_fill ? background_opacity : lv_opa_t(LV_OPA_TRANSP), radius,
                   lv(edge_color), border_width, edge_opacity);
     // Theme bevel rings (retro-style raised/sunken edges), outermost first, inside the border. The engine already
@@ -752,7 +782,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
     }
     if (plan.key_hint) {
         const auto index = *plan.key_hint;
-        paint_node(layer, frame_.nodes[index], plan_[index]);
+        paint_node(layer, frame_->nodes[index], plan_[index]);
     }
     const Rgba part_color = colors.part, accent_color = colors.accent;
     switch (n.kind) {
@@ -786,14 +816,15 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
     case PrimitiveKind::text_input: {
         // A placeholder reads as the theme's muted ink; without that token it is the foreground at reduced strength.
         const bool placeholder = text.empty();
-        const auto muted = pal.token("muted");
+        const auto muted = placeholder ? pal.token("muted") : std::nullopt;
         const lv_opa_t ink_opacity = !placeholder ? foreground_opacity
                                      : muted      ? opa(muted, opacity)
                                                   : lv_opa_t(unsigned(foreground_opacity) * 6 / 10);
         std::string masked;
         if (!placeholder && n.kind == PrimitiveKind::text_input && n.secret) {
-            for (unsigned char byte : text)
-                if ((byte & 0xc0u) != 0x80u) masked.push_back('*');
+            masked.assign(std::count_if(text.begin(), text.end(), [](unsigned char byte) {
+                return (byte & 0xc0u) != 0x80u;
+            }), '*');
         }
         auto caption = n.label_box ? area(*n.label_box) : bounds;
         const auto right_inset = int32_t(std::floor(n.content_inset_right));
@@ -802,7 +833,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
             caption.x1 += inset;
             caption.x2 = std::max(caption.x1, caption.x2 - std::max(inset, right_inset));
         }
-        const std::string value = placeholder ? n.placeholder.value_or("") : n.secret ? masked : text;
+        const std::string &value = placeholder ? (n.placeholder ? *n.placeholder : text) : n.secret ? masked : text;
         const auto ink = lv(placeholder ? muted.value_or(fg_color) : fg_color);
         if (n.interaction.error_reason) {
             const auto *error_face = sd_fonts::face(12);
@@ -812,7 +843,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
                 const auto width = [&](const std::string &message) {
                     return int32_t(std::ceil(measure_block(message, TextSpec{}, error_face, 0, 0).width));
                 };
-                const std::string short_error = frame_.theme_tokens ? frame_.theme_tokens->states.error_label : "Error";
+                const std::string short_error = frame_->theme_tokens ? frame_->theme_tokens->states.error_label : "Error";
                 const std::string &reason = *n.interaction.error_reason;
                 const std::string message = width(reason) <= available ? reason :
                                             width(short_error) <= available ? short_error : "!";
@@ -840,14 +871,55 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
         break;
     }
     case PrimitiveKind::list: {
-        const double row_height = face->line_height + 6;
-        for (size_t i = 0; i < n.list_items.size(); ++i) {
+        const double row_height = list_row_height(n, face->line_height + 6);
+        const bool file_action = n.id == "file_select" || n.id == "file_play";
+        const auto first = size_t(std::max(0.0, std::floor((layer->_clip_area.y1 - n.bounds.y) / row_height)));
+        for (size_t i = first; i < n.list_items.size(); ++i) {
             const auto &item = n.list_items[i];
             auto row = area({n.bounds.x, n.bounds.y + i * row_height, n.bounds.width, row_height});
             if (row.y1 > bounds.y2 || row.y1 > layer->_clip_area.y2)
                 break;
             if (n.selected_key && *n.selected_key == item.key)
                 rectangle(layer, row, lv(pal.token_or("surface_variant", part_color)), opacity, 2, lv(accent_color), 1);
+            if (file_action) {
+                // Draw the marks directly so SD fonts need no symbol glyphs.
+                const auto cx = (row.x1 + row.x2) / 2, cy = (row.y1 + row.y2) / 2;
+                auto stroke = [&](int x, int y, int end_x, int end_y) {
+                    lv_draw_line_dsc_t line;
+                    lv_draw_line_dsc_init(&line);
+                    line.color = fg;
+                    line.opa = foreground_opacity;
+                    line.width = 3;
+                    line.round_start = line.round_end = true;
+                    line.p1 = {lv_value_precise_t(cx+x), lv_value_precise_t(cy+y)};
+                    line.p2 = {lv_value_precise_t(cx+end_x), lv_value_precise_t(cy+end_y)};
+                    lv_draw_line(layer, &line);
+                };
+                if (item.text == "—") stroke(-6,0,6,0);
+                else if (item.text == "▶") {
+                    stroke(-6,-9,-6,9);
+                    stroke(-6,-9,9,0);
+                    stroke(-6,9,9,0);
+                } else if (item.text == "●") {
+                    for(int y=-5;y<=5;++y) stroke(-5,y,5,y);
+                } else {
+                    stroke(-9,0,-3,6);
+                    stroke(-3,6,9,-7);
+                }
+                continue;
+            }
+            if (n.id == "controller_files" || n.id == "local_programs_entries") {
+                row.x1 += 6;
+                row.x2 -= 4;
+                TextSpec spec;
+                spec.shared = true;
+                spec.options.wrap = shared::Wrap::none;
+                spec.options.max_lines = 1;
+                spec.options.ellipsis = true;
+                const auto file_plan = plan_text(text_layouts_, row, item.text, spec, face, spacing, true);
+                paint_text(layer, file_plan, item.text, fg, foreground_opacity, face, spacing);
+                continue;
+            }
             label(layer, row, (n.selected_key && *n.selected_key == item.key ? "> " : "  ") + item.text, fg,
                   foreground_opacity, face, spacing);
         }
@@ -914,7 +986,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
             lv_area_t draw_bounds =
                 area({n.bounds.x + primitive.x, n.bounds.y + primitive.y, primitive.width, primitive.height});
             // A primitive without a (resolvable) colour inherits the node's foreground, never a literal.
-            const auto own = pal.resolve_text(primitive.color);
+            const auto &own = draw_plan.color;
             const Rgba ink = own.value_or(fg_color);
             const auto c = lv(ink);
             const auto draw_opacity = opa(ink, opacity);
@@ -1010,14 +1082,14 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
     }
     if (n.interaction.focused) {
         // `focus.color` is a token or hex; the theme's `focus` token (accent) is the fallback, then the foreground.
-        const Rgba ring = (frame_.focus_color ? pal.resolve_text(*frame_.focus_color) :
-                           frame_.theme_tokens ? pal.resolve_text(frame_.theme_tokens->focus.color) : std::nullopt)
-                              .value_or(pal.token_or("focus", fg_color));
+        const auto focus = (frame_->focus_color ? pal.resolve_text(*frame_->focus_color) :
+                           frame_->theme_tokens ? pal.resolve_text(frame_->theme_tokens->focus.color) : std::nullopt);
+        const Rgba ring = focus ? *focus : pal.token_or("focus", fg_color);
         rectangle(layer, bounds, lv(ring), LV_OPA_TRANSP, std::max(2, radius), lv(ring),
-                  frame_.theme_tokens ? pixels(frame_.theme_tokens->focus.width, 1, 16) : 2, opa(ring, LV_OPA_COVER));
+                  frame_->theme_tokens ? pixels(frame_->theme_tokens->focus.width, 1, 16) : 2, opa(ring, LV_OPA_COVER));
     }
     if (n.interaction.busy && n.kind != PrimitiveKind::button)
-        label(layer, bounds, (frame_.theme_tokens ? frame_.theme_tokens->states.busy_label : "Busy") + " " + text, fg,
+        label(layer, bounds, (frame_->theme_tokens ? frame_->theme_tokens->states.busy_label : "Busy") + " " + text, fg,
               opacity);
     if (n.interaction.error_reason && n.kind != PrimitiveKind::number_input && n.kind != PrimitiveKind::text_input)
         label(layer, bounds, *n.interaction.error_reason, lv(pal.token_or("error", fg_color)), opacity);
@@ -1026,29 +1098,45 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
 // Valid while the theme tokens and the font files are the ones it was made with: faces, spacing and text widths
 // depend on both.
 bool Renderer::plan_current() const {
-    return plan_.size() == frame_.nodes.size() && plan_epoch_ == theme_epoch_ && plan_fonts_ == sd_fonts::loaded();
+    return plan_.size() == frame_->nodes.size() && plan_epoch_ == theme_epoch_ && plan_fonts_ == sd_fonts::loaded();
 }
-void Renderer::plan_frame() {
+void Renderer::plan_frame(const RenderFrame *previous) {
     const bool fonts = sd_fonts::loaded();
     if (fonts != plan_fonts_)
         text_layouts_.clear();
     plan_fonts_ = fonts;
     plan_epoch_ = theme_epoch_;
-    const std::string theme_id = frame_.theme_tokens ? frame_.theme_tokens->id : std::string{};
-    plan_.clear();
-    plan_.reserve(frame_.nodes.size());
-    for (const auto &n : frame_.nodes)
-        plan_.push_back(plan_node(n, theme_id));
+    const std::string empty_theme;
+    const auto &theme_id = frame_->theme_tokens ? frame_->theme_tokens->id : empty_theme;
+    const auto count = frame_->nodes.size();
+    if (plan_.capacity() > 128 && count < plan_.capacity() / 4) {
+        std::vector<NodePlan>().swap(plan_);
+        previous = nullptr;
+    }
+    plan_.resize(count);
     std::unordered_map<std::string_view, size_t> hint_indices;
     constexpr std::string_view hint_prefix = "~hint.";
-    for (size_t i = 0; i < frame_.nodes.size(); ++i) {
-        const auto &node = frame_.nodes[i];
-        const std::string_view id = node.id;
-        if (node.decoration && id.substr(0, hint_prefix.size()) == hint_prefix)
-            hint_indices.emplace(id.substr(hint_prefix.size()), i);
+    for (size_t i = 0; i < count; ++i) {
+        const auto &node = frame_->nodes[i];
+        if (node.decoration) {
+            const std::string_view id = node.id;
+            if (id.substr(0, hint_prefix.size()) == hint_prefix)
+                hint_indices.emplace(id.substr(hint_prefix.size()), i);
+        }
+        // An unchanged index outside the engine damage has identical paint inputs.
+        // Rebuild merged hint bounds and decorations, even when only their owner moved.
+        if (previous && i < previous->nodes.size() && previous->nodes[i].id == node.id &&
+            !node.decoration && !plan_[i].key_hint && !plan_[i].paint_with_owner &&
+            node.bounds.width > 0 && node.bounds.height > 0) {
+            const auto box = box_of(area(node.bounds));
+            if (std::none_of(frame_->dirty_regions.begin(), frame_->dirty_regions.end(), [&](const Rect &r) {
+                    return dirty_bands::overlaps(box, box_of(area(r)));
+                })) continue;
+        }
+        plan_[i] = plan_node(node, theme_id);
     }
-    for (size_t i = 0; i < frame_.nodes.size() && !hint_indices.empty(); ++i) {
-        const auto &node = frame_.nodes[i];
+    for (size_t i = 0; i < frame_->nodes.size() && !hint_indices.empty(); ++i) {
+        const auto &node = frame_->nodes[i];
         if (node.decoration)
             continue;
         const auto hint = hint_indices.find(node.id);
@@ -1060,19 +1148,36 @@ void Renderer::plan_frame() {
         hint_indices.erase(hint);
     }
 }
+namespace {
+// Measurement and paint planning share one role lookup and one face selection.
+const lv_font_t *token_face(const TextToken *token, double size) {
+    return sd_fonts::face(size > 0 ? size : token ? token->size : 14);
+}
+int32_t token_spacing(const TextToken *token, const lv_font_t *face) {
+    if (!token || !std::isfinite(token->line_height) || token->line_height == 1) return 0;
+    return int32_t(std::round(face->line_height * (std::clamp(token->line_height, 0.5, 4.0) - 1)));
+}
+int32_t token_tracking(const TextToken *token, double size) {
+    if (!token || token->letter_spacing == 0) return 0;
+    return int32_t(std::lround(std::clamp(token->letter_spacing * (size > 0 ? size : token->size), -8.0, 32.0)));
+}
+}
 NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
     NodePlan plan;
-    const std::string role = n.style.text_role.value_or("body");
-    auto face = font(role, theme_id, n.font_size);
-    auto spacing = line_spacing(role, theme_id, n.font_size);
+    static const std::string body("body");
+    const auto &role = n.style.text_role ? *n.style.text_role : body;
+    const auto *token = text_token(role, theme_id);
+    auto face = token_face(token, n.font_size);
+    auto spacing = token_spacing(token, face);
     plan.face = face;
     plan.spacing = spacing;
-    plan.text = value_text(n);
     if (n.kind == PrimitiveKind::button && n.interaction.busy)
-        plan.text = frame_.theme_tokens ? frame_.theme_tokens->states.busy_label : "Busy";
+        plan.text = frame_->theme_tokens ? frame_->theme_tokens->states.busy_label : "Busy";
+    else
+        plan.text = value_text(n);
     plan.colors = resolve_colors(n, theme_palette());
-    const int32_t letter_space = tracking(role, theme_id, n.font_size);
-    if (uppercase(role, theme_id) && (n.kind == PrimitiveKind::text || n.kind == PrimitiveKind::value ||
+    const int32_t letter_space = token_tracking(token, n.font_size);
+    if (token && token->uppercase && (n.kind == PrimitiveKind::text || n.kind == PrimitiveKind::value ||
                                       n.kind == PrimitiveKind::button || n.kind == PrimitiveKind::toggle))
         plan.text = upper(std::move(plan.text));
     const auto bounds = area(n.bounds);
@@ -1126,7 +1231,7 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
         // The engine places a control's caption and icon (padding, alignment, stacking); painters only follow it.
         if (n.label_box)
             text_bounds = area(*n.label_box);
-        if (button && n.icon_box) {
+        if (button && n.icon_box && n.asset) {
             if (auto asset = assets_.find(*n.asset)) {
                 const auto icon = area(*n.icon_box);
                 plan.asset = asset;
@@ -1185,20 +1290,6 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
         plan.extent = dirty_bands::merged(plan.extent, box_of(area(*n.shadow_clip)));
     return plan;
 }
-const lv_font_t *Renderer::font(const std::string &role, const std::string &theme, double size_px) const {
-    double size = 14;
-    auto tokens = font_themes_.find(theme);
-    if (tokens != font_themes_.end()) {
-        auto style = tokens->second.find(role);
-        if (style == tokens->second.end())
-            style = tokens->second.find("body");
-        if (style != tokens->second.end())
-            size = style->second.size;
-    }
-    // Faces are LVGL binary fonts loaded from the SD card (sd_fonts); they keep the generated
-    // Montserrat 4-bit coverage and kerning. Select the nearest size; measurement uses the same face.
-    return sd_fonts::face(size_px > 0 ? size_px : size);
-}
 const TextToken *Renderer::text_token(const std::string &role, const std::string &theme) const {
     auto tokens = font_themes_.find(theme);
     if (tokens == font_themes_.end())
@@ -1208,42 +1299,29 @@ const TextToken *Renderer::text_token(const std::string &role, const std::string
         style = tokens->second.find("body");
     return style == tokens->second.end() ? nullptr : &style->second;
 }
-// Letter spacing is authored in em of the role's size; the face is the nearest one, so use its px size.
-int32_t Renderer::tracking(const std::string &role, const std::string &theme, double size_px) const {
-    const auto *token = text_token(role, theme);
-    return token ? int32_t(std::lround(std::clamp(token->letter_spacing * (size_px > 0 ? size_px : token->size), -8.0, 32.0))) : 0;
-}
-bool Renderer::uppercase(const std::string &role, const std::string &theme) const {
-    const auto *token = text_token(role, theme);
-    return token && token->uppercase;
+const lv_font_t *Renderer::font(const std::string &role, const std::string &theme, double size_px) const {
+    return token_face(size_px > 0 ? nullptr : text_token(role, theme), size_px);
 }
 int32_t Renderer::line_spacing(const std::string &role, const std::string &theme, double size_px) const {
-    double ratio = 1;
-    auto tokens = font_themes_.find(theme);
-    if (tokens != font_themes_.end()) {
-        auto text = tokens->second.find(role);
-        if (text == tokens->second.end())
-            text = tokens->second.find("body");
-        if (text != tokens->second.end())
-            ratio = text->second.line_height;
-    }
-    if (!std::isfinite(ratio))
-        ratio = 1;
-    return int32_t(std::round(font(role, theme, size_px)->line_height * (std::clamp(ratio, 0.5, 4.0) - 1)));
+    const auto *token = text_token(role, theme);
+    return token_spacing(token, token_face(token, size_px));
 }
 // Section 10.2 / 10.13. `wrap` or `max_lines` present: the shared breaker (text_layout.hpp), the same code
 // paint_node runs, so the measured line count is the painted one. Otherwise LVGL's own measurement, as before.
 Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest &request) {
     if (request.text.size() > 16384 || !std::isfinite(request.max_width) || request.max_width < 0)
         return Result<TextMetrics>::failure(sc_error("resource_limit", "Text measurement bound"));
-    const auto face = font(request.text_role, request.theme_id, request.font_size);
+    const auto *token = text_token(request.text_role, request.theme_id);
+    const auto face = token_face(token, request.font_size);
     TextSpec spec;
     spec.shared = request.wrap || request.max_lines;
     spec.options.wrap = wrap_of(request.wrap);
     spec.options.max_lines = lines_of(request.max_lines);
-    spec.tracking = tracking(request.text_role, request.theme_id, request.font_size);
-    const auto text = uppercase(request.text_role, request.theme_id) ? upper(request.text) : request.text;
-    const auto metrics = measure_block(text, spec, face, line_spacing(request.text_role, request.theme_id, request.font_size),
+    spec.tracking = token_tracking(token, request.font_size);
+    std::string converted;
+    if (token && token->uppercase) converted = upper(request.text);
+    const auto &text = token && token->uppercase ? converted : request.text;
+    const auto metrics = measure_block(text, spec, face, token_spacing(token, face),
                                        request.max_width);
     return Result<TextMetrics>::success({metrics.width, metrics.height, double(face->line_height - face->base_line),
                                          spec.shared ? std::optional<double>(metrics.lines) : std::nullopt,

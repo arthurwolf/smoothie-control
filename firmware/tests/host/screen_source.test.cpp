@@ -45,9 +45,13 @@ const char* kCompileError =
 std::string theme_yaml(const std::string& id) {
     std::ifstream file("themes/light.yaml");
     std::string text{std::istreambuf_iterator<char>(file), {}};
-    const auto at = text.find("\nid: light\n");
-    if (at == std::string::npos) std::abort();
-    return text.replace(at, 11, "\nid: " + id + "\n");
+    constexpr std::string_view marker = "\nid: light\n";
+    const auto at = text.find(marker);
+    if (at == std::string::npos) {
+        std::cerr << "Expected themes/light.yaml with id: light in the host test snapshot\n";
+        std::abort();
+    }
+    return text.replace(at, marker.size(), "\nid: " + id + "\n");
 }
 // A screen whose only edit in the live-reload test is a plain text readout (an in-place reload keeps the instance).
 std::string note_yaml(const std::string& note) {
@@ -119,8 +123,7 @@ struct Fixture {
         config.measurement_port = &port;
         config.viewport = round360();
         config.registry = &generated_component_registry();
-        std::ifstream theme("themes/light.yaml");
-        std::string text{std::istreambuf_iterator<char>(theme), {}};
+        const auto text = theme_yaml("light");
         config.theme = require(decode_theme(Bytes(text.begin(), text.end()), config.limits));
         runtime = require(create_runtime(config));
     }
@@ -185,7 +188,7 @@ struct Fixture {
     std::optional<std::string> text_of(const std::string& node) const {
         for (auto it = effects.rbegin(); it != effects.rend(); ++it)
             if (const auto* render = std::get_if<Render>(&*it))
-                for (const auto& n : render->frame.nodes)
+                for (const auto& n : render->frame().nodes)
                     if (n.id == node) return n.text;
         return std::nullopt;
     }
@@ -267,6 +270,20 @@ void edit_of_displayed_screen_reloads_within_debounce() {
     CHECK(f.diagnostics.empty());
 }
 
+void background_change_restarts_pending_reload_only_for_matching_source() {
+    Fixture f;
+    f.start();
+    f.navigate("a.yaml");
+    const auto displayed = f.runtime->get_snapshot();
+    f.source.touch(src("cnc/unrelated.yaml"), f.now);
+    CHECK(!f.source.any_due(f.now + 300));
+    f.source.touch(src("cnc/a.yaml"), f.now);
+    f.source.touch(src("cnc/a.yaml"), f.now + 100);
+    CHECK(!f.source.any_due(f.now + 399));
+    CHECK(f.source.due(displayed, f.now + 400).has_value());
+    CHECK(!f.source.any_due(f.now + 400));
+}
+
 void compile_error_shows_diagnostic_and_fix_reloads() {
     Fixture f;
     f.start();
@@ -331,6 +348,7 @@ int main() {
     first_open_shows_placeholder_then_screen();
     second_open_after_mount_reads_no_source();
     edit_of_displayed_screen_reloads_within_debounce();
+    background_change_restarts_pending_reload_only_for_matching_source();
     compile_error_shows_diagnostic_and_fix_reloads();
     package_theme_is_a_theme_pack_other_themes_stay_yaml();
     missing_screen_and_overrides_take_the_yaml_route();

@@ -5,36 +5,54 @@
 
 namespace smoothie_control::platform {
 
-void PackReadAhead::want(ContentRoot root, const std::string& target, const std::string& source,
+bool PackReadAhead::want(ContentRoot root, const std::string& target, const std::string& source,
                          const std::vector<std::string>& links) {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!last_source_.empty() && last_source_ != source) {
-        transitions_.erase(std::remove_if(transitions_.begin(), transitions_.end(),
-                                          [&](const auto& t) { return t.first == last_source_; }),
-                           transitions_.end());
-        transitions_.emplace_back(last_source_, source);
-        if (transitions_.size() > kMaxTransitions) transitions_.erase(transitions_.begin());
+        const bool returning = !transitions_.empty() && transitions_.back().first == source;
+        consecutive_returns_ = returning ? std::min(3u, consecutive_returns_ + 1) : 0;
+        // Each origin occurs once. Evict before insertion so a full history
+        // never grows its backing allocation just to discard the oldest pair.
+        const auto previous = std::find_if(transitions_.begin(), transitions_.end(),
+                                           [&](const auto& t) { return t.first == last_source_; });
+        if (previous != transitions_.end()) transitions_.erase(previous);
+        else if (transitions_.size() == kMaxTransitions) transitions_.erase(transitions_.begin());
+        transitions_.emplace_back(std::move(last_source_), source);
     }
     last_source_ = source;
 
-    std::vector<std::string> order;
-    for (auto t = transitions_.rbegin(); t != transitions_.rend(); ++t)
-        if (t->first == source && std::find(links.begin(), links.end(), t->second) != links.end()) order.push_back(t->second);
-    for (const auto& link : links)
-        if (link != source && std::find(order.begin(), order.end(), link) == order.end()) order.push_back(link);
-    if (order.size() > kMaxPacks) order.resize(kMaxPacks);
-
+    // Only the first two distinct links can ever be used. Avoid copying and
+    // deduplicating the entire menu, particularly on large settings screens.
     std::vector<Entry> next;
-    for (const auto& link : order) {
+    next.reserve(std::min(kMaxPacks, links.size()));
+    const auto queue = [&](const std::string& link) {
         const ContentPath pack{root, content_layout::pack_relative(target, link)};
         const auto kept = std::find_if(entries_.begin(), entries_.end(), [&](const Entry& e) { return e.pack == pack; });
         // Keep bytes still unused (or a read pending); a used or failed entry is read again for the new screen.
         if (kept != entries_.end() && (!kept->read || !kept->bytes.empty())) next.push_back(std::move(*kept));
         else next.push_back(Entry{pack, 0, {}, false});
+    };
+    const std::string *first = nullptr;
+    for (auto t = transitions_.rbegin(); t != transitions_.rend(); ++t) {
+        if (t->first != source) continue;
+        if (std::find(links.begin(), links.end(), t->second) != links.end()) {
+            first = &t->second;
+            queue(*first);
+        }
+        break;
+    }
+    if (!first || consecutive_returns_ < 3) {
+        for (const auto& link : links) {
+            if (link == source || (first && link == *first)) continue;
+            if (!first) first = &link;
+            queue(link);
+            if (next.size() == kMaxPacks) break;
+        }
     }
     for (const auto& entry : entries_)
         if (entry.read && !entry.bytes.empty()) ++counters_.dropped;  // read but never used
     entries_ = std::move(next);
+    return std::any_of(entries_.begin(), entries_.end(), [](const Entry& entry) { return !entry.read; });
 }
 
 bool PackReadAhead::fill_one(const ContentStore& store) {
@@ -88,6 +106,7 @@ void PackReadAhead::on_change(const ChangeEvent&) {
     // writes many packs, from re-reading the same two packs after every write.
     std::lock_guard<std::mutex> lock(mutex_);
     ++epoch_;
+    consecutive_returns_ = 0;
     entries_.clear();
 }
 

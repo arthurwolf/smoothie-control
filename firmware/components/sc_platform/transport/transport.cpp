@@ -99,8 +99,7 @@ void Transport::open(const OpenTransport &request) {
         closing_.store(false);
         terminal_reported_.store(false);
         opened_reported_.store(false);
-        websocket_fragmented_ = false;
-        websocket_frame_active_ = false;
+        websocket_message_ = {};
         Status s;
         if (config_.kind == TransportConfig::Kind::serial) {
             const auto &p = board_.profile();
@@ -400,66 +399,20 @@ void Transport::websocket_event(void *p, esp_event_base_t, int32_t event, void *
     std::lock_guard<std::mutex> lock(self->mutex_);
     if (self->terminal_reported_.load())
         return;
-    auto reject = [&] {
+    switch (self->websocket_message_.append(*received, self->limits_.max_receive_bytes)) {
+    case WebsocketMessage::Result::pending:
+        return;
+    case WebsocketMessage::Result::invalid:
         self->overflow_.store(true);
-        self->websocket_message_.clear();
-        self->websocket_frame_active_ = false;
-        self->websocket_fragmented_ = false;
-    };
-    if (received->payload_len < 0 || received->data_len < 0 || received->payload_offset < 0 ||
-        (received->data_len && !received->data_ptr)) {
-        reject();
         return;
-    }
-    if (received->payload_offset == 0) {
-        if (self->websocket_frame_active_) {
-            reject();
-            return;
-        }
-        if (received->op_code == 0) {
-            if (!self->websocket_fragmented_) {
-                reject();
-                return;
-            }
-        } else if (received->op_code == 1 || received->op_code == 2) {
-            if (self->websocket_fragmented_) {
-                reject();
-                return;
-            }
-            self->websocket_message_.clear();
-            self->websocket_binary_ = received->op_code == 2;
-        } else {
-            reject();
-            return;
-        }
-        self->websocket_expected_ = received->payload_len;
-        self->websocket_offset_ = 0;
-        self->websocket_frame_active_ = true;
-    }
-    if (!self->websocket_frame_active_ || received->payload_len != int(self->websocket_expected_) ||
-        received->payload_offset != int(self->websocket_offset_) ||
-        size_t(received->data_len) > self->websocket_expected_ - self->websocket_offset_ ||
-        size_t(received->data_len) > self->limits_.max_receive_bytes - self->websocket_message_.size()) {
-        reject();
+    case WebsocketMessage::Result::unsupported_binary:
+        self->emit({0, TransportError{self->connection_key_,
+                                      sc_error("unsupported_transport_frame", "Machine channel accepts protocol text only"),
+                                      DeliveryState::outcome_unknown}});
         return;
-    }
-    if (received->data_len)
-        self->websocket_message_.insert(self->websocket_message_.end(), received->data_ptr,
-                                        received->data_ptr + received->data_len);
-    self->websocket_offset_ += received->data_len;
-    if (self->websocket_offset_ == self->websocket_expected_) {
-        self->websocket_frame_active_ = false;
-        self->websocket_fragmented_ = !received->fin;
-        if (received->fin) {
-            if (self->websocket_binary_) {
-                self->emit({0, TransportError{self->connection_key_,
-                                              sc_error("unsupported_transport_frame",
-                                                       "Machine channel accepts protocol text only"),
-                                              DeliveryState::outcome_unknown}});
-            } else
-                self->emit({0, TransportData{self->connection_key_, std::move(self->websocket_message_)}});
-            self->websocket_message_.clear();
-        }
+    case WebsocketMessage::Result::text:
+        self->emit({0, TransportData{self->connection_key_, self->websocket_message_.take_text()}});
+        return;
     }
 } catch (const std::bad_alloc &) {
     AllocationBoundary::failed();
@@ -533,7 +486,7 @@ Status Transport::close_now() {
             return s;
         uart_pins_owned_ &= ~2U;
     }
-    websocket_message_.clear();
+    websocket_message_ = {};
     return {};
 }
 void Transport::close(const CloseTransport &request) {

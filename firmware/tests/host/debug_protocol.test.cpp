@@ -3,6 +3,8 @@
 #include <iostream>
 using namespace smoothie_control::platform;
 int main(){
+ assert(DebugProtocol::capture_bytes(172*640)==454080);
+ assert(DebugProtocol::capture_bytes(9)==38);
  // Nine pixels require only two coverage bytes; guards catch byte-per-pixel writes.
  DebugProtocol packed;uint16_t packed_live[9]{},packed_frozen[9]{},row[3]{1,2,3};
  uint8_t guarded[11];std::memset(guarded,0xa5,sizeof guarded);
@@ -13,10 +15,21 @@ int main(){
  packed.flush(0,1,2,1,reinterpret_cast<uint8_t*>(row));
  packed.flush(0,2,1,2,reinterpret_cast<uint8_t*>(row));packed.complete(true);
  assert(packed.command("1 snapshot").find("not_ready")!=std::string::npos);
+ assert(!packed.completed_pixels(3,3));
  packed.flush(2,2,2,2,reinterpret_cast<uint8_t*>(row+2));packed.complete(true);
  assert(packed.command("2 snapshot").find("OK 1 3 3")!=std::string::npos);
+ assert(packed.completed_pixels(3,3)==packed_live && !packed.completed_pixels(1,9));
+ uint16_t strip[]={10,11,12,13,14,15};
+ packed.flush(0,1,2,2,reinterpret_cast<uint8_t*>(strip));
+ assert(packed.command("7 snapshot").find("not_ready")!=std::string::npos);
+ assert(!packed.completed_pixels(3,3));
+ packed.flush(1,0,1,2,reinterpret_cast<uint8_t*>(row));packed.complete(true);
+ const uint16_t updated[]={1,1,3,10,2,12,13,3,15};
+ assert(!std::memcmp(packed_live,updated,sizeof updated));
+ assert(packed_frozen[4]==2&&packed_frozen[8]==3);
  packed.fail_frame();packed.flush(2,2,2,2,reinterpret_cast<uint8_t*>(row));packed.complete(true);
  assert(packed.command("3 snapshot").find("not_ready")!=std::string::npos);
+ assert(!packed.completed_pixels(3,3));
  packed.flush(0,0,2,2,reinterpret_cast<uint8_t*>(packed_live));packed.complete(true);
  assert(packed.command("4 snapshot").find("OK 2 3 3")!=std::string::npos);
  assert(guarded[0]==0xa5&&guarded[3]==0xa5);

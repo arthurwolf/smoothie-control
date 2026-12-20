@@ -6,13 +6,16 @@
 namespace smoothie_control::platform {
 class Executor {
     struct Work {std::shared_ptr<Operation> operation;std::function<void()> call,allocation_failure;};
-    BoundedQueue<Work> queue_{32,0};
-    TaskHandle_t task_=nullptr;SemaphoreHandle_t stopped_=nullptr;
+    static constexpr size_t kCapacity = 32;
+    BoundedQueue<Work> queue_{kCapacity,0};
+    std::atomic<TaskHandle_t> task_{nullptr};
+    SemaphoreHandle_t stopped_=nullptr;
     std::atomic<size_t> pending_{0};
     std::atomic<bool> stopping_{false},finished_{true};
     std::mutex operations_mutex_;std::vector<std::weak_ptr<Operation>> operations_;
     static void entry(void*);
-    bool pthread_mode_=false;
+    enum class WorkerKind { task, capability_task, pthread };
+    WorkerKind kind_ = WorkerKind::task;
     static void* pthread_entry(void*);
     bool submit_impl(std::shared_ptr<Operation>,std::function<void()>,std::function<void()>,bool optional);
 public:
@@ -26,7 +29,7 @@ public:
     bool submit_optional(std::shared_ptr<Operation> operation,std::function<void()> work,std::function<void()> allocation_failure={});
     // Wait until admitted work has retired; never call from this executor itself.
     bool run_sync(std::shared_ptr<Operation> operation,std::function<void()> work);
-    bool available()const{return task_&&!stopping_.load()&&pending_.load()<32;}
+    bool available()const{return task_&&!stopping_.load()&&pending_.load()<kCapacity;}
     void cancel(OperationId);
     void cancel_all();
     void request_stop();

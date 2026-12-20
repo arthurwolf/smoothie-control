@@ -19,7 +19,7 @@ namespace {
 std::optional<uint32_t> rendered_instance(const std::vector<CoreEffect> &effects) {
     for (const auto &effect : effects)
         if (const auto *render = std::get_if<Render>(&effect))
-            return render->frame.screen_instance_id;
+            return render->frame().screen_instance_id;
     return std::nullopt;
 }
 

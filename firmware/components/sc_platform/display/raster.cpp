@@ -25,7 +25,15 @@ bool AssetCache::Entry::compact() {
     else
         return false;
     const uint32_t width = buffer->header.w, height = buffer->header.h;
-    auto *target = lv_draw_buf_create(width, height, alpha ? LV_COLOR_FORMAT_RGB565A8 : LV_COLOR_FORMAT_RGB565, 0);
+    bool translucent = false;
+    if (alpha) {
+        for (uint32_t y = 0; y < height && !translucent; ++y) {
+            const auto *row = buffer->data + size_t(y) * buffer->header.stride;
+            for (uint32_t x = 0; x < width; ++x)
+                if (row[4 * x + 3] != 255) { translucent = true; break; }
+        }
+    }
+    auto *target = lv_draw_buf_create(width, height, translucent ? LV_COLOR_FORMAT_RGB565A8 : LV_COLOR_FORMAT_RGB565, 0);
     if (!target)
         return false;
     const uint32_t stride = target->header.stride;
@@ -33,7 +41,7 @@ bool AssetCache::Entry::compact() {
         const uint8_t *in = buffer->data + size_t(y) * buffer->header.stride;
         auto *out = reinterpret_cast<uint16_t *>(target->data + size_t(y) * stride);
         // The A8 plane follows the colour plane; its rows are half as wide in bytes as the colour rows.
-        uint8_t *mask = alpha ? target->data + size_t(stride) * height + size_t(stride / 2) * y : nullptr;
+        uint8_t *mask = translucent ? target->data + size_t(stride) * height + size_t(stride / 2) * y : nullptr;
         for (uint32_t x = 0; x < width; ++x, in += step) {
             out[x] = rgb565(in[2], in[1], in[0]);
             if (mask)

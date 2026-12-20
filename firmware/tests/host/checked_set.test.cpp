@@ -22,6 +22,14 @@ ChangeEvent event(ChangeKind kind, std::string relative, ContentRoot root = SD, 
 }
 ChangeEvent written(std::string relative, ContentRoot root = SD) { return event(ChangeKind::written, std::move(relative), root); }
 
+void pack_paths_and_format_events() {
+    using content_layout::pack_relative;
+    CHECK(pack_relative("round", "long/directory/name.yml") == "data/screens/compiled/round/long/directory/name.scpk");
+    CHECK(pack_relative("round", "a.yaml.yaml") == "data/screens/compiled/round/a.yaml.scpk");
+    CHECK(pack_relative("round", "a.yaml/sub") == "data/screens/compiled/round/a.yaml/sub");
+    CHECK(CheckedSet::classify(written("data/screens/compiled/FORMAT")).kind == CheckedSet::Effect::Kind::clear_root);
+    CHECK(CheckedSet::classify(written("data/screens/compiled/FORMAT.old")).kind == CheckedSet::Effect::Kind::none);
+}
 void mark_then_contains() {
     CheckedSet set;
     CHECK(!set.contains(SD, 1, k("cnc/home.yaml")));
@@ -225,6 +233,7 @@ void affected_by_matches_invalidate_rules() {
 }  // namespace
 
 int main() {
+    pack_paths_and_format_events();
     mark_then_contains();
     different_generation_is_not_contained();
     written_event_erases_only_that_key();

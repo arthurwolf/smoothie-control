@@ -79,7 +79,8 @@ public:
         const bool rename = event.kind == K::renamed_from || event.kind == K::renamed_to;
         if (event.kind == K::volume_reset) return {Effect::Kind::clear_root, 0};
         if (event.kind == K::directory_created) return {};
-        if (relative == std::string(content_layout::kCompiledPrefix) + "FORMAT")
+        if (content_layout::starts_with(relative, content_layout::kCompiledPrefix) &&
+            std::string_view(relative).substr(content_layout::kCompiledPrefix.size()) == "FORMAT")
             return {Effect::Kind::clear_root, 0};  // freshness of every pack in the root
         if (event.kind == K::directory_removed || rename) {
             // Hidden names (".trash-cnc-1", ".x.sc-tmp-1") hold no active content: sources and packs are never dot-names,
@@ -106,7 +107,9 @@ public:
     }
     /** True when the event changes the file `source_key` or any of its dependencies. */
     static bool affected_by(const ChangeEvent& event, uint64_t source_key, const std::vector<uint64_t>& dependency_keys) {
-        const auto effect = classify(event);
+        return affected_by(classify(event), source_key, dependency_keys);
+    }
+    static bool affected_by(Effect effect, uint64_t source_key, const std::vector<uint64_t>& dependency_keys) {
         if (effect.kind == Effect::Kind::clear_root) return true;
         if (effect.kind == Effect::Kind::none) return false;
         return effect.key == source_key ||
@@ -208,8 +211,9 @@ private:
         const auto at = std::lower_bound(keys.begin(), keys.end(), value);
         if (at != keys.end() && *at == value) return;
         // Grow by hand so the reservation never exceeds kMaxChecked (vector doubling could overshoot).
+        const auto offset = at - keys.begin();  // reserve can invalidate at
         if (keys.size() == keys.capacity()) keys.reserve(std::min(kMaxChecked, std::max<size_t>(16, keys.capacity() * 2)));
-        keys.insert(std::lower_bound(keys.begin(), keys.end(), value), value);
+        keys.insert(keys.begin() + offset, value);
     }
     static void clear_locked(RootKeys& r) {
         r.checked.clear();

@@ -49,11 +49,16 @@ class UploadWithLostAcknowledgement:
 
 class RescueClientTests(unittest.TestCase):
     def test_supervised_info_can_read_a_full_usb_trace(self):
-        reply=b"SCDBG1 1 OK usb_trace="+b"x"*3000+b" sdk_valid=1 machine_allowed=0\n"
+        reply=b"SCDBG1 1 OK usb_trace="+b"x"*2500+b" catalogue="+b"y"*2000+b" sdk_valid=1 machine_allowed=0\n"
         link=client.Link.__new__(client.Link)
         link.serial=Mock()
         link.serial.read_until.side_effect=lambda _separator, size: reply[:size]
         self.assertTrue(link.application_request("info").endswith("sdk_valid=1 machine_allowed=0"))
+        with self.assertRaisesRegex(ValueError, "protocol limit"):
+            link.application_request("hello")
+        link.serial.read_until.side_effect=lambda _separator, size: b"x"*size
+        with self.assertRaisesRegex(ValueError, "protocol limit"):
+            link.application_request("info")
 
     def test_lost_data_acknowledgement_reconciles_without_replaying_write(self):
         link=UploadWithLostAcknowledgement()

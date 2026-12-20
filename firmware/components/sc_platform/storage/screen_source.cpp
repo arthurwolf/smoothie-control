@@ -1,5 +1,6 @@
 // ScreenSource (plan Task 4.6): see screen_source.hpp.
 #include "sc_platform/screen_source.hpp"
+#include "sc_platform/pack_freshness.hpp"
 #include <algorithm>
 #include <atomic>
 
@@ -176,13 +177,7 @@ void ScreenSource::deliver(const Read& read, LoadedContent content, std::optiona
         std::lock_guard<std::mutex> lock(mutex_);
         kept_.push_back(Kept{read.source, std::move(content)});
         while (kept_.size() > options_.kept_results) kept_.pop_front();
-        Remembered placeholder;
-        placeholder.interface_id = read.interface_id;
-        placeholder.core_path = read.core_path;
-        placeholder.root = read.source.root;
-        placeholder.screen_id = std::move(placeholder_id);
-        placeholder.due_at = 0;  // immediately
-        arm_locked(std::move(placeholder));
+        arm_locked({read.interface_id, read.core_path, std::move(placeholder_id), 0});
         return;
     }
     Remembered entry;
@@ -198,8 +193,7 @@ void ScreenSource::deliver(const Read& read, LoadedContent content, std::optiona
         return;
     }
     count(&Counters::pack_screens);
-    for (const auto& dependency : content.header.dependencies)
-        entry.dependency_keys.push_back(CheckedSet::key(read.source.root, dependency.path));
+    entry.dependency_keys = pack_freshness::dependency_keys(read.source.root, content.header);
     remember(std::move(entry));
     if (delivered_) delivered_(read.source, content.header);
     emit(ScreenReady{read.key, read.core_path, std::move(content.screen), hex(content.header.source.sha256)});
@@ -216,7 +210,7 @@ void ScreenSource::remember(Remembered entry) {
     while (remembered_.size() > options_.remembered_screens) remembered_.pop_front();
 }
 
-void ScreenSource::arm_locked(Remembered entry) {
+void ScreenSource::arm_locked(PendingReload entry) {
     for (auto& armed : armed_)
         if (armed.interface_id == entry.interface_id && armed.core_path == entry.core_path) {
             armed = std::move(entry);  // a later change restarts the debounce
@@ -243,17 +237,13 @@ void ScreenSource::on_change(const ChangeEvent& event, uint64_t now_ms) {
     default:
         break;
     }
+    const auto effect = CheckedSet::classify(event);
     std::lock_guard<std::mutex> lock(mutex_);
     if (event.kind == ChangeKind::volume_reset || content_layout::starts_with(event.path.relative, kOverridesDirectory) ||
         content_layout::starts_with(kOverridesDirectory, event.path.relative))
         overrides_present_[root_index(event.path.root)].reset();
     if (event.kind == ChangeKind::volume_reset) kept_.clear();
-    for (const auto& entry : remembered_) {
-        if (entry.root != event.path.root || !CheckedSet::affected_by(event, entry.source_key, entry.dependency_keys)) continue;
-        auto armed = entry;
-        armed.due_at = now_ms + options_.debounce_ms;
-        arm_locked(std::move(armed));
-    }
+    arm_affected_locked(event.path.root, effect, now_ms);
 }
 
 void ScreenSource::touch(const ContentPath& source, uint64_t now_ms) {
@@ -261,20 +251,20 @@ void ScreenSource::touch(const ContentPath& source, uint64_t now_ms) {
     if (!below) return;
     const auto key = CheckedSet::key(source.root, *below);
     std::lock_guard<std::mutex> lock(mutex_);
+    arm_affected_locked(source.root, {CheckedSet::Effect::Kind::erase_key, key}, now_ms);
+}
+
+void ScreenSource::arm_affected_locked(ContentRoot root, CheckedSet::Effect effect, uint64_t now_ms) {
+    if (effect.kind == CheckedSet::Effect::Kind::none) return;
     for (const auto& entry : remembered_) {
-        if (entry.root != source.root) continue;
-        if (entry.source_key != key &&
-            std::find(entry.dependency_keys.begin(), entry.dependency_keys.end(), key) == entry.dependency_keys.end())
-            continue;
-        auto armed = entry;
-        armed.due_at = now_ms + options_.debounce_ms;
-        arm_locked(std::move(armed));
+        if (entry.root == root && CheckedSet::affected_by(effect, entry.source_key, entry.dependency_keys))
+            arm_locked({entry.interface_id, entry.core_path, std::nullopt, now_ms + options_.debounce_ms});
     }
 }
 
 bool ScreenSource::any_due(uint64_t now_ms) const {
     std::lock_guard<std::mutex> lock(mutex_);
-    return std::any_of(armed_.begin(), armed_.end(), [&](const Remembered& entry) { return entry.due_at <= now_ms; });
+    return std::any_of(armed_.begin(), armed_.end(), [&](const PendingReload& entry) { return entry.due_at <= now_ms; });
 }
 
 std::optional<ScreenSource::Reload> ScreenSource::due(const RuntimeSnapshot& displayed, uint64_t now_ms) {

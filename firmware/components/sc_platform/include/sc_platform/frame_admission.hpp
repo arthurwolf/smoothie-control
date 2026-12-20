@@ -13,10 +13,28 @@ inline constexpr double node_limit = 32767, canvas_limit = 1e7;
 struct Refusal {
     std::string code, message;
 };
+// Identify the core's complete alarm layer for ownerless frame admission.
+inline bool alarm_overlay(const RenderFrame &frame) {
+    static constexpr const char *ids[] = {"~alarm.backdrop", "~alarm.panel", "~alarm.title", "~alarm.reason", "~alarm.unlock", "~alarm.home"};
+    constexpr std::size_t count = sizeof(ids) / sizeof(ids[0]);
+    if (frame.nodes.size() == count) {
+        bool match = true;
+        for (std::size_t i = 0; i < count; ++i) match = match && frame.nodes[i].id == ids[i];
+        if (match) return true;
+    }
+    if (frame.nodes.size() < 4 || frame.nodes.size() > 10 || frame.nodes[0].id != "~home.backdrop" ||
+        frame.nodes[1].id != "~home.panel" || frame.nodes[2].id != "~home.title" || frame.nodes.back().id != "~home.cancel") return false;
+    for (std::size_t i = 3; i + 1 < frame.nodes.size(); ++i) {
+        const auto &id = frame.nodes[i].id;
+        if (id.size() != 11 || id.compare(0, 10, "~home.axis.") != 0 || std::string("XYZABC").find(id.back()) == std::string::npos) return false;
+    }
+    return true;
+}
 // Core frames belong to a content screen; native recovery and chooser shells
 // have no core owner and must not be replaced by pre-start invalidations.
 inline bool current_screen_owner(const RenderFrame &frame, const RuntimeSnapshot &snapshot) {
-    return frame.screen_instance_id.has_value() && frame.screen_instance_id == snapshot.screen_instance_id;
+    return (frame.screen_instance_id.has_value() && frame.screen_instance_id == snapshot.screen_instance_id) ||
+           (!frame.screen_instance_id && !snapshot.screen_instance_id && alarm_overlay(frame));
 }
 inline std::optional<Refusal> node_count(const RenderFrame &frame) {
     if (frame.nodes.size() > node_ceiling)

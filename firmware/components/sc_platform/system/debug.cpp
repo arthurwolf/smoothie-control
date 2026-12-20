@@ -161,8 +161,9 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     if(width&&height&&width<=1024&&height<=1024){
         const size_t count=size_t(width)*height;
         const unsigned caps=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
-        if(smoothie_control::platform::kHasBulkMemory&&heap_caps_get_largest_free_block(caps)>=count*5) // no screenshot shadow without PSRAM
-            candidate->buffers=heap_caps_calloc(count,5,caps);
+        const size_t bytes=DebugProtocol::capture_bytes(count);
+        if(smoothie_control::platform::kHasBulkMemory&&heap_caps_get_largest_free_block(caps)>=bytes) // no screenshot shadow without PSRAM
+            candidate->buffers=heap_caps_calloc(1,bytes,caps);
         if(candidate->buffers){auto* live=static_cast<uint16_t*>(candidate->buffers);candidate->protocol.attach(width,height,live,live+count,reinterpret_cast<uint8_t*>(live+2*count));}
     }
 #else
@@ -361,6 +362,13 @@ bool debug_recovery_usable(bool sdk_valid_at_boot){
 }
 uint64_t debug_input_request_id(){return session?session->protocol.admitting_request_id():0;}
 bool debug_command_from_web(){return remote_running.load();}
+#if CONFIG_SC_USB_COMPOSITE
+bool debug_schedule_normal_restart(){
+    if(!session || session->reboot || debug_command_from_web())return false;
+    schedule_restart(*session,1);
+    return true;
+}
+#endif
 void debug_console_extension(std::function<std::string(const std::vector<std::string>&)> provider){console_extension=std::move(provider);}
 void debug_status_providers(std::function<std::string()> network_json,
                             std::function<std::string()> settings_dump,
@@ -494,6 +502,9 @@ void debug_poll(){
 }
 // Presentation identity is separate from revision: an asset-ready repaint can reuse a revision.
 void debug_present(){if(session)++session->presentation;}
+const uint16_t *debug_completed_pixels(unsigned width,unsigned height){
+    return session ? session->protocol.completed_pixels(width,height) : nullptr;
+}
 void debug_flush(int x1,int y1,int x2,int y2,const uint8_t* pixels,bool last,uint64_t revision){
     if(!session)return;
     auto& s=*session;

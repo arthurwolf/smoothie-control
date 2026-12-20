@@ -80,6 +80,10 @@ private:
         ContentRoot root = ContentRoot::sd;
         uint64_t source_key = 0;
         std::vector<uint64_t> dependency_keys;
+    };
+    struct PendingReload {
+        std::string interface_id;
+        smoothie_control::ContentPath core_path;
         std::optional<std::string> screen_id;  // a reload only replaces this definition id (the placeholder)
         uint64_t due_at = 0;                   // when armed
     };
@@ -96,7 +100,7 @@ private:
     std::optional<ContentPath> package_theme_;
     std::deque<Remembered> remembered_;
     std::deque<Kept> kept_;
-    std::vector<Remembered> armed_;  // reloads waiting for their debounce
+    std::vector<PendingReload> armed_;  // reloads waiting for their debounce
     std::set<std::pair<std::string, std::string>> reloading_;  // (interface, core path) returned by due(), not read yet
     // Per root: whether data/screens/overrides exists (nullopt: not looked at since the last change there).
     std::array<std::optional<bool>, 3> overrides_present_;
@@ -107,7 +111,8 @@ private:
     void deliver(const Read& read, LoadedContent content, std::optional<std::string> placeholder_id, const Emit& emit,
                  const Legacy& legacy);
     void remember(Remembered entry);
-    void arm_locked(Remembered entry);
+    void arm_locked(PendingReload entry);
+    void arm_affected_locked(ContentRoot root, CheckedSet::Effect effect, uint64_t now_ms);
     void count(uint32_t Counters::*field);
 };
 }  // namespace smoothie_control::platform

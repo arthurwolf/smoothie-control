@@ -1,6 +1,7 @@
 #pragma once
 #include "sc_platform/sd_shell.hpp"
 #include <sc_platform/renderer.hpp>
+#include <sc_platform/asset_retry.hpp>
 #include <sc_platform/validation_worker_budget.hpp>
 #include <sc_platform/input.hpp>
 #include <sc_platform/audio.hpp>
@@ -142,7 +143,7 @@ class Application {
     HostConfigurationSource configuration_source_=HostConfigurationSource::unavailable;
     // config.yaml settings, Wi-Fi/network worker and the internet/live-data services (host_services.cpp).
     SettingsStore host_settings_;Executor network_worker_;std::unique_ptr<OnlineServices> online_;
-    std::string interface_selection_error_;
+    std::string interface_selection_error_, loading_interface_;
     bool settings_available_=false,settings_dirty_=false,settings_publish_pending_=false,network_publish_pending_=true,live_publish_pending_=true;
     bool wifi_preferences_dirty_=false,wifi_preferences_writable_=true,wifi_paused_=false;
     std::string wifi_preferences_error_;
@@ -196,7 +197,7 @@ class Application {
     std::map<std::string,PackageMetadata> metadata_;
     std::map<RequestKey,DialogLink> plugin_dialogs_;
     std::map<RequestKey,Service> sounds_;std::map<RequestKey,AdminSink> admin_core_;
-    std::set<std::string> failed_assets_;
+    AssetRetry asset_retry_;
     std::vector<InterfaceEntry> interfaces_;  // every scanned folder, invalid ones with their error
     std::optional<Status> recovery_catalogue_warning_;
     void present_recovery_catalogue_warning();
@@ -235,8 +236,11 @@ class Application {
     std::optional<std::vector<std::string>> preference_target_paths_;  // YAML documents of the interface
     bool preference_targets_busy_=false,preference_targets_complete_=false;
     RuntimeSnapshot last_snapshot_;ThemeTokens base_theme_;std::string active_theme_id_;Viewport active_viewport_;
-    std::optional<RenderFrame> pending_frame_;
+    std::shared_ptr<const RenderFrame> pending_frame_;
     size_t pending_asset_count_=0;
+    bool pending_asset_repaint_=false, pending_asset_metrics_=false;
+    std::vector<std::shared_ptr<AssetCache::Entry>> arriving_assets_;
+    void paint_arrivals();
     // One storage operation per pinned asset; repeated frames share its read.
     std::map<std::string,uint64_t> asset_read_frames_;
     TaskHandle_t scheduler_task_=nullptr;
@@ -252,7 +256,7 @@ class Application {
             // Only replaceable visual/telemetry effects are coalesced, and only
             // within the same immutable screen or machine session identity.
             if constexpr(std::is_same_v<E,CoreEffect>){if(auto render=std::get_if<Render>(&effect)){
-                for(auto i=effects_.begin();i!=effects_.end();)if(auto core=std::get_if<CoreEffect>(&*i);core&&std::holds_alternative<Render>(*core)&&std::get<Render>(*core).frame.screen_instance_id==render->frame.screen_instance_id){effect_payload_bytes_-=std::min(effect_payload_bytes_,effect_bytes(*i));i=effects_.erase(i);}else ++i;
+                for(auto i=effects_.begin();i!=effects_.end();)if(auto core=std::get_if<CoreEffect>(&*i);core&&std::holds_alternative<Render>(*core)&&std::get<Render>(*core).frame().screen_instance_id==render->frame().screen_instance_id){effect_payload_bytes_-=std::min(effect_payload_bytes_,effect_bytes(*i));i=effects_.erase(i);}else ++i;
             }}
             if constexpr(std::is_same_v<E,MachineEffect>){if(auto snapshot=std::get_if<SnapshotChanged>(&effect)){
                 for(auto i=effects_.begin();i!=effects_.end();)if(auto machine=std::get_if<MachineEffect>(&*i);machine&&std::holds_alternative<SnapshotChanged>(*machine)&&std::get<SnapshotChanged>(*machine).snapshot.session_id==snapshot->snapshot.session_id){effect_payload_bytes_-=std::min(effect_payload_bytes_,effect_bytes(*i));i=effects_.erase(i);}else ++i;
@@ -305,7 +309,7 @@ class Application {
     std::optional<InterfaceRead> prepare_read(const std::string& interface_id,const std::string& path,ScError& refused)const;
     Status read_interface(const InterfaceRead&,size_t limit,FileInfo& out,const Operation* operation);
     Audio::Reader sound_reader(const AssetReference&)const;
-    void frame(RenderFrame);
+    void frame(std::shared_ptr<const RenderFrame>);
     void inspect_asset(AssetReference,uint64_t);
     void begin_recovery(bool retry_storage_mount=false);
     void recovery_shell(const std::string&);

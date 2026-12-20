@@ -26,18 +26,21 @@ inline std::optional<std::string> source_relative(std::string_view relative) {
 }
 inline bool is_yaml_name(std::string_view name) { return ends_with(name, ".yaml") || ends_with(name, ".yml"); }
 // "cnc/home.yaml" -> "cnc/home" (extension dropped); non-YAML names are returned unchanged.
-inline std::string without_yaml_extension(std::string_view below_src) {
-    if (ends_with(below_src, ".yaml")) return std::string(below_src.substr(0, below_src.size() - 5));
-    if (ends_with(below_src, ".yml")) return std::string(below_src.substr(0, below_src.size() - 4));
-    return std::string(below_src);
+inline std::string_view without_yaml_extension(std::string_view below_src) {
+    if (ends_with(below_src, ".yaml")) below_src.remove_suffix(5);
+    else if (ends_with(below_src, ".yml")) below_src.remove_suffix(4);
+    return below_src;
 }
 // Root-relative pack path for a path below src/ and a target key ("round-360").
 // A YAML file maps to <name>.scpk; a directory maps to the directory of the same name.
 inline std::string pack_relative(std::string_view target, std::string_view below_src) {
-    std::string out(kCompiledPrefix);
-    out.append(target).push_back('/');
-    if (is_yaml_name(below_src)) out.append(without_yaml_extension(below_src)).append(kPackExtension);
-    else out.append(below_src);
+    const auto stem = without_yaml_extension(below_src);
+    const bool pack = stem.size() != below_src.size();
+    std::string out;
+    out.reserve(kCompiledPrefix.size() + target.size() + 1 + stem.size() + (pack ? kPackExtension.size() : 0));
+    out.append(kCompiledPrefix).append(target).push_back('/');
+    out.append(stem);
+    if (pack) out.append(kPackExtension);
     return out;
 }
 // For a root-relative path under compiled/<target>/, the path below src/ without extension

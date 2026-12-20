@@ -45,6 +45,7 @@ SDK_TEST_NAMES = (
     "narrow icon buttons preserve a readable single-line caption beside key hints",
     "partial title repaint preserves every glyph across narrow damage regions",
     "headless LVGL paints engine decorations with exact alpha and bounded partial repaint",
+    "removing a request notification restores the underlying pixels",
     "headless LVGL breaks, clamps, ellipsizes and aligns authored text like its measurement",
     "headless LVGL draws arcs as pies, closes polylines and anchors canvas text",
     "headless LVGL colours components from the theme and paints no surface nobody authored",
@@ -144,6 +145,11 @@ def run(argv, env=None, cwd=None):
 def needs_qemu_tools(target, rescue_only, network_tests_only):
     """Select shared QEMU tools for flows that actually run the S3 emulator."""
     return not rescue_only and (target == "esp32s3" or network_tests_only)
+
+
+def uses_emulator_dependency_cache(args):
+    """Keep emulator-only qualification separate from physical target builds."""
+    return args.sdk_tests_only or args.network_tests_only or args.emulate_display or args.reuse_emulator_toolchain
 
 
 def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=False,
@@ -1182,7 +1188,7 @@ def main(resources):
     # this cache generation forward so a stale prior-generation lock cannot
     # serialize fresh emulator qualification indefinitely. Pinned downloads
     # remain verified, and this generation is shared by later emulator jobs.
-    use_emulator_cache = args.network_tests_only or args.emulate_display or args.reuse_emulator_toolchain
+    use_emulator_cache = uses_emulator_dependency_cache(args)
     cache = Path("/data/smoothie-control-emulator-network-deps-20261025" if
                  use_emulator_cache else
                  "/data/smoothie-control-esp32-validation-deps-20261013")
@@ -1254,7 +1260,7 @@ def main(resources):
         # Reuse the verified shared copy before requesting the pinned Ubuntu package.
         reuse_verified_archive(Path("/data/smoothie-control-esp32-validation-deps-20261013/dependencies/libslirp0_4.9.1-1ubuntu1.1_amd64.deb"),
                                qemu_deb, "bfc8e5afed3287ecd28675fd683913e6b3c9d73bd16a63bc8f45cc3b7e6f83fb")
-        download("https://mirrors.kernel.org/ubuntu/pool/main/libs/libslirp/libslirp0_4.9.1-1ubuntu1.1_amd64.deb", qemu_deb,
+        download("https://archive.ubuntu.com/ubuntu/pool/main/libs/libslirp/libslirp0_4.9.1-1ubuntu1.1_amd64.deb", qemu_deb,
             "bfc8e5afed3287ecd28675fd683913e6b3c9d73bd16a63bc8f45cc3b7e6f83fb")
         qemu_libraries = cache / "qemu-libraries"
         qemu_libraries.mkdir(exist_ok=True)

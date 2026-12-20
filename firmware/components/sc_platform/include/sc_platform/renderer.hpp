@@ -83,6 +83,7 @@ struct TextPlan {
 // What one canvas primitive paints that does not change between strips: where it can reach, and for a text line the
 // face, measured width and top-left it is drawn at.
 struct DrawPlan {
+    std::optional<palette::Rgba> color;
     dirty_bands::Box extent;
     const lv_font_t *face = nullptr;
     int32_t text_x = 0, text_y = 0, text_width = 0;
@@ -119,6 +120,9 @@ class Renderer final : public MeasurementPort {
     bool lvgl_owned_ = false;
     DmaBuffer first_, second_;
     size_t buffer_bytes_ = 0;
+    // Scheduler-owned, one in-flight LVGL strip. Never count the startup clear.
+    uint32_t pending_spi_bytes_ = 0;
+    uint32_t completed_spi_bytes_ = 0;
     std::atomic<unsigned> flushes_done_{0};
     std::atomic<bool> flush_pending_{false};
     // RGB panel scan-out (CrowPanel): interrupt-side counters and the pending buffer flip. In direct mode LVGL draws
@@ -137,6 +141,11 @@ class Renderer final : public MeasurementPort {
     std::atomic<TaskHandle_t> wake_task_{nullptr};
     // Set by LVGL or renderer-owned invalidation; tick() renders after the scheduler has staged its latest frame.
     bool refresh_requested_ = false;
+#if CONFIG_SC_BOARD_WS_349_BAR
+    int unchanged_rows_ = 0;
+    int entry_header_rows_ = 0;
+    lv_image_dsc_t previous_pixels_{};
+#endif
     std::string interface_id_;
     using TextStyles = std::map<std::string, TextToken>;
     std::map<std::string, TextStyles> font_themes_;
@@ -147,13 +156,24 @@ class Renderer final : public MeasurementPort {
                    x.second.letter_spacing == y.second.letter_spacing && x.second.uppercase == y.second.uppercase;
         });
     }
-    RenderFrame frame_;
-    std::optional<RenderFrame> screen_edit_preview_;
+    std::shared_ptr<const RenderFrame> frame_ = std::make_shared<const RenderFrame>();
+    std::shared_ptr<const RenderFrame> screen_edit_preview_;
     std::vector<std::shared_ptr<AssetCache::Entry>> frame_assets_;
     // One entry per frame_ node. Valid for the theme fonts and font files it was made with (plan_current).
     std::vector<NodePlan> plan_;
     uint32_t theme_epoch_ = 0, plan_epoch_ = 0;
     bool plan_fonts_ = false;
+    std::vector<NodePlan> preview_plan_;
+    uint32_t preview_epoch_ = 0;
+    bool preview_fonts_ = false;
+    std::optional<ScreenEditDialogGeometry> dialog_layout_;
+    std::weak_ptr<const RenderFrame> dialog_frame_;
+    uint32_t dialog_epoch_ = 0;
+    bool dialog_fonts_ = false;
+    std::vector<uint16_t> round_insets_;
+    std::weak_ptr<const ThemeTokens> gradient_theme_;
+    std::vector<palette::Rgba> gradient_stops_;
+    bool gradient_vertical_ = false, gradient_reversed_ = false;
     TextLayoutCache text_layouts_{size_t(CONFIG_SC_DISPLAY_TEXT_CACHE_ENTRIES)};
     std::optional<DialogDefinition> dialog_;
     std::function<void(std::string, JsonValue)> dialog_result_;
@@ -175,7 +195,14 @@ class Renderer final : public MeasurementPort {
         std::optional<U32> screen, plugin;
     };
     std::optional<Editor> editor_;
-    std::optional<std::string> pressed_node_;
+    std::optional<std::string> pressed_node_, pressed_row_key_;
+    // Both touch and paint use the engine's full list bounds, even after clipping.
+    static double list_row_height(const RenderNode &node, double fallback) {
+        const bool table = node.id == "controller_files" || node.id == "file_select" ||
+                           node.id == "file_play" || node.id == "local_programs_entries";
+        return table && node.bounds.height > 0 && !node.list_items.empty()
+            ? node.bounds.height / node.list_items.size() : fallback;
+    }
     double pointer_x_ = 0, pointer_y_ = 0, pointer_start_x_ = 0, pointer_start_y_ = 0;
     bool dragging_ = false;
     int keyboard_joystick_direction_ = 0;
@@ -223,6 +250,9 @@ class Renderer final : public MeasurementPort {
     void paint_recovery_list(lv_layer_t *);
     void scroll_recovery(double delta);
     void invalidate() {
+#if CONFIG_SC_BOARD_WS_349_BAR
+        unchanged_rows_ = 0;
+#endif
         if (surface_) {
             lv_obj_invalidate(surface_);
             refresh_requested_ = true;
@@ -235,9 +265,10 @@ class Renderer final : public MeasurementPort {
     /// Renders the pending invalidation now instead of waiting for LVGL's refresh timer.
     void refresh_now();
     /// present() without the render: recovery() still adds its choices to the shell before the first paint.
-    Status stage_frame(RenderFrame frame);
+    Status stage_frame(RenderFrame frame) { return stage_frame(std::make_shared<const RenderFrame>(std::move(frame))); }
+    Status stage_frame(std::shared_ptr<const RenderFrame> frame);
     void paint(lv_layer_t *);
-    void plan_frame();
+    void plan_frame(const RenderFrame *previous = nullptr);
     bool plan_current() const;
     NodePlan plan_node(const RenderNode &, const std::string &theme_id);
     DrawPlan plan_draw(const RenderNode &, const DrawPrimitive &, const std::string &theme_id) const;
@@ -247,14 +278,12 @@ class Renderer final : public MeasurementPort {
     void paint_canvas_text(lv_layer_t *, const DrawPrimitive &, const DrawPlan &, lv_color_t, lv_opa_t);
     // Colours resolve against the theme of the frame on screen (palette.hpp); nothing else supplies a colour.
     palette::Palette theme_palette() const {
-        return palette::Palette(frame_.theme_tokens ? &*frame_.theme_tokens : nullptr);
+        return palette::Palette(frame_->theme_tokens ? &*frame_->theme_tokens : nullptr);
     }
     palette::Chrome chrome() const { return palette::chrome(theme_palette()); }
     const lv_font_t *font(const std::string &, const std::string &, double size_px = 0) const;
     int32_t line_spacing(const std::string &, const std::string &, double size_px = 0) const;
     const TextToken *text_token(const std::string &role, const std::string &theme) const;
-    int32_t tracking(const std::string &, const std::string &, double size_px = 0) const;
-    bool uppercase(const std::string &, const std::string &) const;
     void paint_backdrop(lv_layer_t *);
 
   public:
@@ -266,7 +295,8 @@ class Renderer final : public MeasurementPort {
     /// Scheduler-owned capture request: invalidate now; paint only from the next normal tick.
     void request_repaint() { invalidate(); }
     /// Stages the frame and starts painting its dirty areas at once; the last strip may still be in flight on return.
-    Status present(RenderFrame frame);
+    Status present(RenderFrame frame) { return stage_frame(std::move(frame)); }
+    Status present(std::shared_ptr<const RenderFrame> frame);
     void interface_id(std::string revision) {
         interface_id_ = std::move(revision);
     }
@@ -296,13 +326,14 @@ class Renderer final : public MeasurementPort {
     std::string_view screen_ai_dialog_id() const;
     bool dialog_entry_active() const { return dialog_ && entry_; }
     bool dialog_input(const InputEvent &);
+    bool alarm_overlay_visible() const;
     // Converts native editor gestures into canonical draft/commit input; the core
     // still owns validation, focus, list selection, scrolling and activation.
     bool input_owner(std::optional<U32> screen, std::optional<U32> plugin) const {
-        return recovery_visible_ || (frame_.screen_instance_id == screen && frame_.plugin_session_id == plugin);
+        return recovery_visible_ || (frame_->screen_instance_id == screen && frame_->plugin_session_id == plugin);
     }
     std::pair<std::optional<U32>, std::optional<U32>> visible_owner() const {
-        return {frame_.screen_instance_id, frame_.plugin_session_id};
+        return {frame_->screen_instance_id, frame_->plugin_session_id};
     }
     bool content_input(const InputEvent &, std::function<void(InputEvent)>);
     // Controls attached to this board; the entry screen derives grid or scan mode from them (touch = a touch panel is present).
@@ -323,6 +354,8 @@ class Renderer final : public MeasurementPort {
     Result<AssetMetrics> measure_asset(const AssetReference &) override;
     // Scheduler-only acknowledgement after tick: all invalidated raster work and DMA flush have drained.
     bool frame_flushed() const {return !refresh_requested_ && !flush_pending_.load();}
+    // RGB565 payload only. Take unsigned deltas across counter wrap.
+    uint32_t completed_spi_bytes() const { return completed_spi_bytes_; }
     bool busy() const {
         return flush_pending_.load();
     }

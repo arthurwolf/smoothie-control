@@ -19,7 +19,7 @@ class SharedScreenAuthoring(unittest.TestCase):
         self.assertEqual(entry['events']['activate'], [
             {'kind': 'navigate', 'target': 'shared/device-v1/responsive/storage.yaml', 'mode': 'push'},
         ])
-        recheck = storage['root']['children'][1]['children'][0]
+        recheck = next(node for node in storage['root']['children'][1]['children'] if node['id'] == 'shared_storage_recheck')
         self.assertEqual(recheck['enabled_when'], gate)
         self.assertEqual(recheck['events']['activate'], [
             {'kind': 'set_setting', 'key': 'storage.recheck', 'value': True},
@@ -79,7 +79,13 @@ class SharedScreenAuthoring(unittest.TestCase):
             def visit(value):
                 if isinstance(value, dict):
                     if value.get('kind') == 'navigate':
-                        self.assertIn(value['target'], screens)
+                        # Stop is the one page outside the library: every interface has its own stop.yaml.
+                        if value['target'] == 'stop.yaml':
+                            packages = [*ROOT.glob('examples/interface-sets/*/package.yaml'), ROOT / 'demos/3d-printer/package.yaml']
+                            for package in packages:
+                                self.assertTrue((package.parent / 'stop.yaml').is_file(), package.parent.name)
+                        else:
+                            self.assertIn(value['target'], screens)
                     if value.get('kind') == 'back':
                         actions.append(value)
                     # The reorder overlay leaves through its own Cancel operation instead of a stack Back.

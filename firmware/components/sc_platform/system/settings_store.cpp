@@ -2,6 +2,7 @@
 #include "smoothie_control/input_availability.hpp"
 #include <cmath>
 #include <cstdlib>
+#include <iterator>
 namespace smoothie_control::platform {
 namespace {
 using T = SettingSpec::Type;
@@ -31,7 +32,7 @@ bool hostname_valid(const std::string& name) {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
     });
 }
-std::string trim(const std::string& text) {
+std::string_view trim(std::string_view text) {
     size_t a = 0, b = text.size();
     while (a < b && (text[a] == ' ' || text[a] == '\t'))
         ++a;
@@ -45,7 +46,7 @@ struct Scalar {
 };
 // One YAML scalar: "double quoted" (only \\ and \" escapes) or a bare token.
 // A trailing " # comment" is dropped.
-Scalar scalar_of(const std::string& value) {
+Scalar scalar_of(std::string_view value) {
     Scalar out;
     if (value.empty())
         return out;
@@ -68,7 +69,7 @@ Scalar scalar_of(const std::string& value) {
         return out;
     }
     auto end = value.find(" #");
-    out.text = trim(end == std::string::npos ? value : value.substr(0, end));
+    out.text = trim(value.substr(0, end));
     out.ok = !out.text.empty();
     return out;
 }
@@ -79,7 +80,8 @@ std::string quote(const std::string& text) {
             out += '\\';
         out += c;
     }
-    return out + '"';
+    out.push_back('"');
+    return out;
 }
 std::string number_text(double value) {
     char buffer[32];
@@ -107,7 +109,7 @@ std::optional<JsonValue> typed(const SettingSpec& spec, const Scalar& scalar) {
     }
     char* end = nullptr;
     const auto number = strtol(scalar.text.c_str(), &end, 10);
-    if (scalar.text.empty() || *end || scalar.text.size() > 9)
+    if (scalar.text.empty() || end != scalar.text.data() + scalar.text.size() || scalar.text.size() > 9)
         return std::nullopt;
     return JsonValue(double(number));
 }
@@ -126,6 +128,7 @@ const std::vector<SettingSpec>& SettingsStore::registry() {
         {"live.enabled", T::boolean, 0, 0, true},
         {"usb.mtp_name", T::text, 0, 40, ""},  // USB product / MTP device name; read at boot, empty keeps the default
       };
+      entries.reserve(entries.size() + std::size(input_availability));
       for (const auto& input : input_availability)
           entries.push_back({input.setting, T::input_availability, 0, 0, "auto"});
       return entries;
@@ -158,7 +161,7 @@ Status SettingsStore::validate(const std::string& key, const JsonValue& value) {
 }
 SettingsStore::SettingsStore() {
     for (const auto& spec : registry())
-        values_[spec.key] = spec.fallback;
+        values_.emplace(spec.key, Setting{spec.fallback});
 }
 unsigned SettingsStore::load(const std::string& text) {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -168,12 +171,12 @@ unsigned SettingsStore::load(const std::string& text) {
         auto end = text.find('\n', pos);
         if (end == std::string::npos)
             end = text.size();
-        const auto line = trim(text.substr(pos, end - pos));
+        const auto line = trim(std::string_view(text).substr(pos, end - pos));
         pos = end + 1;
         if (line.empty() || line[0] == '#')
             continue;
         const auto colon = line.find(':');
-        const auto key = colon == std::string::npos ? std::string() : trim(line.substr(0, colon));
+        const std::string key(colon == std::string_view::npos ? std::string_view{} : trim(line.substr(0, colon)));
         const auto scalar = colon == std::string::npos ? Scalar() : scalar_of(trim(line.substr(colon + 1)));
         if (!key_syntax(key) || !scalar.ok) {
             ++rejected;
@@ -185,21 +188,21 @@ unsigned SettingsStore::load(const std::string& text) {
                 unknown_[key] = scalar.quoted ? quote(scalar.text) : scalar.text;
             continue;
         }
-        const auto value = typed(*spec, scalar);
+        auto value = typed(*spec, scalar);
         if (!value || !validate(key, *value).ok()) {
             ++rejected;
             continue;
         }
-        values_[key] = *value;
-        explicit_.insert(key);
+        values_.at(key) = Setting{std::move(*value), true};
     }
     ++revision_;
     return rejected;
 }
 void SettingsStore::seed(const std::string& key, const JsonValue& value) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (!explicit_.count(key) && validate(key, value).ok())
-        values_[key] = value;
+    auto found = values_.find(key);
+    if (found != values_.end() && !found->second.written && validate(key, value).ok())
+        found->second.value = value;
 }
 Status SettingsStore::set(const std::string& key, const JsonValue& value, bool& changed) {
     changed = false;
@@ -207,26 +210,29 @@ Status SettingsStore::set(const std::string& key, const JsonValue& value, bool& 
     if (!status.ok())
         return status;
     std::lock_guard<std::mutex> lock(mutex_);
-    changed = values_[key] != value || !explicit_.count(key);
-    values_[key] = value;
-    explicit_.insert(key);
-    if (changed)
+    auto& setting = values_.at(key);
+    changed = !setting.written || setting.value != value;
+    if (changed) {
+        setting.value = value;
+        setting.written = true;
         ++revision_;
+    }
     return {};
 }
 JsonValue SettingsStore::get(const std::string& key) const {
     std::lock_guard<std::mutex> lock(mutex_);
     const auto found = values_.find(key);
-    return found == values_.end() ? JsonValue() : found->second;
+    return found == values_.end() ? JsonValue() : found->second.value;
 }
 WifiPreferences SettingsStore::wifi_preferences() const {
     std::lock_guard<std::mutex> lock(mutex_);
-    return {std::get<bool>(values_.at("wifi.enabled").data), std::get<std::string>(values_.at("wifi.ssid").data),
-            std::get<std::string>(values_.at("wifi.password").data)};
+    return {std::get<bool>(values_.at("wifi.enabled").value.data), std::get<std::string>(values_.at("wifi.ssid").value.data),
+            std::get<std::string>(values_.at("wifi.password").value.data)};
 }
 bool SettingsStore::is_explicit(const std::string& key) const {
     std::lock_guard<std::mutex> lock(mutex_);
-    return explicit_.count(key) != 0;
+    const auto found = values_.find(key);
+    return found != values_.end() && found->second.written;
 }
 uint64_t SettingsStore::revision() const {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -236,10 +242,11 @@ std::string SettingsStore::serialize() const {
     std::lock_guard<std::mutex> lock(mutex_);
     std::string out = "# Smoothie Control settings\n# Edited on the panel or by hand. The Wi-Fi password is stored here in plain text.\n";
     for (const auto& spec : registry()) {
-        if (!explicit_.count(spec.key))
+        const auto& setting = values_.at(spec.key);
+        if (!setting.written)
             continue;
-        const auto& value = values_.at(spec.key);
-        out += std::string(spec.key) + ": ";
+        const auto& value = setting.value;
+        out.append(spec.key).append(": ");
         if (spec.type == T::boolean)
             out += std::get<bool>(value.data) ? "true" : "false";
         else if (spec.type == T::integer)
@@ -249,7 +256,7 @@ std::string SettingsStore::serialize() const {
         out += '\n';
     }
     for (const auto& item : unknown_)
-        out += item.first + ": " + item.second + '\n';
+        out.append(item.first).append(": ").append(item.second).push_back('\n');
     return out;
 }
 JsonValue SettingsStore::snapshot(bool available) const {
@@ -257,10 +264,10 @@ JsonValue SettingsStore::snapshot(bool available) const {
     JsonValue::Object root;
     for (const auto& item : values_) {
         const auto dot = item.first.find('.');
-        auto& group = root[item.first.substr(0, dot)];
+        auto& group = root[std::string(item.first.substr(0, dot))];
         if (!std::holds_alternative<JsonValue::Object>(group.data))
             group = JsonValue(JsonValue::Object{});
-        std::get<JsonValue::Object>(group.data)[item.first.substr(dot + 1)] = item.second;
+        std::get<JsonValue::Object>(group.data)[std::string(item.first.substr(dot + 1))] = item.second.value;
     }
     root["available"] = available;
     return root;
@@ -268,13 +275,15 @@ JsonValue SettingsStore::snapshot(bool available) const {
 std::vector<std::string> SettingsStore::dump() const {
     std::lock_guard<std::mutex> lock(mutex_);
     std::vector<std::string> lines;
+    lines.reserve(values_.size());
     for (const auto& spec : registry()) {
-        const auto& value = values_.at(spec.key);
+        const auto& setting = values_.at(spec.key);
+        const auto& value = setting.value;
         std::string text = spec.type == T::boolean ? (std::get<bool>(value.data) ? "true" : "false")
                          : spec.type == T::integer ? number_text(std::get<double>(value.data))
-                         : std::string(spec.key) == "wifi.password" ? "<" + std::to_string(std::get<std::string>(value.data).size()) + " chars>"
+                         : std::string_view(spec.key) == "wifi.password" ? "<" + std::to_string(std::get<std::string>(value.data).size()) + " chars>"
                          : std::get<std::string>(value.data);
-        lines.push_back(std::string(spec.key) + "=" + text + (explicit_.count(spec.key) ? "" : " (default)"));
+        lines.push_back(std::string(spec.key) + "=" + text + (setting.written ? "" : " (default)"));
     }
     return lines;
 }

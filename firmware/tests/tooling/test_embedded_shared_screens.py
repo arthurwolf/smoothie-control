@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location('embed_demo', ROOT / 'firmware/tools/embed_demo.py')
@@ -80,6 +81,20 @@ class EmbeddedSharedScreens(unittest.TestCase):
         self.shared.write_bytes(b'changed')
         embedder.generate(self.source, self.output)
         self.assertNotEqual(self.output.read_text(), first)
+
+    def test_application_budget_counts_stored_bytes(self):
+        (self.source / 'home.yaml').write_bytes(b'a' * 1024)
+        with patch.object(embedder, 'APPLICATION_BUDGET', 256):
+            embedder.generate(self.source, self.output, compress=True)
+            self.assertTrue(self.output.is_file())
+            self.output.unlink()
+            with self.assertRaisesRegex(ValueError, 'budget'):
+                embedder.generate(self.source, self.output, compress=False)
+            self.assertFalse(self.output.exists())
+            (self.source / 'home.yaml').write_bytes(bytes(range(256)) * 4)
+            with self.assertRaisesRegex(ValueError, 'budget'):
+                embedder.generate(self.source, self.output, compress=True)
+            self.assertFalse(self.output.exists())
 
     def test_symlinked_shared_member_is_rejected(self):
         (self.source / 'home.yaml').write_bytes(b'shared/ user')

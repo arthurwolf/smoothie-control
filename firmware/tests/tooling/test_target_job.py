@@ -64,6 +64,12 @@ class DiagnosticEndpointConfiguration(unittest.TestCase):
 
 
 class SharedToolSelection(unittest.TestCase):
+    def test_sdk_only_uses_separate_emulator_dependency_cache(self):
+        physical = SimpleNamespace(sdk_tests_only=False, network_tests_only=False, emulate_display=False, reuse_emulator_toolchain=False)
+        self.assertFalse(TARGET_JOB.uses_emulator_dependency_cache(physical))
+        physical.sdk_tests_only = True
+        self.assertTrue(TARGET_JOB.uses_emulator_dependency_cache(physical))
+
     def test_s3_application_prepares_qemu_before_releasing_shared_lock(self):
         self.assertTrue(TARGET_JOB.needs_qemu_tools("esp32s3", False, False))
 
